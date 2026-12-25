@@ -99,6 +99,11 @@ describe.concurrent("rejections", () => {
     expect(await code({ "src/sum.js": FIXED }, { check: { command: "sleep 30", timeout_sec: 1 } })).toBe("timed_out");
   });
 
+  it("colour is off, and not by way of FORCE_COLOR, which Python's rich reads as on", async ({ expect }) => {
+    const check = `test -z "\${FORCE_COLOR+set}" && test "$NO_COLOR" = 1 && grep -q "a + b;" src/sum.js && ! grep -q max src/sum.js`;
+    expect(await code({ "src/sum.js": FIXED }, { check: { command: check } })).toBeUndefined();
+  });
+
   it("the setup fails on the fixed code", async ({ expect }) => {
     expect(await code({ "src/sum.js": FIXED }, { environment: { language: "typescript", setup: ["false"] } })).toBe("setup_failed");
   });

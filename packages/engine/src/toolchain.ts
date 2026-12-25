@@ -312,11 +312,14 @@ export function commandEnv(tools: Toolchain, layout: Layout): Record<string, str
     LANG: "en_US.UTF-8",
     TZ: "UTC",
     CI: "1",
+    // FORCE_COLOR stays unset: Python's rich takes any value, even 0, as a yes.
     NO_COLOR: "1",
-    FORCE_COLOR: "0",
     npm_config_cache: join(layout.cache, "npm"),
     npm_config_store_dir: join(layout.cache, "pnpm"),
     npm_config_package_import_method: "clone-or-copy",
+    // pnpm 11 and later read these names only.
+    PNPM_CONFIG_STORE_DIR: join(layout.cache, "pnpm"),
+    PNPM_CONFIG_PACKAGE_IMPORT_METHOD: "clone-or-copy",
     npm_config_manage_package_manager_versions: "false",
     npm_config_update_notifier: "false",
     npm_config_fund: "false",
@@ -357,6 +360,7 @@ function install(command: string, tools: Toolchain, layout: Layout, cwd: string)
     cwd,
     network: true,
     writable: [layout.repo, layout.home, layout.tmp, layout.tools, layout.cache],
+    locks: pnpmLocks(tools),
     readable: tools.readable,
     env: commandEnv(tools, layout),
     timeoutMs: INSTALL_TIMEOUT_MS,
@@ -431,6 +435,11 @@ export async function installDependencies(tools: Toolchain, layout: Layout, lock
   return null;
 }
 
+/** pnpm 12 locks its store from a fixed folder in /tmp, whatever TMPDIR says. */
+function pnpmLocks(tools: Toolchain): string[] {
+  return tools.environment.package_manager === "pnpm" && process.getuid ? [`/private/tmp/pnpm-store-operation-locks-${process.getuid()}`] : [];
+}
+
 /** Packages install without running their scripts. This runs those scripts afterwards, with no network. */
 async function buildNativePackages(tools: Toolchain, layout: Layout, cwd: string): Promise<void> {
   if (!existsSync(join(cwd, "node_modules"))) return;
@@ -441,8 +450,9 @@ async function buildNativePackages(tools: Toolchain, layout: Layout, cwd: string
     cwd,
     network: false,
     writable: [layout.repo, layout.home, layout.tmp, ...projects],
+    locks: pnpmLocks(tools),
     readable: [...tools.readable, layout.cache],
-    env: { ...commandEnv(tools, layout), ...offlineEnv(tools, layout), npm_config_side_effects_cache: "false" },
+    env: { ...commandEnv(tools, layout), ...offlineEnv(tools, layout), npm_config_side_effects_cache: "false", PNPM_CONFIG_SIDE_EFFECTS_CACHE: "false" },
     timeoutMs: 300_000,
   });
   const note = "Some packages could not run their install scripts without a network.";

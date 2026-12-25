@@ -8,6 +8,8 @@ export type SandboxMethod = "sandbox-exec" | "bubblewrap";
 export interface SandboxOptions {
   /** Folders the command may change. */
   writable: string[];
+  /** Folders outside the workspace that a tool keeps its locks in. Files only: a socket in one stays out of reach. macOS only, since Linux runs get a /tmp of their own. */
+  locks?: string[];
   /** Folders under a home folder that the command may read, such as the runtime. */
   readable: string[];
   /** Only installs get a network. A check never does. */
@@ -40,7 +42,7 @@ const MACH_SERVICES = [
   "com.apple.trustd.agent",
 ];
 
-export function seatbeltProfile(options: Pick<SandboxOptions, "writable" | "readable" | "network">): string {
+export function seatbeltProfile(options: Pick<SandboxOptions, "writable" | "readable" | "network" | "locks">): string {
   const lines = [
     "(version 1)",
     "(allow default)",
@@ -58,6 +60,7 @@ export function seatbeltProfile(options: Pick<SandboxOptions, "writable" | "read
     // The names in /tmp, but not what the files hold. Tests ask whether it is there.
     '(allow file-read* (literal "/private/tmp"))',
     `(allow file-read* ${subpaths([...options.readable, ...options.writable])})`,
+    ...(options.locks ?? []).map((path) => `(allow file-read* file-write* (subpath ${quote(path)}))`),
     "(deny mach-lookup)",
     `(allow mach-lookup ${MACH_SERVICES.map((name) => `(global-name ${quote(name)})`).join(" ")})`,
     "(deny appleevent-send)",

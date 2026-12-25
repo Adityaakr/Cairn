@@ -1,4 +1,5 @@
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, it } from "vitest";
@@ -38,6 +39,24 @@ describe.concurrent("the sandbox", () => {
   it.runIf(process.platform === "darwin")("cannot open apps, reach the keychain or run AppleScript", async ({ expect }) => {
     const results = await Promise.all([run("open -g https://example.com"), run("security find-generic-password -s cairn-none"), run(`osascript -e 'tell application "Finder" to count windows'`), run("launchctl submit -l cairn.probe -- /usr/bin/true")]);
     expect(results.every((result) => result.code !== 0)).toBe(true);
+  });
+
+  it.runIf(process.platform === "darwin")("opens a lock folder for files only, and only when asked", async ({ expect }) => {
+    // Short, since a socket path has a limit of about 100 characters.
+    const locks = realpathSync(mkdtempSync("/tmp/cairn-locks-"));
+    const server = createServer((socket) => socket.end("LEAK"));
+    await new Promise<void>((done) => server.listen(join(locks, "s"), done));
+    try {
+      const connect = `require("net").connect("${locks}/s").on("data", (d) => console.log(String(d))).on("error", () => console.log("blocked"))`;
+      expect((await run(`echo x > "${locks}/lock"`)).code).not.toBe(0);
+      expect((await run(`echo x > "${locks}/lock" && cat "${locks}/lock"`, { locks: [locks] })).output).toBe("x\n");
+      expect((await js(connect, { locks: [locks] })).output).toBe("blocked\n");
+      const out = await js(`require("net").connect(443, "1.1.1.1").on("connect", () => { console.log("LEAK"); process.exit() }).on("error", () => console.log("blocked"))`, { locks: [locks] });
+      expect(out.output).toBe("blocked\n");
+    } finally {
+      server.close();
+      rmSync(locks, { recursive: true, force: true });
+    }
   });
 
   it("passes on the exit code and stops at the time limit", async ({ expect }) => {
