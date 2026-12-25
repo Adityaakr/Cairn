@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "marshmallow's URL validator rejects http://example.org#fragment",
+  "problem": "After the host, the pattern allows a slash or a question mark but not a hash. A URL with a fragment and no path is refused as `Not a valid URL.`",
+  "repo": {
+    "url": "https://github.com/marshmallow-code/marshmallow",
+    "commit": "3207be31474530f7c0685dfbd7b4faca5b35fbf5"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_validate.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/marshmallow-code/marshmallow/commit/902f99c4151d1f0c4c3b8e8dfbafc7b6a76aeaa6"
+  },
+  "tags": [
+    "marshmallow",
+    "validation",
+    "url"
+  ],
+  "created_at": "2026-12-25T00:19:04.273Z",
+  "window": false
+}

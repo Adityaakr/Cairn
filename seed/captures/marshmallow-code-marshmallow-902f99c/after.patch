@@ -1,0 +1,67 @@
+diff --git a/AUTHORS.rst b/AUTHORS.rst
+index cd928bd..e4161f9 100644
+--- a/AUTHORS.rst
++++ b/AUTHORS.rst
+@@ -188,3 +188,4 @@ Contributors (chronological)
+ - `@rstar327 <https://github.com/rstar327>`_
+ - Kadir Can Ozden  `@bysiber  <https://github.com/bysiber>`_
+ - Dhruvil Darji  `@dhruvildarji  <https://github.com/dhruvildarji>`_
++- Haïm Dimer `@hdimer  <https://github.com/hdimer>`_
+diff --git a/CHANGELOG.rst b/CHANGELOG.rst
+index 3946327..bb5393d 100644
+--- a/CHANGELOG.rst
++++ b/CHANGELOG.rst
+@@ -9,6 +9,11 @@ Features:
+ - If `by_value` is enabled on an enum with a `None` value `allow_none` now defaults to `True`.
+   Thanks :user:`GeraldineGalindo` for the suggestion (:issue:`2985`).
+ 
++Bug fixes:
++
++- `marshmallow.validate.URL` accepts a fragment that follows an empty path,
++  e.g. ``https://example.com#frag`` (:pr:`3016`). Thanks :user:`hdimer` for the PR.
++
+ 4.3.0 (2026-04-03)
+ ------------------
+ 
+diff --git a/src/marshmallow/validate.py b/src/marshmallow/validate.py
+index 3463a47..35c0e8b 100644
+--- a/src/marshmallow/validate.py
++++ b/src/marshmallow/validate.py
+@@ -157,7 +157,7 @@ class URL(Validator):
+                     r"(?::\d+)?",
+                 )
+             )
+-            relative_part = r"(?:/?|[/?]\S+)\Z"
++            relative_part = r"(?:/?|[/?#]\S+)\Z"
+ 
+             if relative:
+                 if absolute:
+diff --git a/tests/test_validate.py b/tests/test_validate.py
+index e16ee02..752e544 100644
+--- a/tests/test_validate.py
++++ b/tests/test_validate.py
+@@ -32,6 +32,8 @@ from marshmallow import ValidationError, validate
+         "http://:pass@example.com",
+         "http://@example.com",
+         "http://AZaz09-._~%2A!$&'()*+,;=:@example.com",
++        "http://example.org#fragment",
++        "http://user@example.com#fragment",
+     ],
+ )
+ def test_url_absolute_valid(valid_url):
+@@ -88,6 +90,7 @@ def test_url_absolute_invalid(invalid_url):
+         "/foo/bar",
+         "/foo?bar",
+         "/foo?bar#baz",
++        "#frag",
+     ],
+ )
+ def test_url_relative_valid(valid_url):
+@@ -124,6 +127,7 @@ def test_url_relative_invalid(invalid_url):
+         "/foo?bar",
+         "?bar",
+         "/foo?bar#baz",
++        "#frag",
+     ],
+ )
+ def test_url_relative_only_valid(valid_url):

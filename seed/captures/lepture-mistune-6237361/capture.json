@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "HTML comments with two hyphens inside are escaped as text by mistune",
+  "problem": "CommonMark ends an inline comment at the first `-->` and allows `--` before it. The pattern refuses any double hyphen, so a valid comment is printed as text.",
+  "repo": {
+    "url": "https://github.com/lepture/mistune",
+    "commit": "95923f1fec6ca4bc5bcc7bb8a14fc2221c491556"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group test"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_commonmark.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/lepture/mistune/commit/6237361d1a99d3478d10d796b52518ada16d59e6"
+  },
+  "tags": [
+    "mistune",
+    "markdown",
+    "commonmark"
+  ],
+  "created_at": "2026-12-25T00:19:04.240Z",
+  "window": false
+}

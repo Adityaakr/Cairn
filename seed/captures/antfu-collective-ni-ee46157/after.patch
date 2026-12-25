@@ -1,0 +1,37 @@
+diff --git a/src/catalog/handler.ts b/src/catalog/handler.ts
+index 9ee333e..1128dab 100644
+--- a/src/catalog/handler.ts
++++ b/src/catalog/handler.ts
+@@ -129,7 +129,7 @@ export async function handleCatalogInstall(
+     // `existing` mode: catalogs are only reused, never extended. Anything not
+     // already cataloged is installed normally.
+     if (catalogEnabled === 'existing') {
+-      skippedPackages.push(pkg)
++      skippedPackages.push(pkg.raw)
+       continue
+     }
+ 
+diff --git a/test/programmatic/catalog.spec.ts b/test/programmatic/catalog.spec.ts
+index ca9d276..3376d07 100644
+--- a/test/programmatic/catalog.spec.ts
++++ b/test/programmatic/catalog.spec.ts
+@@ -457,6 +457,19 @@ describe('catalog handler - existing-only mode', () => {
+     expect(rootPkg.dependencies.react).toBe('catalog:')
+     expect(rootPkg.workspaces.catalog.lodash).toBeUndefined()
+   })
++
++  it('preserves version specifier for skipped packages', async () => {
++    const { getCatalog } = await import('../../src/config')
++    vi.mocked(getCatalog).mockResolvedValueOnce('existing')
++
++    const cwd = await createTempDir('pnpm')
++    const { handleCatalogInstall } = await import('../../src/catalog/handler')
++
++    const result = await handleCatalogInstall('pnpm', ['react', 'lodash@4.17.21'], { cwd, programmatic: true })
++
++    expect(result).toBeDefined()
++    expect(result!.args).toContain('lodash@4.17.21')
++  })
+ })
+ 
+ describe('catalog handler - versioned specifiers', () => {

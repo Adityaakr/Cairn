@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Setting a metavar changes the name of a Typer option",
+  "problem": "When the metavar matches the parameter name apart from its case, Typer uses the metavar as the flag. The documented lowercase option then fails.",
+  "repo": {
+    "url": "https://github.com/fastapi/typer",
+    "commit": "f2183bffb2bae9a79b56e69561cbae32969451a3"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_core.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/fastapi/typer/commit/de1b20d10d9689cadcc931825c74464a7f36cd8f"
+  },
+  "tags": [
+    "typer",
+    "cli"
+  ],
+  "created_at": "2026-12-25T00:19:04.133Z",
+  "window": false
+}

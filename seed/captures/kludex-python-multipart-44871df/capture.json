@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Uploading a file without a filename crashes when names are kept",
+  "problem": "With `UPLOAD_KEEP_FILENAME` or `UPLOAD_KEEP_EXTENSIONS` on, the code reads attributes that are only set when the upload has a filename, and raises an `AttributeError`.",
+  "repo": {
+    "url": "https://github.com/Kludex/python-multipart",
+    "commit": "b21ea593d7b9d4797325530250cc501b46d1c908"
+  },
+  "licence": "Apache-2.0",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group dev"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_file.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/python-multipart/commit/44871df489367d7922ae5454e25848a62a49d827"
+  },
+  "tags": [
+    "python-multipart",
+    "file-upload"
+  ],
+  "created_at": "2026-12-25T00:19:03.991Z",
+  "window": false
+}

@@ -1,0 +1,89 @@
+diff --git a/src/cac.ts b/src/cac.ts
+index 17e8d3c..375ff6c 100644
+--- a/src/cac.ts
++++ b/src/cac.ts
+@@ -6,7 +6,7 @@ import {
+   type CommandExample,
+   type HelpCallback,
+ } from './command.ts'
+-import { runtimeProcessArgs } from './runtime.ts'
++import { getRuntimeProcessArgs } from './runtime.ts'
+ import {
+   camelcaseOptionName,
+   getFileName,
+@@ -181,6 +181,7 @@ export class CAC extends EventTarget {
+     } = {},
+   ): ParsedArgv {
+     if (!argv) {
++      const runtimeProcessArgs = getRuntimeProcessArgs()
+       if (!runtimeProcessArgs) {
+         throw new Error(
+           'No argv provided and runtime process argv is not available.',
+diff --git a/src/runtime.ts b/src/runtime.ts
+index e31f50c..f0b7c60 100644
+--- a/src/runtime.ts
++++ b/src/runtime.ts
+@@ -1,5 +1,4 @@
+-/* eslint-disable import/no-mutable-exports */
+-export let runtimeProcessArgs: string[] | undefined
++// eslint-disable-next-line import/no-mutable-exports
+ export let runtimeInfo: string
+ 
+ if (typeof process !== 'undefined') {
+@@ -13,9 +12,17 @@ if (typeof process !== 'undefined') {
+     runtimeName = 'node'
+   }
+   runtimeInfo = `${process.platform}-${process.arch} ${runtimeName}-${process.version}`
+-  runtimeProcessArgs = process.argv
+ } else if (typeof navigator === 'undefined') {
+   runtimeInfo = `unknown`
+ } else {
+   runtimeInfo = `${navigator.platform} ${navigator.userAgent}`
+ }
++
++/**
++ * `process.argv` at call time. It must not be captured when this module is
++ * imported: a runner may load cac before it rewrites `process.argv` for the
++ * script it is about to run.
++ */
++export function getRuntimeProcessArgs(): string[] | undefined {
++  return typeof process === 'undefined' ? undefined : process.argv
++}
+diff --git a/tests/index.test.ts b/tests/index.test.ts
+index 36014bb..6927d44 100644
+--- a/tests/index.test.ts
++++ b/tests/index.test.ts
+@@ -1,7 +1,7 @@
+ import path from 'node:path'
+ import process from 'node:process'
+ import { x } from 'tinyexec'
+-import { describe, expect, test } from 'vitest'
++import { describe, expect, onTestFinished, test } from 'vitest'
+ import cac from '../src/index.ts'
+ 
+ function example(file: string) {
+@@ -257,3 +257,24 @@ test('dot-nested option names', () => {
+     list: ['a', 'b'],
+   })
+ })
++
++// https://github.com/cacjs/cac/issues/158
++// `process.argv` used to be captured when the module was imported. Runners
++// such as vite-node load cac first (their own CLI uses it) and only then
++// rewrite `process.argv` for the script, so a later `parse()` saw the stale
++// array and treated the script file as a positional argument.
++test('reads process.argv when called, not when imported', () => {
++  const original = process.argv
++  process.argv = ['node', 'cli.js', 'hello']
++
++  const cli = cac('cli')
++  cli.command('hello')
++  const parsed = cli.parse(undefined, { run: false })
++  expect(cli.rawArgs).toEqual(['node', 'cli.js', 'hello'])
++  expect(cli.matchedCommandName).toBe('hello')
++  expect(parsed.args).toEqual([])
++
++  onTestFinished(() => {
++    process.argv = original
++  })
++})

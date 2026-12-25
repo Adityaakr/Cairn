@@ -1,0 +1,99 @@
+diff --git a/src/_parser.ts b/src/_parser.ts
+index 77b5113..0543957 100644
+--- a/src/_parser.ts
++++ b/src/_parser.ts
+@@ -67,6 +67,16 @@ export function parseRawArgs<T = Record<string, any>>(
+     return "string";
+   }
+ 
++  // Check if a name is a known string option (directly or via alias)
++  function isStringType(name: string): boolean {
++    if (strings.has(name)) return true;
++    const aliases = mainToAliases.get(name) || [];
++    for (const alias of aliases) {
++      if (strings.has(alias)) return true;
++    }
++    return false;
++  }
++
+   // Collect all option names
+   const allOptions = new Set<string>([
+     ...booleans,
+@@ -139,7 +149,14 @@ export function parseRawArgs<T = Record<string, any>>(
+ 
+   // Add parsed values
+   for (const [key, value] of Object.entries(parsed.values)) {
+-    (out as any)[key] = value;
++    let coerced = value;
++    const type = getType(key);
++    if (type === "boolean" && typeof value === "string") {
++      coerced = value !== "false";
++    } else if (isStringType(key) && typeof value === "boolean") {
++      coerced = "";
++    }
++    (out as any)[key] = coerced;
+   }
+ 
+   // Apply negated flags (with alias resolution)
+diff --git a/test/args.test.ts b/test/args.test.ts
+index 1ace019..b1e1c71 100644
+--- a/test/args.test.ts
++++ b/test/args.test.ts
+@@ -104,4 +104,30 @@ describe("args", () => {
+     expect(parsed.userName).toBe("Jane");
+     expect(parsed._).toEqual([]);
+   });
++
++  it("should coerce --flag=true to boolean true for boolean args", () => {
++    const parsed = parseArgs(["--force=true"], { force: { type: "boolean" } });
++    expect(parsed.force).toBe(true);
++    expect(typeof parsed.force).toBe("boolean");
++  });
++
++  it("should coerce --flag=false to boolean false for boolean args", () => {
++    const parsed = parseArgs(["--force=false"], { force: { type: "boolean" } });
++    expect(parsed.force).toBe(false);
++    expect(typeof parsed.force).toBe("boolean");
++  });
++
++  it("should coerce --flag=false to false even with default true", () => {
++    const parsed = parseArgs(["--install=false"], {
++      install: { type: "boolean", default: true },
++    });
++    expect(parsed.install).toBe(false);
++    expect(typeof parsed.install).toBe("boolean");
++  });
++
++  it("should return empty string for string arg without value", () => {
++    const parsed = parseArgs(["--nightly"], { nightly: { type: "string" } });
++    expect(parsed.nightly).toBe("");
++    expect(typeof parsed.nightly).toBe("string");
++  });
+ });
+diff --git a/test/parser.test.ts b/test/parser.test.ts
+index 0d4fe04..13e3e36 100644
+--- a/test/parser.test.ts
++++ b/test/parser.test.ts
+@@ -160,4 +160,22 @@ describe("parseRawArgs", () => {
+       verbose: false,
+     });
+   });
++
++  it("coerces --flag=true to boolean true for boolean args", () => {
++    const result = parseRawArgs(["--flag=true"], { boolean: ["flag"] });
++    expect(result.flag).toBe(true);
++    expect(typeof result.flag).toBe("boolean");
++  });
++
++  it("coerces --flag=false to boolean false for boolean args", () => {
++    const result = parseRawArgs(["--flag=false"], { boolean: ["flag"] });
++    expect(result.flag).toBe(false);
++    expect(typeof result.flag).toBe("boolean");
++  });
++
++  it("coerces string arg without value to empty string (not boolean true)", () => {
++    const result = parseRawArgs(["--nightly"], { string: ["nightly"] });
++    expect(result.nightly).toBe("");
++    expect(typeof result.nightly).toBe("string");
++  });
+ });

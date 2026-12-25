@@ -1,0 +1,67 @@
+diff --git a/python_multipart/multipart.py b/python_multipart/multipart.py
+index 91b12eb..7d70c17 100644
+--- a/python_multipart/multipart.py
++++ b/python_multipart/multipart.py
+@@ -435,7 +435,9 @@ class File:
+         # config, we may not actually use the provided name.
+         self._actual_file_name: bytes | None = None
+ 
+-        # Split the extension from the filename.
++        # Nameless uploads (e.g. `application/octet-stream`) have no base or extension.
++        self._file_base: bytes | None = None
++        self._ext = b""
+         if file_name is not None:
+             # Extract just the basename to avoid directory traversal
+             basename = os.path.basename(file_name)
+@@ -533,12 +535,11 @@ class File:
+         delete_tmp = self._config.get("UPLOAD_DELETE_TMP", True)
+         tmp_file: None | BufferedRandom = None
+ 
+-        # If we have a directory and are to keep the filename...
+-        if file_dir is not None and keep_filename:
++        # If we have a directory and a filename to keep...
++        if file_dir is not None and keep_filename and self._file_base is not None:
+             self.logger.info("Saving with filename in: %r", file_dir)
+ 
+             # Build our filename.
+-            # TODO: what happens if we don't have a filename?
+             fname = self._file_base + self._ext if keep_extensions else self._file_base
+ 
+             path = os.path.join(os.fsencode(file_dir), fname)
+diff --git a/tests/test_file.py b/tests/test_file.py
+index 9fe570f..891f46f 100644
+--- a/tests/test_file.py
++++ b/tests/test_file.py
+@@ -42,3 +42,32 @@ def test_str_upload_dir_with_keep_filename(tmp_path: Path) -> None:
+     assert not file.in_memory
+     assert file.actual_file_name == b"foo.txt"
+     assert (tmp_path / "foo.txt").read_bytes() == b"123456789012"
++
++
++def test_keep_extensions_without_filename() -> None:
++    # An application/octet-stream upload has no filename; keeping the
++    # extension must not fail when the file moves to disk.
++    file = File(None, config={"UPLOAD_KEEP_EXTENSIONS": True, "MAX_MEMORY_FILE_SIZE": 10})
++    file.write(b"123456789012")
++    assert not file.in_memory
++    assert file.actual_file_name is not None
++
++
++def test_keep_filename_without_filename(tmp_path: Path) -> None:
++    # Without a filename to keep, the file goes to a temporary name in UPLOAD_DIR.
++    file = File(
++        None,
++        config={
++            "UPLOAD_DIR": bytes(tmp_path),
++            "UPLOAD_KEEP_FILENAME": True,
++            "UPLOAD_KEEP_EXTENSIONS": True,
++            "UPLOAD_DELETE_TMP": False,
++            "MAX_MEMORY_FILE_SIZE": 10,
++        },
++    )
++    file.write(b"123456789012")
++    file.close()
++    assert not file.in_memory
++    assert file.actual_file_name is not None
++    assert Path(file.actual_file_name.decode()).parent == tmp_path
++    assert Path(file.actual_file_name.decode()).read_bytes() == b"123456789012"

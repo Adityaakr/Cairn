@@ -1,0 +1,126 @@
+diff --git a/src/compat/array/xorBy.spec.ts b/src/compat/array/xorBy.spec.ts
+index aabb8df6..507d95cb 100644
+--- a/src/compat/array/xorBy.spec.ts
++++ b/src/compat/array/xorBy.spec.ts
+@@ -75,6 +75,11 @@ describe('xorBy', () => {
+ 
+     expect(args).not.toEqual([1.2, 3.4]);
+   });
++  it('should exclude values shared by arrays that are not next to each other', () => {
++    expect(xorBy([1.2, 2.3], [3.4], [1.5, 4.6], Math.floor)).toEqual([2.3, 3.4, 4.6]);
++    expect(xorBy([{ x: 1 }, { x: 2 }], [{ x: 3 }], [{ x: 1 }], 'x')).toEqual([{ x: 2 }, { x: 3 }]);
++  });
++
+   it('should ignore the `iteratee` when given a single array like lodash', () => {
+     expect(xorBy([2.1, 2.3], Math.floor)).toEqual([2.1, 2.3]);
+     expect(xorBy([{ x: 1 }, { x: 1 }], 'x')).toEqual([{ x: 1 }, { x: 1 }]);
+diff --git a/src/compat/array/xorBy.ts b/src/compat/array/xorBy.ts
+index 30d8a026..fee45ba5 100644
+--- a/src/compat/array/xorBy.ts
++++ b/src/compat/array/xorBy.ts
+@@ -1,10 +1,7 @@
+-import { differenceBy } from './differenceBy.ts';
+-import { intersectionBy } from './intersectionBy.ts';
+ import { last } from './last.ts';
+-import { unionBy } from './unionBy.ts';
+ import { uniq } from './uniq.ts';
+-import { windowed } from '../../array/windowed.ts';
+ import { identity } from '../../function/identity.ts';
++import { normalizeZero } from '../_internal/normalizeZero.ts';
+ import type { ValueIteratee } from '../_internal/ValueIteratee.ts';
+ import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
+ import { iteratee } from '../util/iteratee.ts';
+@@ -106,8 +103,33 @@ export function xorBy<T>(...values: Array<ArrayLike<T> | null | undefined | Valu
+     return uniq(arrays[0]);
+   }
+ 
+-  const union = unionBy(...arrays, mapper);
+-  const intersections = windowed(arrays, 2).map(([arr1, arr2]) => intersectionBy(arr1, arr2, mapper)) as [any];
++  // For each key, remember the first value that produced it and the index of the
++  // array it came from. Once the key shows up in a second array, mark it as shared.
++  const entries = new Map<unknown, { value: T; arrayIndex: number }>();
+ 
+-  return differenceBy(union, unionBy(...intersections, mapper), mapper) as T[];
++  for (let i = 0; i < arrays.length; i++) {
++    const array = arrays[i];
++
++    for (let j = 0; j < array.length; j++) {
++      const value = array[j];
++      const key = mapper(value);
++      const entry = entries.get(key);
++
++      if (entry === undefined) {
++        entries.set(key, { value, arrayIndex: i });
++      } else if (entry.arrayIndex !== i) {
++        entry.arrayIndex = -1;
++      }
++    }
++  }
++
++  const result: T[] = [];
++
++  for (const entry of entries.values()) {
++    if (entry.arrayIndex !== -1) {
++      result.push(normalizeZero(entry.value));
++    }
++  }
++
++  return result;
+ }
+diff --git a/src/compat/array/xorWith.spec.ts b/src/compat/array/xorWith.spec.ts
+index 8eb34784..0fc0b51c 100644
+--- a/src/compat/array/xorWith.spec.ts
++++ b/src/compat/array/xorWith.spec.ts
+@@ -67,6 +67,12 @@ describe('xorWith', () => {
+     expect(actual).toEqual([objects[1], others[0]]);
+   });
+ 
++  it('should exclude values shared by arrays that are not next to each other', () => {
++    const comparator = (a: { x: number }, b: { x: number }) => a.x === b.x;
++
++    expect(xorWith([{ x: 1 }, { x: 2 }], [{ x: 3 }], [{ x: 1 }], comparator)).toEqual([{ x: 2 }, { x: 3 }]);
++  });
++
+   it('should match `NaN` like lodash when no `comparator` is given', () => {
+     expect(xorWith([NaN], [NaN])).toEqual([]);
+     expect(xorWith([1, NaN], [2, NaN])).toEqual([1, 2]);
+diff --git a/src/compat/array/xorWith.ts b/src/compat/array/xorWith.ts
+index 288a638f..e01c4d83 100644
+--- a/src/compat/array/xorWith.ts
++++ b/src/compat/array/xorWith.ts
+@@ -1,10 +1,8 @@
+ import { differenceWith } from './differenceWith.ts';
+-import { intersectionWith } from './intersectionWith.ts';
+ import { last } from './last.ts';
+-import { unionWith } from './unionWith.ts';
+ import { uniq } from './uniq.ts';
++import { uniqWith } from './uniqWith.ts';
+ import { xor } from './xor.ts';
+-import { windowed } from '../../array/windowed.ts';
+ import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
+ 
+ /**
+@@ -103,12 +101,16 @@ export function xorWith<T>(...values: Array<ArrayLike<T> | null | undefined | ((
+     return uniq(arrays[0]);
+   }
+ 
+-  // eslint-disable-next-line
+-  // @ts-ignore
+-  const union = unionWith(...arrays, comparator);
+-  const intersections = windowed(arrays, 2).map(([arr1, arr2]) => intersectionWith(arr1, arr2, comparator));
++  const result: T[] = [];
+ 
+-  // eslint-disable-next-line
+-  // @ts-ignore
+-  return differenceWith(union, unionWith(...intersections, comparator), comparator);
++  for (let i = 0; i < arrays.length; i++) {
++    const others = arrays.filter((_, index) => index !== i) as [any];
++    const unique = differenceWith(arrays[i], ...others, comparator) as T[];
++
++    for (let j = 0; j < unique.length; j++) {
++      result.push(unique[j]);
++    }
++  }
++
++  return uniqWith(result, comparator);
+ }

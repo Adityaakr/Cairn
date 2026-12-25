@@ -1,0 +1,73 @@
+diff --git a/src/proxy/_utils.ts b/src/proxy/_utils.ts
+index 6a9a65d..351507b 100644
+--- a/src/proxy/_utils.ts
++++ b/src/proxy/_utils.ts
+@@ -87,7 +87,7 @@ export function literalToAst(value: any, seen = new Set()): ASTNode {
+       Object.entries(value).map(([key, value]) => {
+         return b.property(
+           "init",
+-          /^[$A-Z_][\w$]*$/i.test(key) ? b.identifier(key) : b.literal(key),
++          isValidPropName(key) ? b.identifier(key) : b.stringLiteral(key),
+           literalToAst(value, seen) as any,
+         ) as any;
+       }),
+diff --git a/test/object.test.ts b/test/object.test.ts
+index 46c970c..3eec95c 100644
+--- a/test/object.test.ts
++++ b/test/object.test.ts
+@@ -247,6 +247,55 @@ export default {
+       });"
+     `);
+   });
++
++  it("reads back quoted keys of an assigned object", async () => {
++    const mod = parseModule(`export default {}`);
++
++    mod.exports.default.alias = { "@": "./src" };
++    const alias = mod.exports.default.alias;
++
++    expect(alias["@"]).toBe("./src");
++    expect(Object.keys(alias)).toEqual(["@"]);
++    expect("@" in alias).toBe(true);
++
++    alias["@"] = "./app";
++
++    expect(await generate(mod)).toMatchInlineSnapshot(`
++      "export default {
++        alias: {
++          "@": "./app",
++        },
++      };"
++    `);
++
++    delete alias["@"];
++    expect(Object.keys(alias)).toEqual([]);
++  });
++
++  it("deep merges into quoted keys added by a previous merge", async () => {
++    const mod = parseModule(`export default {}`);
++
++    deepMergeObject(mod.exports.default, {
++      server: { proxy: { "/api": { target: "http://localhost:3000" } } },
++    });
++    deepMergeObject(mod.exports.default, {
++      server: { proxy: { "/api": { changeOrigin: true } } },
++    });
++
++    expect(await generate(mod)).toMatchInlineSnapshot(`
++      "export default {
++        server: {
++          proxy: {
++            "/api": {
++              target: "http://localhost:3000",
++              changeOrigin: true,
++            },
++          },
++        },
++      };"
++    `);
++  });
++
+   it("binary expressions inside functions and arrow functions inside object array", async () => {
+     const mod = parseModule(`
+         export default {

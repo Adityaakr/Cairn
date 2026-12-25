@@ -380,5 +380,218 @@
       "yaml",
       "typescript"
     ]
+  },
+  "unjs-confbox-dafb56a": {
+    "title": "Nesting a value in a flat YAML document fails to stringify in confbox",
+    "problem": "A flat document has no indentation to detect, so confbox passes an indent of 0 to the YAML writer. That writer needs at least one space as soon as a value is nested.",
+    "licence": "MIT",
+    "tags": [
+      "confbox",
+      "yaml"
+    ]
+  },
+  "unjs-citty-e6fa9ac": {
+    "title": "citty reads --flag=false as the string \"false\", which is truthy",
+    "problem": "Values written with an equals sign are kept as strings even when the argument is declared as a boolean, so `--flag=false` turns the flag on.",
+    "licence": "MIT",
+    "tags": [
+      "citty",
+      "cli"
+    ]
+  },
+  "toss-es-toolkit-af1ea66": {
+    "title": "xorBy and xorWith keep values shared by arrays that are not adjacent",
+    "problem": "With three or more arrays, only neighbours are compared. A value in the first and the third array should be left out, but it stays in the result.",
+    "licence": "MIT",
+    "tags": [
+      "es-toolkit",
+      "arrays"
+    ]
+  },
+  "unjs-defu-11ba022": {
+    "title": "defu copies inherited properties into the merged object",
+    "problem": "The merge walks the object with `for...in`, which also visits enumerable properties from the prototype. Only own properties should be merged.",
+    "licence": "MIT",
+    "tags": [
+      "defu",
+      "objects"
+    ]
+  },
+  "unjs-magicast-e5a2aa0": {
+    "title": "magicast cannot read back a quoted key right after assigning an object",
+    "problem": "Keys that are not valid identifiers are created as generic literals, but the reader only knows string literals. A key such as `'foo-bar'` is written and then looks as if it is missing.",
+    "licence": "MIT",
+    "tags": [
+      "magicast",
+      "ast",
+      "codegen"
+    ]
+  },
+  "unjs-pathe-1492827": {
+    "title": "pathe's dirname() gives a different answer than Node for trailing slashes",
+    "problem": "Only one trailing slash is removed before the path is split, so `dirname('aa//')` returns `aa` where Node returns `.`. `parse` and `extname` have related problems.",
+    "licence": "MIT",
+    "tags": [
+      "pathe",
+      "paths"
+    ]
+  },
+  "unjs-mlly-f9efe9d": {
+    "title": "Function arguments are reported as extra exports by findExports",
+    "problem": "For `export const foo = fn('a', bar)`, the text after `foo` is split at every comma, so arguments inside the call are listed as exported names.",
+    "licence": "MIT",
+    "tags": [
+      "mlly",
+      "parser",
+      "esm"
+    ]
+  },
+  "unjs-ufo-eb29945": {
+    "title": "withBase treats /admin-dashboard as if it were already under /admin",
+    "problem": "The check only looks at whether the path starts with the base. `/admin-dashboard` starts with `/admin`, so the base is not added, and `withoutBase` cuts the path in the middle of a word.",
+    "licence": "MIT",
+    "tags": [
+      "ufo",
+      "url"
+    ]
+  },
+  "kludex-python-multipart-44871df": {
+    "title": "Uploading a file without a filename crashes when names are kept",
+    "problem": "With `UPLOAD_KEEP_FILENAME` or `UPLOAD_KEEP_EXTENSIONS` on, the code reads attributes that are only set when the upload has a filename, and raises an `AttributeError`.",
+    "licence": "Apache-2.0",
+    "tags": [
+      "python-multipart",
+      "file-upload"
+    ]
+  },
+  "kludex-starlette-271c277": {
+    "title": "A bad config value raises AttributeError when the cast is a partial",
+    "problem": "The error message uses `cast.__name__`. A `functools.partial` has no such attribute, so the helpful `ValueError` is replaced by an `AttributeError`.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "starlette",
+      "config"
+    ]
+  },
+  "andialbrecht-sqlparse-3512a9d": {
+    "title": "Formatting malformed SQL such as ( as ) crashes sqlparse",
+    "problem": "Grouping can take the closing bracket of a parenthesis as an operand. The bracket moves into another group, and the formatter fails with an `IndexError` or `ValueError`.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "sqlparse",
+      "parser"
+    ]
+  },
+  "antfu-collective-ni-ee46157": {
+    "title": "ni drops the version you asked for when it skips the catalog",
+    "problem": "In `existing` mode, packages that are not in the catalog are passed on by name only, so the version or tag typed by the user is lost.",
+    "licence": "MIT",
+    "tags": [
+      "ni",
+      "package-manager"
+    ]
+  },
+  "cacjs-cac-c0ccb94": {
+    "title": "cac reads process.argv at import time and misses later changes",
+    "problem": "A script runner may load cac first and set `process.argv` for the script afterwards. The arguments are captured on import, so cac parses the old ones.",
+    "licence": "MIT",
+    "tags": [
+      "cac",
+      "cli"
+    ]
+  },
+  "fastapi-typer-de1b20d": {
+    "title": "Setting a metavar changes the name of a Typer option",
+    "problem": "When the metavar matches the parameter name apart from its case, Typer uses the metavar as the flag. The documented lowercase option then fails.",
+    "licence": "MIT",
+    "tags": [
+      "typer",
+      "cli"
+    ]
+  },
+  "gvergnaud-ts-pattern-7e6d77f": {
+    "title": "P.record selects the same key twice when it accepts strings and numbers",
+    "problem": "A numeric-looking key is tested both as text and as a number. If the pattern accepts both, the selection runs twice and the key appears two times.",
+    "licence": "MIT",
+    "tags": [
+      "ts-pattern",
+      "pattern-matching"
+    ]
+  },
+  "lepture-mistune-6237361": {
+    "title": "HTML comments with two hyphens inside are escaped as text by mistune",
+    "problem": "CommonMark ends an inline comment at the first `-->` and allows `--` before it. The pattern refuses any double hyphen, so a valid comment is printed as text.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "mistune",
+      "markdown",
+      "commonmark"
+    ]
+  },
+  "marshmallow-code-marshmallow-902f99c": {
+    "title": "marshmallow's URL validator rejects http://example.org#fragment",
+    "problem": "After the host, the pattern allows a slash or a question mark but not a hash. A URL with a fragment and no path is refused as `Not a valid URL.`",
+    "licence": "MIT",
+    "tags": [
+      "marshmallow",
+      "validation",
+      "url"
+    ]
+  },
+  "pallets-click-c53d373": {
+    "title": "Click help shows an empty [env var: ] when envvar is an empty value",
+    "problem": "An option with an empty string or an empty list as `envvar` prints a label with nothing in it, and the automatic name built from the prefix is never used.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "click",
+      "cli",
+      "help"
+    ]
+  },
+  "pallets-flask-7203fea": {
+    "title": "app.run() crashes when SERVER_NAME is an IPv6 address with a port",
+    "problem": "The server name is split at the first colon. For `[::1]:8080` that cuts the address apart, and reading the rest as a port raises a `ValueError`.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "flask",
+      "ipv6"
+    ]
+  },
+  "pallets-werkzeug-f88164a": {
+    "title": "Very small floats become /1e-05 in URLs that the route cannot match",
+    "problem": "`str()` switches to scientific notation for small numbers, and the float converter does not accept that form. The built URL leads to a 404.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "werkzeug",
+      "routing"
+    ]
+  },
+  "tinylibs-tinybench-50acb65": {
+    "title": "A read-only Error.stackTraceLimit makes tinybench's assert crash",
+    "problem": "The assert helper changes `Error.stackTraceLimit` and calls `Error.captureStackTrace` without checking either. In a locked-down runtime that throws a different error than the one the user should see.",
+    "licence": "MIT",
+    "tags": [
+      "tinybench",
+      "runtime"
+    ]
+  },
+  "unjs-rou3-0215ea4": {
+    "title": "rou3 accepts a raw tab or line break inside a route pattern",
+    "problem": "A pattern with a tab, line feed or carriage return can never match a real URL. The upstream change makes it throw, and one test case that existed before is gone.",
+    "licence": "MIT",
+    "tags": [
+      "rou3",
+      "routing"
+    ]
+  },
+  "formkit-tempo-4972427": {
+    "title": "diffDays() counts one day too few across a daylight saving change",
+    "problem": "The upstream test only fails on a device in a timezone that has daylight saving. In a clean environment set to UTC, it passes with and without the fix.",
+    "licence": "MIT",
+    "tags": [
+      "tempo",
+      "dates",
+      "timezones"
+    ]
   }
 }

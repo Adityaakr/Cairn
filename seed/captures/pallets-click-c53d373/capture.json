@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Click help shows an empty [env var: ] when envvar is an empty value",
+  "problem": "An option with an empty string or an empty list as `envvar` prints a label with nothing in it, and the automatic name built from the prefix is never used.",
+  "repo": {
+    "url": "https://github.com/pallets/click",
+    "commit": "bb695aaecdef95832d167fc1d508921745aa824e"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_options.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/click/commit/c53d3732b98c764932e146c007146ad402acb229"
+  },
+  "tags": [
+    "click",
+    "cli",
+    "help"
+  ],
+  "created_at": "2026-12-25T00:19:04.299Z",
+  "window": false
+}

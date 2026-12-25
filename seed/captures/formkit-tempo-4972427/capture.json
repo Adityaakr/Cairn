@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "diffDays() counts one day too few across a daylight saving change",
+  "problem": "The upstream test only fails on a device in a timezone that has daylight saving. In a clean environment set to UTC, it passes with and without the fix.",
+  "repo": {
+    "url": "https://github.com/formkit/tempo",
+    "commit": "760f7134317577eee9ba7b5f7240eb7d74f87ac2"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run src/__tests__/diff.spec.ts src/__tests__/diffDays.spec.ts src/__tests__/diffWeeks.spec.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/formkit/tempo/commit/49724278a487dcf03baab3fb98b7ea5343c041ca"
+  },
+  "tags": [
+    "tempo",
+    "dates",
+    "timezones"
+  ],
+  "created_at": "2026-12-25T00:19:04.161Z",
+  "window": false
+}

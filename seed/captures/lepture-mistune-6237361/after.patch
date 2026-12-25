@@ -1,0 +1,71 @@
+diff --git a/src/mistune/inline_parser.py b/src/mistune/inline_parser.py
+index 1ee2258..33a7240 100644
+--- a/src/mistune/inline_parser.py
++++ b/src/mistune/inline_parser.py
+@@ -22,7 +22,7 @@ AUTO_EMAIL = (
+ INLINE_HTML = (
+     r"<" + HTML_TAGNAME + HTML_ATTRIBUTES + r"\s*/?>|"  # open tag
+     r"</" + HTML_TAGNAME + r"\s*>|"  # close tag
+-    r"<!--(?!>|->)(?:(?!--)[\s\S])+?(?<!-)-->|"  # comment
++    r"<!-->|<!--->|<!--(?:(?!-->)[\s\S])*?-->|"  # comment
+     r"<\?[\s\S]+?\?>|"  # script like <?php?>
+     r"<![A-Z][\s\S]+?>|"  # doctype
+     r"<!\[CDATA[\s\S]+?\]\]>"  # cdata
+diff --git a/tests/fixtures/commonmark.json b/tests/fixtures/commonmark.json
+index d742f94..d83bad1 100644
+--- a/tests/fixtures/commonmark.json
++++ b/tests/fixtures/commonmark.json
+@@ -4993,7 +4993,7 @@
+   },
+   {
+     "markdown": "foo <!-- not a comment -- two hyphens -->\n",
+-    "html": "<p>foo &lt;!-- not a comment -- two hyphens --&gt;</p>\n",
++    "html": "<p>foo <!-- not a comment -- two hyphens --></p>\n",
+     "example": 625,
+     "start_line": 9133,
+     "end_line": 9137,
+@@ -5001,7 +5001,7 @@
+   },
+   {
+     "markdown": "foo <!--> foo -->\n\nfoo <!-- foo--->\n",
+-    "html": "<p>foo &lt;!--&gt; foo --&gt;</p>\n<p>foo &lt;!-- foo---&gt;</p>\n",
++    "html": "<p>foo <!--> foo --&gt;</p>\n<p>foo <!-- foo---></p>\n",
+     "example": 626,
+     "start_line": 9142,
+     "end_line": 9149,
+@@ -5215,4 +5215,4 @@
+     "end_line": 9415,
+     "section": "Textual content"
+   }
+-]
+\ No newline at end of file
++]
+diff --git a/tests/test_commonmark.py b/tests/test_commonmark.py
+index 53d90df..e9e5e06 100644
+--- a/tests/test_commonmark.py
++++ b/tests/test_commonmark.py
+@@ -11,5 +11,24 @@ class TestCommonMark(BaseTestCase):
+         result = self.markdown(text)
+         self.assertEqual(normalize_html(result), normalize_html(html))
+ 
++    def test_commonmark_0312_inline_html_comments(self):
++        cases = [
++            (
++                "foo <!-- this is a --\ncomment - with hyphens -->\n",
++                "<p>foo <!-- this is a --\ncomment - with hyphens --></p>\n",
++                "<p>foo &lt;!-- this is a --\ncomment - with hyphens --&gt;</p>\n",
++            ),
++            (
++                "foo <!--> foo -->\n\nfoo <!---> foo -->\n",
++                "<p>foo <!--> foo --&gt;</p>\n<p>foo <!---> foo --&gt;</p>\n",
++                "<p>foo &lt;!--&gt; foo --&gt;</p>\n<p>foo &lt;!---&gt; foo --&gt;</p>\n",
++            ),
++        ]
++        escaped_markdown = mistune.create_markdown()
++        for text, raw_html, escaped_html in cases:
++            with self.subTest(text=text):
++                self.assertEqual(self.markdown(text), raw_html)
++                self.assertEqual(escaped_markdown(text), escaped_html)
++
+ 
+ TestCommonMark.load_fixtures("commonmark.json")

@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Very small floats become /1e-05 in URLs that the route cannot match",
+  "problem": "`str()` switches to scientific notation for small numbers, and the float converter does not accept that form. The built URL leads to a 404.",
+  "repo": {
+    "url": "https://github.com/pallets/werkzeug",
+    "commit": "b97e13cc74d8a45dca260d4037edd7d1f5094042"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --all-extras --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/werkzeug/commit/f88164a271dd3e86a3241389ddc5c53eca4b9e4a"
+  },
+  "tags": [
+    "werkzeug",
+    "routing"
+  ],
+  "created_at": "2026-12-25T00:19:04.341Z",
+  "window": false
+}

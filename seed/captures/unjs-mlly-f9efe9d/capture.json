@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Function arguments are reported as extra exports by findExports",
+  "problem": "For `export const foo = fn('a', bar)`, the text after `foo` is split at every comma, so arguments inside the call are listed as exported names.",
+  "repo": {
+    "url": "https://github.com/unjs/mlly",
+    "commit": "ce07479690e07ab902cda6650f5101b212822779"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run test/exports.test.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/mlly/commit/f9efe9deb2b4359d1eb4dc4a84dec970e7f52c2f"
+  },
+  "tags": [
+    "mlly",
+    "parser",
+    "esm"
+  ],
+  "created_at": "2026-12-25T00:19:03.954Z",
+  "window": false
+}

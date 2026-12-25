@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "magicast cannot read back a quoted key right after assigning an object",
+  "problem": "Keys that are not valid identifiers are created as generic literals, but the reader only knows string literals. A key such as `'foo-bar'` is written and then looks as if it is missing.",
+  "repo": {
+    "url": "https://github.com/unjs/magicast",
+    "commit": "82bb7bb8459ef4c57eccc425de5973741ab33696"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run test/object.test.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/magicast/commit/e5a2aa0f9144657ecc819c37b6b1c41a317e2557"
+  },
+  "tags": [
+    "magicast",
+    "ast",
+    "codegen"
+  ],
+  "created_at": "2026-12-25T00:19:03.904Z",
+  "window": false
+}

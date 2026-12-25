@@ -1,0 +1,52 @@
+diff --git a/src/yaml.ts b/src/yaml.ts
+index 004ec1a..a352815 100644
+--- a/src/yaml.ts
++++ b/src/yaml.ts
+@@ -39,10 +39,11 @@ export function parseYAML<T = unknown>(text: string, options?: YAMLParseOptions)
+  */
+ export function stringifyYAML(value: any, options?: YAMLStringifyOptions): string {
+   const format = getFormat(value, { preserveIndentation: false });
+-  const indentSize = typeof format.indent === "string" ? format.indent.length : format.indent;
++  const detectedIndent = typeof format.indent === "string" ? format.indent.length : format.indent;
+   const str = dump(value, {
+-    indent: indentSize,
+     ...options,
++    // A flat document has no indentation to detect, but YAML needs a non-zero indent for nesting.
++    indent: options?.indent || detectedIndent || 2,
+   });
+   return format.whitespace.start + str.trim() + format.whitespace.end;
+ }
+diff --git a/test/index.test.ts b/test/index.test.ts
+index b6b54cd..4b1c539 100644
+--- a/test/index.test.ts
++++ b/test/index.test.ts
+@@ -56,6 +56,29 @@ describe("confbox", () => {
+       );
+     });
+ 
++    it("stringify nested values added to a flat document", () => {
++      const obj = confbox.parseYAML<any>("a: 1\n");
++      obj.b = { c: [1, 2] };
++      const str = confbox.stringifyYAML(obj);
++      expect(str).toBe("a: 1\nb:\n  c:\n    - 1\n    - 2\n");
++      expect(confbox.parseYAML(str)).toEqual({ a: 1, b: { c: [1, 2] } });
++    });
++
++    it("stringify nested values added to a flat sequence", () => {
++      const arr = confbox.parseYAML<any[]>("- a\n- b\n");
++      arr.push({ c: [1] });
++      const str = confbox.stringifyYAML(arr);
++      expect(str).toBe("- a\n- b\n- c:\n    - 1\n");
++      expect(confbox.parseYAML(str)).toEqual(["a", "b", { c: [1] }]);
++    });
++
++    it("stringify with an explicit zero indent", () => {
++      const obj = confbox.parseYAML<any>("a: 1\n");
++      obj.b = { c: 1 };
++      const str = confbox.stringifyYAML(obj, { indent: 0 });
++      expect(confbox.parseYAML(str)).toEqual({ a: 1, b: { c: 1 } });
++    });
++
+     it("throws YAMLException", () => {
+       expect(() => confbox.parseYAML("a: 1\na: 2")).toThrow(confboxYaml.YAMLException);
+     });

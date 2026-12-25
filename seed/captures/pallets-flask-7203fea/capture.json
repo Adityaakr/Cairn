@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "app.run() crashes when SERVER_NAME is an IPv6 address with a port",
+  "problem": "The server name is split at the first colon. For `[::1]:8080` that cuts the address apart, and reading the rest as a port raises a `ValueError`.",
+  "repo": {
+    "url": "https://github.com/pallets/flask",
+    "commit": "de8429ffda8cfb54db175529e2bae72a24e1fa7e"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --all-extras --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_basic.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/flask/commit/7203feabf723edae0286ae5dc64fec8ac4c91735"
+  },
+  "tags": [
+    "flask",
+    "ipv6"
+  ],
+  "created_at": "2026-12-25T00:19:04.323Z",
+  "window": false
+}
