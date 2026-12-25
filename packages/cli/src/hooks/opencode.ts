@@ -41,7 +41,7 @@ function sessionMeter(client: PluginInput['client'], session: string): Meter {
         if (t) tokens += t.input + t.output + t.reasoning + t.cache.read + t.cache.write;
       }
       // Subscriptions and local models report a cost of 0, which is not a price.
-      return { tool_calls: tools, nudges, dollars: dollars > 0 ? Math.round(dollars * 10_000) / 10_000 : null, tokens };
+      return { tool_calls: tools, nudges, dollars: dollars > 0 ? Math.round(dollars * 1e6) / 1e6 : null, tokens };
     },
   };
 }

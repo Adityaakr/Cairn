@@ -433,13 +433,13 @@ function publicUrl(remote) {
   path = path.replace(/^\/+/, "").replace(/\/+$/, "").replace(/\.git$/, "");
   return path ? `https://${host.toLowerCase()}/${path}` : null;
 }
-function remoteUrl(root) {
+function publicRemote(root) {
   const names = (tryGit(root, ["remote"]) ?? "").split("\n").filter(Boolean);
   const order = [.../* @__PURE__ */ new Set(["origin", "upstream", ...names])].filter((n) => names.includes(n));
   for (const name of order) {
     const raw = tryGit(root, ["remote", "get-url", name]);
     const url = raw ? publicUrl(raw) : null;
-    if (url) return url;
+    if (url) return { name, url };
   }
   return null;
 }
@@ -731,7 +731,7 @@ async function observe(store, event, meter) {
       id,
       created_at: moment.at,
       root,
-      repo_url: remoteUrl(root),
+      repo_url: publicRemote(root)?.url ?? null,
       check: { command: run.command, kind: run.kind, dir },
       red: { at: red.at, head: red.head, tree: red.tree, exit: red.exit, source: red.source },
       green: moment,

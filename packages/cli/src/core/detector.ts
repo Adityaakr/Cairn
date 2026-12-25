@@ -2,7 +2,7 @@ import { existsSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { findCheckRuns } from './checks.js';
-import { remoteUrl, repoRoot } from './git.js';
+import { publicRemote, repoRoot } from './git.js';
 import { changedFiles, diff, takeSnapshot } from './snapshot.js';
 import { hash, type Capture, type Difficulty, type Harness, type Store } from './store.js';
 
@@ -121,7 +121,7 @@ export async function observe(store: Store, event: ShellEvent, meter?: Meter): P
       id,
       created_at: moment.at,
       root,
-      repo_url: remoteUrl(root),
+      repo_url: publicRemote(root)?.url ?? null,
       check: { command: run.command, kind: run.kind, dir },
       red: { at: red.at, head: red.head, tree: red.tree, exit: red.exit, source: red.source },
       green: moment,

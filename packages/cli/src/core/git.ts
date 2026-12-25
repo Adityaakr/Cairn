@@ -65,14 +65,19 @@ export function publicUrl(remote: string): string | null {
   return path ? `https://${host.toLowerCase()}/${path}` : null;
 }
 
+export interface Remote {
+  name: string;
+  url: string;
+}
+
 /** The remote a reader could clone from: origin first, then upstream, then the rest. */
-export function remoteUrl(root: string): string | null {
+export function publicRemote(root: string): Remote | null {
   const names = (tryGit(root, ['remote']) ?? '').split('\n').filter(Boolean);
   const order = [...new Set(['origin', 'upstream', ...names])].filter((n) => names.includes(n));
   for (const name of order) {
     const raw = tryGit(root, ['remote', 'get-url', name]);
     const url = raw ? publicUrl(raw) : null;
-    if (url) return url;
+    if (url) return { name, url };
   }
   return null;
 }

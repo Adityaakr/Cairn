@@ -11,7 +11,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "build": "node build.mjs",
@@ -19,9 +19,11 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "esbuild": "^0.25.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "@cairn/registry": "workspace:*",
+    "@hono/node-server": "^2.2.0",
+    "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "@cairn/format": "workspace:*"
   }
 }

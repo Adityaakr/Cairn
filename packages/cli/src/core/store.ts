@@ -63,7 +63,7 @@ export interface Capture {
   files: FileChange[];
   /** Files left out of the snapshots because they were large or looked private. */
   skipped: string[];
-  shared: { id: string; url: string | null; at: string } | null;
+  shared: { id: string; at: string } | null;
 }
 
 export interface WorktreeState {
