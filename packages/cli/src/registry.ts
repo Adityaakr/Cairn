@@ -31,7 +31,8 @@ export interface Receipt {
   error: string | null;
 }
 
-const POLL_MS = 1_500;
+/** Quick at first, so an instant verdict feels instant, then easier on the server. */
+const POLL_MS = [150, 300, 600, 1_000, 2_000];
 const PATIENCE_MS = 30 * 60_000;
 
 export class Registry {
@@ -105,9 +106,9 @@ export class Registry {
       : await this.post<Receipt>('/records', { capture, files });
     const deadline = Date.now() + PATIENCE_MS;
     let receipt = first;
-    while (receipt.status === 'queued' || receipt.status === 'checking') {
+    for (let tries = 0; receipt.status === 'queued' || receipt.status === 'checking'; tries++) {
       if (Date.now() > deadline) throw new CairnError('The registry is still checking it.', `Look again later: ${this.url}/questions/${receipt.id}`);
-      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS[Math.min(tries, POLL_MS.length - 1)]));
       receipt = await this.call<Receipt>(`/questions/${encodeURIComponent(first.id)}`);
     }
     return receipt;

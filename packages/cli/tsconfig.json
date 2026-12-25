@@ -6,7 +6,8 @@
     "noUnusedParameters": true,
     "declaration": false,
     "sourceMap": false,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "test"]
 }

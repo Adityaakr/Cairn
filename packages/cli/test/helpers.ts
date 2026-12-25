@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach } from 'vitest';
+import { afterAll, afterEach } from 'vitest';
 
 const made: string[] = [];
 afterEach(() => {
@@ -38,20 +38,36 @@ export function sh(cwd: string, file: string, ...args: string[]): string {
 export const BROKEN = 'export const add = (a, b) => a - b;\n';
 export const FIXED = 'export const add = (a, b) => a + b;\n';
 
-/** A real repo with a real failing check: `node --test` over a wrong `add`. */
-export function makeRepo(files: Record<string, string> = {}): string {
-  const root = tempDir();
-  sh(root, 'git', 'init', '-q', '-b', 'main');
-  write(root, {
-    'package.json': '{"name":"demo","version":"1.0.0","type":"module","scripts":{"test":"node --test"}}\n',
-    'add.js': BROKEN,
-    'add.test.js': "import test from 'node:test';\nimport assert from 'node:assert';\nimport { add } from './add.js';\ntest('adds', () => assert.equal(add(1, 2), 3));\n",
-    '.gitignore': 'node_modules\n',
-    ...files,
-  });
+let template: string | null = null;
+afterAll(() => {
+  if (template) rmSync(template, { recursive: true, force: true });
+});
+
+function commit(root: string, message: string): void {
   sh(root, 'git', 'add', '-A');
-  sh(root, 'git', 'commit', '-q', '-m', 'start');
-  sh(root, 'git', 'remote', 'add', 'origin', 'git@github.com:example/demo.git');
+  sh(root, 'git', 'commit', '-q', '-m', message);
+}
+
+/** A real repo with a real failing check: `node --test` over a wrong `add`. Built once, then copied. */
+export function makeRepo(files?: Record<string, string>): string {
+  if (!template) {
+    template = realpathSync(mkdtempSync(join(tmpdir(), 'cairn-template-')));
+    sh(template, 'git', 'init', '-q', '-b', 'main');
+    write(template, {
+      'package.json': '{"name":"demo","version":"1.0.0","type":"module","scripts":{"test":"node --test"}}\n',
+      'add.js': BROKEN,
+      'add.test.js': "import test from 'node:test';\nimport assert from 'node:assert';\nimport { add } from './add.js';\ntest('adds', () => assert.equal(add(1, 2), 3));\n",
+      '.gitignore': 'node_modules\n',
+    });
+    commit(template, 'start');
+    sh(template, 'git', 'remote', 'add', 'origin', 'git@github.com:example/demo.git');
+  }
+  const root = tempDir();
+  cpSync(template, root, { recursive: true, preserveTimestamps: true });
+  if (files) {
+    write(root, files);
+    commit(root, 'more');
+  }
   return root;
 }
 

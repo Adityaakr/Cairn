@@ -28,13 +28,24 @@ function split(raw: string): string[] {
   return raw.split('\0').filter(Boolean);
 }
 
+const known = new Map<string, { index: string; objects: string }>();
+
+/** Where git keeps this worktree's index and objects. Asked for once per process. */
+function gitPaths(root: string): { index: string; objects: string } {
+  let paths = known.get(root);
+  if (!paths) {
+    const [index, objects] = git(root, ['rev-parse', '--git-path', 'index', '--git-path', 'objects'])
+      .split('\n')
+      .map((path) => (isAbsolute(path) ? path : join(root, path)));
+    paths = { index: index!, objects: objects! };
+    known.set(root, paths);
+  }
+  return paths;
+}
+
 /** Environment that lets git read snapshot objects next to the repo's own. */
 export function objectEnv(root: string, store: Store): Record<string, string> {
-  const own = git(root, ['rev-parse', '--git-path', 'objects']);
-  return {
-    GIT_OBJECT_DIRECTORY: store.objects(root),
-    GIT_ALTERNATE_OBJECT_DIRECTORIES: isAbsolute(own) ? own : join(root, own),
-  };
+  return { GIT_OBJECT_DIRECTORY: store.objects(root), GIT_ALTERNATE_OBJECT_DIRECTORIES: gitPaths(root).objects };
 }
 
 /**
@@ -47,8 +58,7 @@ export function takeSnapshot(root: string, store: Store): Snapshot | null {
   const head = tryGit(root, ['rev-parse', '--verify', '--quiet', 'HEAD^{commit}']);
   if (!head) return null;
 
-  const indexPath = git(root, ['rev-parse', '--git-path', 'index']);
-  const realIndex = isAbsolute(indexPath) ? indexPath : join(root, indexPath);
+  const realIndex = gitPaths(root).index;
   const tempIndex = join(store.scratch(), `index-${process.pid}-${Math.random().toString(36).slice(2)}`);
   const env = { ...objectEnv(root, store), GIT_INDEX_FILE: tempIndex };
 
@@ -69,8 +79,10 @@ export function takeSnapshot(root: string, store: Store): Snapshot | null {
       skipped.push(...staged);
     }
 
-    const tracked = split(git(root, ['ls-files', '-m', '-d', '-z'], { env }));
-    let untracked = split(git(root, ['ls-files', '-o', '--exclude-standard', '-z'], { env }));
+    // With -t each path is tagged, and `?` marks the untracked ones.
+    const listed = split(git(root, ['ls-files', '-t', '-m', '-d', '-o', '--exclude-standard', '-z'], { env }));
+    const tracked = listed.filter((entry) => entry[0] !== '?').map((entry) => entry.slice(2));
+    let untracked = listed.filter((entry) => entry[0] === '?').map((entry) => entry.slice(2));
     if (untracked.length > MAX_UNTRACKED) {
       skipped.push(`${untracked.length} untracked files`);
       untracked = [];
