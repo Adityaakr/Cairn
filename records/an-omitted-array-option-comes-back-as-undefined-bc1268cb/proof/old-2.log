@@ -1,0 +1,57 @@
+
+ RUN  v5.0.3 /app
+
+ ❯ tests/index.test.ts (20 tests | 1 failed) 914ms
+   ✓ basic-usage 78ms
+   ✓ variadic-arguments 90ms
+   ✓ ignore-default-value 99ms
+   ✓ negated option 10ms
+   ✓ double dashes 2ms
+   ✓ default value for negated option 1ms
+   ✓ negated option validation 1ms
+   ✓ array types without transformFunction 5ms
+   × array types are left absent when the option is omitted 5ms
+   ✓ array types with transformFunction 0ms
+   ✓ throw on unknown options 0ms
+   ✓ throw on unused args 0ms
+   ✓ --version in help message (2)
+     ✓ sub command 84ms
+     ✓ default command 108ms
+   ✓ default commands (4)
+     ✓ simple: empty call 85ms
+     ✓ simple: name alias call 95ms
+     ✓ inverted: empty call 122ms
+     ✓ inverted: name alias call 123ms
+   ✓ ignore prototype polluting option names 0ms
+   ✓ dot-nested option names 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/index.test.ts > array types are left absent when the option is omitted
+AssertionError: expected { '--': [], type: 'node', …(1) } to not have property "externals"
+
+- Expected:
+undefined
+
++ Received:
+[
+  undefined,
+]
+
+ ❯ tests/index.test.ts:149:24
+    147|   // An unrelated option must not materialize the omitted array option
+    148|   const { options: options2 } = cli.parse(`node bin --type node`.split…
+    149|   expect(options2).not.toHaveProperty('externals')
+       |                        ^
+    150|
+    151|   const { options: options3 } = cli.parse(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  00:45:00
+   Duration  1.12s (tests 89%, transform 9%, import 2%)
+
+JSON report written to /out/report

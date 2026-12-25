@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "an-omitted-array-option-comes-back-as-undefined-bc1268cb",
+  "title": "An omitted array option comes back as [undefined]",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/cacjs/cac",
+    "commit": "66bb5501afca995b59eab25fe54dcf30250daea4"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run tests/index.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/index.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "✓ negated option 1ms\n   ✓ double dashes 0ms\n   ✓ default value for negated option 0ms\n   ✓ negated option validation 0ms\n   ✓ array types without transformFunction 0ms\n   × array types are left absent when the option is omitted 3ms\n   ✓ array types with transformFunction 0ms\n   ✓ throw on unknown options 0ms\n   ✓ throw on unused args 0ms\n   ✓ --version in help message (2)\n     ✓ sub command 112ms\n     ✓ default command 116ms\n   ✓ default commands (4)\n     ✓ simple: empty call 161ms\n     ✓ simple: name alias call 123ms\n     ✓ inverted: empty call 114ms\n     ✓ inverted: name alias call 104ms\n   ✓ ignore prototype polluting option names 1ms\n   ✓ dot-nested option names 0ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/index.test.ts > array types are left absent when the option is omitted\nAssertionError: expected { '--': [], type: 'node', …(1) } to not have property \"externals\"\n\n- Expected:\nundefined\n\n+ Received:\n[\n  undefined,\n]\n\n ❯ tests/index.test.ts:149:24\n    147|   // An unrelated option must not materialize the omitted array option\n    148|   const { options: options2 } = cli.parse(`node bin --type node`.split…\n    149|   expect(options2).not.toHaveProperty('externals')\n       |                        ^\n    150|\n    151|   const { options: options3 } = cli.parse(\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n Test Files  1 failed (1)\n      Tests  1 failed | 19 passed (20)",
+  "change": {
+    "files": 1,
+    "additions": 3,
+    "deletions": 1,
+    "paths": [
+      "src/utils.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:45:17.741Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2463,
+        "tests": {
+          "total": 20,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 3500,
+        "tests": {
+          "total": 20,
+          "passed": 19,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2278,
+        "tests": {
+          "total": 19,
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2638,
+        "tests": {
+          "total": 20,
+          "passed": 19,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2783,
+        "tests": {
+          "total": 20,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/cacjs/cac/commit/26938a28aaed221f1c3f11adfd43006c529a6fa1",
+    "harness": null
+  },
+  "tags": [
+    "cac",
+    "cli"
+  ],
+  "created_at": "2026-12-25T00:17:22.666Z",
+  "window_until": null
+}

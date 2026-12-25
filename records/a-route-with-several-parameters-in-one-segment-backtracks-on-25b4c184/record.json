@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "a-route-with-several-parameters-in-one-segment-backtracks-on-25b4c184",
+  "title": "A route with several parameters in one segment backtracks on long input",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/Kludex/starlette",
+    "commit": "0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_routing.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "assert client.get(\"/date/2024-Q1-05-06\").json() == {\"year\": \"2024-Q1\", \"month\": \"05\", \"day\": \"06\"}\n        assert client.get(\"/date/-2024-05-06\").json() == {\"year\": \"-2024\", \"month\": \"05\", \"day\": \"06\"}\n>       assert client.get(\"/date/\" + \"-\" * 1000 + \"/\").status_code == 404\nE       AssertionError: assert 200 == 404\nE        +  where 200 = <Response [200 OK]>.status_code\nE        +    where <Response [200 OK]> = get((('/date/' + ('-' * 1000)) + '/'))\nE        +      where get = <starlette.testclient.TestClient object at 0x10bbe7260>.get\n\ntests/test_routing.py:263: AssertionError\n_______________ test_route_multiple_parameters_in_segment[trio] ________________\n\ntest_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='trio', backend_options={})\n\n    def test_route_multiple_parameters_in_segment(test_client_factory: TestClientFactory) -> None:\n        def echo_params(request: Request) -> JSONResponse:\n            return JSONResponse(request.path_params)\n\n        app = Starlette(\n            routes=[\n                Route(\"/date/{year}-{month}-{day}\", endpoint=echo_params),\n                Route(\"/files/{page}.{lang}.html\", endpoint=echo_params),\n                Route(\"/dots/{name}.{ext}\", endpoint=echo_params),\n                Route(\"/posts/{slug}-{id:int}\", endpoint=echo_params),\n                Route(\"/mixed/{a}-{id:int}-{b}\", endpoint=echo_params),\n                Route(\"/tree/{prefix:path}/{name}\", endpoint=echo_params),\n                Route(\"/tree-dash/{prefix:path}-{name}\", endpoint=echo_params),\n                Route(\"/repos/{repo:path}/blob/{file:path}\", endpoint=echo_params),\n                Route(\"/paths/{a:path}/{b:path}/{c:path}/end\", endpoint=echo_params),\n                Route(\"/joined/{a:path}{b:path}\", endpoint=echo_params),\n                Route(\"/adj/{a}{b}{c}{d}/end\", endpoint=echo_params),\n                Host(\"{sub}.{dom}.example.org\", app=Router(routes=[Route(\"/host\", endpoint=echo_params)])),\n            ]\n        )\n        client = test_client_factory(app)\n\n        assert client.get(\"/date/2024-Q1-05-06\").json() == {\"year\": \"2024-Q1\", \"month\": \"05\", \"day\": \"06\"}\n        assert client.get(\"/date/-2024-05-06\").json() == {\"year\": \"-2024\", \"month\": \"05\", \"day\": \"06\"}\n>       assert client.get(\"/date/\" + \"-\" * 1000 + \"/\").status_code == 404\nE       AssertionError: assert 200 == 404\nE        +  where 200 = <Response [200 OK]>.status_code\nE        +    where <Response [200 OK]> = get((('/date/' + ('-' * 1000)) + '/'))\nE        +      where get = <starlette.testclient.TestClient object at 0x10bbf88c0>.get\n\ntests/test_routing.py:263: AssertionError\n======================== 2 failed, 107 passed in 7.80s =========================",
+  "change": {
+    "files": 1,
+    "additions": 17,
+    "deletions": 3,
+    "paths": [
+      "starlette/routing.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:46:35.301Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2266,
+        "tests": {
+          "total": 109,
+          "passed": 109,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 10147,
+        "tests": {
+          "total": 109,
+          "passed": 107,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3664,
+        "tests": {
+          "total": 107,
+          "passed": 107,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 4379,
+        "tests": {
+          "total": 109,
+          "passed": 107,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3472,
+        "tests": {
+          "total": 109,
+          "passed": 109,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/starlette/commit/d15d13d2e5fc169c86195f8dcd822c4bbd1be7d0",
+    "harness": null
+  },
+  "tags": [
+    "starlette",
+    "routing",
+    "redos"
+  ],
+  "created_at": "2026-12-25T00:15:40.146Z",
+  "window_until": null
+}

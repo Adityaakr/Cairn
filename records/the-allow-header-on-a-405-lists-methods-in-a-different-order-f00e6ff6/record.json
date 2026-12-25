@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "the-allow-header-on-a-405-lists-methods-in-a-different-order-f00e6ff6",
+  "title": "The Allow header on a 405 lists methods in a different order each run",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/Kludex/starlette",
+    "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_routing.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0\ncodspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: codspeed-5.0.3, anyio-4.15.1\ncollected 105 items\n\ntests/test_routing.py .......................................F.......... [ 47%]\n.............................F.........................                  [100%]\n\n=================================== FAILURES ===================================\n________________ test_route_405_allow_header_is_sorted[asyncio] ________________\n\ntest_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='asyncio', backend_options={})\n\n    def test_route_405_allow_header_is_sorted(test_client_factory: TestClientFactory) -> None:\n        app = Starlette(routes=[Route(\"/\", homepage, methods=[\"POST\", \"GET\", \"DELETE\"])])\n        client = test_client_factory(app)\n        response = client.put(\"/\")\n        assert response.status_code == 405\n>       assert response.headers[\"allow\"] == \"DELETE, GET, HEAD, POST\"\nE       AssertionError: assert 'GET, HEAD, DELETE, POST' == 'DELETE, GET, HEAD, POST'\nE\nE         - DELETE, GET, HEAD, POST\nE         + GET, HEAD, DELETE, POST\n\ntests/test_routing.py:1274: AssertionError\n_________________ test_route_405_allow_header_is_sorted[trio] __________________\n\ntest_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='trio', backend_options={})\n\n    def test_route_405_allow_header_is_sorted(test_client_factory: TestClientFactory) -> None:\n        app = Starlette(routes=[Route(\"/\", homepage, methods=[\"POST\", \"GET\", \"DELETE\"])])\n        client = test_client_factory(app)\n        response = client.put(\"/\")\n        assert response.status_code == 405\n>       assert response.headers[\"allow\"] == \"DELETE, GET, HEAD, POST\"\nE       AssertionError: assert 'GET, HEAD, DELETE, POST' == 'DELETE, GET, HEAD, POST'\nE\nE         - DELETE, GET, HEAD, POST\nE         + GET, HEAD, DELETE, POST\n\ntests/test_routing.py:1274: AssertionError\n======================== 2 failed, 103 passed in 2.37s =========================",
+  "change": {
+    "files": 1,
+    "additions": 1,
+    "deletions": 1,
+    "paths": [
+      "starlette/routing.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:46:27.969Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1964,
+        "tests": {
+          "total": 105,
+          "passed": 105,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 4383,
+        "tests": {
+          "total": 105,
+          "passed": 103,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 4832,
+        "tests": {
+          "total": 103,
+          "passed": 103,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 3878,
+        "tests": {
+          "total": 105,
+          "passed": 103,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2110,
+        "tests": {
+          "total": 105,
+          "passed": 105,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/starlette/commit/ba8c365e85829c0ba09fe435c55bf55d57182fbf",
+    "harness": null
+  },
+  "tags": [
+    "starlette",
+    "http-headers"
+  ],
+  "created_at": "2026-12-25T00:17:22.157Z",
+  "window_until": null
+}

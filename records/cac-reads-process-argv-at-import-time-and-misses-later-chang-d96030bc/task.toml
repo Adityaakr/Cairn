@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/cac-reads-process-argv-at-import-time-and-misses-later-chang-d96030bc"
+description = "cac reads process.argv at import time and misses later changes"
+keywords = [ "typescript", "test", "cac", "cli" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "cac-reads-process-argv-at-import-time-and-misses-later-chang-d96030bc"
+status = "verified"
+repo = "https://github.com/cacjs/cac"
+commit = "284577babe3964b2c215463204509e6cdeabd4d4"
+licence = "MIT"
+check = "npx vitest run tests/index.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

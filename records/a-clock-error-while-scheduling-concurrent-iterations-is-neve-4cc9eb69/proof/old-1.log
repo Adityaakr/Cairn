@@ -1,8 +1,8 @@
 
  RUN  v5.1.2 /app
 
- ❯ test/concurrency.test.ts (5 tests | 2 failed) 6ms
-   × reports a clock error while scheduling the next iteration (throws: false) 5ms
+ ❯ test/concurrency.test.ts (5 tests | 2 failed) 12ms
+   × reports a clock error while scheduling the next iteration (throws: false) 8ms
    × reports a clock error while scheduling the next iteration (throws: true) 1ms
    ✓ concurrency error (sync) - concurrency task 0ms
    ✓ concurrency error (sync) - concurrency bench 0ms
@@ -66,7 +66,7 @@ Error {
 
  Test Files  1 failed (1)
       Tests  2 failed | 3 passed (5)
-   Start at  00:37:25
-   Duration  128ms (transform 72%, import 15%, tests 10%, worker 3%)
+   Start at  00:48:31
+   Duration  447ms (transform 87%, import 8%, tests 4%, worker 1%)
 
 JSON report written to /out/report

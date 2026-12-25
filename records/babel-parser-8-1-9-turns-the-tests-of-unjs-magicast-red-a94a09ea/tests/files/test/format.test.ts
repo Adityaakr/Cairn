@@ -1,0 +1,184 @@
+import type { CodeFormatOptions } from "magicast";
+import { detectCodeFormat, generateCode, parseModule } from "magicast";
+import { addVitePlugin } from "magicast/helpers";
+import { describe, expect, it } from "vitest";
+
+describe("format", () => {
+  const cases: Array<{
+    name: string;
+    code: string;
+    todo?: boolean;
+    format: CodeFormatOptions;
+  }> = [
+    {
+      name: "single quote",
+      code: "console.log('hello')",
+      format: { quote: "single" },
+    },
+    {
+      name: "double quote",
+      code: "console.log(\"hello\")",
+      format: { quote: "double" },
+    },
+    {
+      name: "indent 2",
+      code: "// hello;  if (test)\n    {console.log(\"hello\")\n  }    ",
+      format: { tabWidth: 2, useTabs: false },
+    },
+    {
+      name: "indent 2 + tabs",
+      code: "// hello;\tif (test)\n\t\t{console.log(\"hello\")\n\t}    ",
+      format: { tabWidth: 1, useTabs: true },
+    },
+    {
+      name: "parans",
+      code: "const test = (a) => a + 1",
+      format: { arrowParensAlways: true },
+    },
+    {
+      name: "no parans",
+      code: "const test = a => a + 1",
+      format: { arrowParensAlways: false },
+    },
+    {
+      name: "semi",
+      code: "console.log('hello');",
+      format: { useSemi: true },
+    },
+    {
+      name: "no semi",
+      code: "console.log('hello')",
+      format: { useSemi: false },
+    },
+    {
+      name: "trailing comma (multi line)",
+      code: "console.log(['hello',\n'world',\n])",
+      format: { trailingComma: true },
+    },
+    {
+      name: "trailing comma (single line)",
+      code: "console.log(['hello', 'world',])",
+      format: { trailingComma: true },
+    },
+  ];
+
+  for (const testCase of cases) {
+    (testCase.todo ? it.todo : it)(testCase.name, () => {
+      const detectedFormat = detectCodeFormat(testCase.code);
+      expect(detectedFormat).toMatchObject(testCase.format);
+    });
+  }
+
+  it("omits undetected options instead of returning them as undefined", () => {
+    // recast resolves its defaults with `hasOwnProperty`, so an own key holding
+    // `undefined` shadows the default instead of falling back to it.
+    const detectedFormat = detectCodeFormat("console.log('hello')");
+    expect(Object.keys(detectedFormat)).not.toContain("objectCurlySpacing");
+    expect(Object.keys(detectedFormat)).not.toContain("arrayBracketSpacing");
+  });
+
+  it("keeps object curly spacing when generating code", () => {
+    const mod = parseModule("import { defineConfig } from 'vite'\n");
+    mod.imports.$add({ from: "vite-plugin-pwa", imported: "VitePWA" });
+    expect(generateCode(mod).code).toContain(
+      "import { VitePWA } from 'vite-plugin-pwa'",
+    );
+  });
+
+  it("respects useSemi when printing generated imports", () => {
+    const mod = parseModule("export default {}\n");
+    mod.imports.$append({ from: "foo", imported: "foo" });
+
+    const code = generateCode(mod, {
+      format: { useSemi: false },
+    }).code;
+    expect(code).toContain("import { foo } from \"foo\"");
+    expect(code).not.toContain("import { foo } from \"foo\";");
+    expect(
+      generateCode(mod, {
+        format: { useSemi: true },
+      }).code,
+    ).toContain("import { foo } from \"foo\";");
+  });
+
+  it("auto-detects useSemi for multi-line config files on generated imports", () => {
+    const withSemi = parseModule(
+      "import { defineConfig } from \"vite\";\n\nexport default {\n  foo: 1,\n  bar: 2,\n};\n",
+    );
+    withSemi.imports.$append({ from: "pkg", imported: "bar" });
+    expect(detectCodeFormat(withSemi.$code).useSemi).toBe(true);
+    expect(generateCode(withSemi).code).toContain("import { bar } from \"pkg\";");
+
+    const withoutSemi = parseModule(
+      "import { defineConfig } from \"vite\"\n\nexport default {\n  foo: 1,\n  bar: 2,\n}\n",
+    );
+    withoutSemi.imports.$append({ from: "pkg", imported: "bar" });
+    expect(detectCodeFormat(withoutSemi.$code).useSemi).toBe(false);
+    const noSemiCode = generateCode(withoutSemi).code;
+    expect(noSemiCode).toContain("import { bar } from \"pkg\"");
+    expect(noSemiCode).not.toContain("import { bar } from \"pkg\";");
+  });
+
+  it("keeps a separator when regenerating an originally same-line import with useSemi: false", () => {
+    const onlyImport = parseModule("import { a } from 'x'; export default {}\n");
+    onlyImport.imports.$append({ from: "x", imported: "b" });
+
+    const onlyImportCode = generateCode(onlyImport, {
+      format: { useSemi: false },
+    }).code;
+    expect(onlyImportCode).toBe("import { a, b } from 'x'; export default {}");
+    expect(parseModule(onlyImportCode).imports.b.from).toBe("x");
+
+    const withBodyChange = parseModule("import { a } from 'x'; export default {}\n");
+    withBodyChange.imports.$append({ from: "x", imported: "b" });
+    withBodyChange.exports.extra = true;
+
+    const withBodyCode = generateCode(withBodyChange, {
+      format: { useSemi: false },
+    }).code;
+    const reparsed = parseModule(withBodyCode);
+    expect(reparsed.imports.b.from).toBe("x");
+    expect(reparsed.exports.extra).toBe(true);
+  });
+
+  it("respects an explicit objectCurlySpacing override", () => {
+    const mod = parseModule("import { defineConfig } from 'vite'\n");
+    mod.imports.$add({ from: "vite-plugin-pwa", imported: "VitePWA" });
+    expect(
+      generateCode(mod, {
+        format: { objectCurlySpacing: false },
+      }).code,
+    ).toContain("import {VitePWA} from 'vite-plugin-pwa'");
+  });
+
+  it("keeps detected values when a user option is undefined", () => {
+    // `undefined` means "not specified" for detection, so it must not overwrite
+    // the detected value nor become an own key shadowing recast's default.
+    const code = "console.log('hello')";
+    const detectedFormat = detectCodeFormat(code, {
+      quote: undefined,
+      useTabs: undefined,
+    });
+    expect(detectedFormat.quote).toBe(detectCodeFormat(code).quote);
+    expect(detectedFormat.quote).toBe("single");
+    expect(detectedFormat.useTabs).toBe(false);
+  });
+});
+
+it.each([undefined, 4])("preserves tab indentation with tabWidth %s", (tabWidth) => {
+  const mod = parseModule(
+    "import { defineConfig } from 'vite'\n\nexport default defineConfig({\n\tplugins: []\n})\n",
+    tabWidth === undefined
+      ? undefined
+      : { tabWidth },
+  );
+  addVitePlugin(mod, {
+    from: "@vitejs/plugin-vue",
+    constructor: "vue",
+    options: { owo: true },
+  });
+  const code = generateCode(mod, {
+    format: { tabWidth },
+  }).code;
+  expect(code).toContain("\n\tplugins: [vue({\n\t\towo: true\n\t})]");
+});

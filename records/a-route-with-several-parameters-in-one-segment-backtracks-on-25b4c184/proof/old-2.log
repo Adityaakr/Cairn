@@ -1,0 +1,84 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+codspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)
+rootdir: /app
+configfile: pyproject.toml
+plugins: codspeed-5.0.3, anyio-4.15.1
+collected 109 items
+
+tests/test_routing.py ..F.........................................F..... [ 45%]
+...........................................................              [100%]
+
+=================================== FAILURES ===================================
+______________ test_route_multiple_parameters_in_segment[asyncio] ______________
+
+test_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='asyncio', backend_options={})
+
+    def test_route_multiple_parameters_in_segment(test_client_factory: TestClientFactory) -> None:
+        def echo_params(request: Request) -> JSONResponse:
+            return JSONResponse(request.path_params)
+    
+        app = Starlette(
+            routes=[
+                Route("/date/{year}-{month}-{day}", endpoint=echo_params),
+                Route("/files/{page}.{lang}.html", endpoint=echo_params),
+                Route("/dots/{name}.{ext}", endpoint=echo_params),
+                Route("/posts/{slug}-{id:int}", endpoint=echo_params),
+                Route("/mixed/{a}-{id:int}-{b}", endpoint=echo_params),
+                Route("/tree/{prefix:path}/{name}", endpoint=echo_params),
+                Route("/tree-dash/{prefix:path}-{name}", endpoint=echo_params),
+                Route("/repos/{repo:path}/blob/{file:path}", endpoint=echo_params),
+                Route("/paths/{a:path}/{b:path}/{c:path}/end", endpoint=echo_params),
+                Route("/joined/{a:path}{b:path}", endpoint=echo_params),
+                Route("/adj/{a}{b}{c}{d}/end", endpoint=echo_params),
+                Host("{sub}.{dom}.example.org", app=Router(routes=[Route("/host", endpoint=echo_params)])),
+            ]
+        )
+        client = test_client_factory(app)
+    
+        assert client.get("/date/2024-Q1-05-06").json() == {"year": "2024-Q1", "month": "05", "day": "06"}
+        assert client.get("/date/-2024-05-06").json() == {"year": "-2024", "month": "05", "day": "06"}
+>       assert client.get("/date/" + "-" * 1000 + "/").status_code == 404
+E       AssertionError: assert 200 == 404
+E        +  where 200 = <Response [200 OK]>.status_code
+E        +    where <Response [200 OK]> = get((('/date/' + ('-' * 1000)) + '/'))
+E        +      where get = <starlette.testclient.TestClient object at 0x10ba4f140>.get
+
+tests/test_routing.py:263: AssertionError
+_______________ test_route_multiple_parameters_in_segment[trio] ________________
+
+test_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='trio', backend_options={})
+
+    def test_route_multiple_parameters_in_segment(test_client_factory: TestClientFactory) -> None:
+        def echo_params(request: Request) -> JSONResponse:
+            return JSONResponse(request.path_params)
+    
+        app = Starlette(
+            routes=[
+                Route("/date/{year}-{month}-{day}", endpoint=echo_params),
+                Route("/files/{page}.{lang}.html", endpoint=echo_params),
+                Route("/dots/{name}.{ext}", endpoint=echo_params),
+                Route("/posts/{slug}-{id:int}", endpoint=echo_params),
+                Route("/mixed/{a}-{id:int}-{b}", endpoint=echo_params),
+                Route("/tree/{prefix:path}/{name}", endpoint=echo_params),
+                Route("/tree-dash/{prefix:path}-{name}", endpoint=echo_params),
+                Route("/repos/{repo:path}/blob/{file:path}", endpoint=echo_params),
+                Route("/paths/{a:path}/{b:path}/{c:path}/end", endpoint=echo_params),
+                Route("/joined/{a:path}{b:path}", endpoint=echo_params),
+                Route("/adj/{a}{b}{c}{d}/end", endpoint=echo_params),
+                Host("{sub}.{dom}.example.org", app=Router(routes=[Route("/host", endpoint=echo_params)])),
+            ]
+        )
+        client = test_client_factory(app)
+    
+        assert client.get("/date/2024-Q1-05-06").json() == {"year": "2024-Q1", "month": "05", "day": "06"}
+        assert client.get("/date/-2024-05-06").json() == {"year": "-2024", "month": "05", "day": "06"}
+>       assert client.get("/date/" + "-" * 1000 + "/").status_code == 404
+E       AssertionError: assert 200 == 404
+E        +  where 200 = <Response [200 OK]>.status_code
+E        +    where <Response [200 OK]> = get((('/date/' + ('-' * 1000)) + '/'))
+E        +      where get = <starlette.testclient.TestClient object at 0x10ba7bd10>.get
+
+tests/test_routing.py:263: AssertionError
+- generated xml file: /out/report -
+======================== 2 failed, 107 passed in 2.84s =========================

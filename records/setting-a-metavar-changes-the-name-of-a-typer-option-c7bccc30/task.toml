@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/setting-a-metavar-changes-the-name-of-a-typer-option-c7bccc30"
+description = "Setting a metavar changes the name of a Typer option"
+keywords = [ "python", "test", "typer", "cli" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "setting-a-metavar-changes-the-name-of-a-typer-option-c7bccc30"
+status = "verified"
+repo = "https://github.com/fastapi/typer"
+commit = "f2183bffb2bae9a79b56e69561cbae32969451a3"
+licence = "MIT"
+check = "python -m pytest tests/test_core.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

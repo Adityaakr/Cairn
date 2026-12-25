@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "cac-reads-process-argv-at-import-time-and-misses-later-chang-d96030bc",
+  "title": "cac reads process.argv at import time and misses later changes",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/cacjs/cac",
+    "commit": "284577babe3964b2c215463204509e6cdeabd4d4"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run tests/index.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/index.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "✓ array types without transformFunction 1ms\n   ✓ array types are left absent when the option is omitted 2ms\n   ✓ array types with transformFunction 0ms\n   ✓ throw on unknown options 1ms\n   ✓ throw on unused args 0ms\n   ✓ --version in help message (2)\n     ✓ sub command 218ms\n     ✓ default command 96ms\n   ✓ default commands (4)\n     ✓ simple: empty call 91ms\n     ✓ simple: name alias call 102ms\n     ✓ inverted: empty call 145ms\n     ✓ inverted: name alias call 104ms\n   ✓ ignore prototype polluting option names 0ms\n   ✓ dot-nested option names 0ms\n   × reads process.argv when called, not when imported 6ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/index.test.ts > reads process.argv when called, not when imported\nAssertionError: expected [ …(2) ] to deeply equal [ 'node', 'cli.js', 'hello' ]\n\n- Expected\n+ Received\n\n  [\n-   \"node\",\n-   \"cli.js\",\n-   \"hello\",\n+   \"~/.nvm/versions/node/v22.23.2/bin/node\",\n+   \"/app/node_modules/.pnpm/vitest@5.0.3_@types+node@26.6.5_@vitest+coverage-v8@5.0.3_vite@8.3.4_@types+node@26.6.5_jiti@2.7.0_yaml@2.9.1_/node_modules/vitest/dist/workers/forks.js\",\n  ]\n\n ❯ tests/index.test.ts:273:23\n    271|   cli.command('hello')\n    272|   const parsed = cli.parse(undefined, { run: false })\n    273|   expect(cli.rawArgs).toEqual(['node', 'cli.js', 'hello'])\n       |                       ^\n    274|   expect(cli.matchedCommandName).toBe('hello')\n    275|   expect(parsed.args).toEqual([])\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n Test Files  1 failed (1)\n      Tests  1 failed | 20 passed (21)",
+  "change": {
+    "files": 2,
+    "additions": 12,
+    "deletions": 4,
+    "paths": [
+      "src/cac.ts",
+      "src/runtime.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:45:17.083Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2638,
+        "tests": {
+          "total": 21,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 3495,
+        "tests": {
+          "total": 21,
+          "passed": 20,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2439,
+        "tests": {
+          "total": 20,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2600,
+        "tests": {
+          "total": 21,
+          "passed": 20,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2429,
+        "tests": {
+          "total": 21,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/cacjs/cac/commit/c0ccb948acd321617182bf3cc7aa42e562df9bee",
+    "harness": null
+  },
+  "tags": [
+    "cac",
+    "cli"
+  ],
+  "created_at": "2026-12-25T00:19:04.113Z",
+  "window_until": null
+}

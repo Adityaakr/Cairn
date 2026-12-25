@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "a-quoted-backslash-in-content-disposition-moves-the-paramete-f6e897a5",
+  "title": "A quoted backslash in Content-Disposition moves the parameter boundary",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/Kludex/python-multipart",
+    "commit": "3adaf2fdfc740130f1f478418f5749f59c2cd9fe"
+  },
+  "licence": "Apache-2.0",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_multipart.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_multipart.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0\ncodspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: cov-7.1.0, timeout-2.4.0, codspeed-5.0.3\ncollected 191 items\n\ntests/test_multipart.py ................................F............... [ 25%]\n........................................................................ [ 62%]\n.......................................................................  [100%]\n\n=================================== FAILURES ===================================\n_ TestParseOptionsHeader.test_quoted_pairs_do_not_change_parameter_boundaries __\n\nself = <tests.test_multipart.TestParseOptionsHeader testMethod=test_quoted_pairs_do_not_change_parameter_boundaries>\n\n    def test_quoted_pairs_do_not_change_parameter_boundaries(self) -> None:\n        _, p = parse_options_header(b'form-data; name=\"safe\\\\\\\\\"; filename=\"x;name=role;z\"')\n>       self.assertEqual(p, {b\"name\": b\"safe\\\\\", b\"filename\": b\"x;name=role;z\"})\nE       AssertionError: {b'name': b'role', b'z\"': b''} != {b'name': b'safe\\\\', b'filename': b'x;name=role;z'}\nE       - {b'name': b'role', b'z\"': b''}\nE       + {b'filename': b'x;name=role;z', b'name': b'safe\\\\'}\n\ntests/test_multipart.py:368: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_multipart.py::TestParseOptionsHeader::test_quoted_pairs_do_not_change_parameter_boundaries - AssertionError: {b'name': b'role', b'z\"': b''} != {b'name': b'safe\\\\', b'filename': b'x;name=role;z'}\n- {b'name': b'role', b'z\"': b''}\n+ {b'filename': b'x;name=role;z', b'name': b'safe\\\\'}\n======================== 1 failed, 190 passed in 4.08s =========================",
+  "change": {
+    "files": 1,
+    "additions": 19,
+    "deletions": 23,
+    "paths": [
+      "python_multipart/multipart.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:46:48.755Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 6438,
+        "tests": {
+          "total": 191,
+          "passed": 191,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 5176,
+        "tests": {
+          "total": 191,
+          "passed": 190,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 4373,
+        "tests": {
+          "total": 190,
+          "passed": 190,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2621,
+        "tests": {
+          "total": 191,
+          "passed": 190,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1739,
+        "tests": {
+          "total": 191,
+          "passed": 191,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/python-multipart/commit/cdf8971031255030c1ce6d4d1580a528eaf72012",
+    "harness": null
+  },
+  "tags": [
+    "python-multipart",
+    "http-headers"
+  ],
+  "created_at": "2026-12-25T00:15:40.202Z",
+  "window_until": null
+}

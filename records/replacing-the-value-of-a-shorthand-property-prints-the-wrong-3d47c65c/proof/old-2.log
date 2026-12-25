@@ -1,22 +1,22 @@
 
  RUN  v5.0.0 /app
 
- ❯ |src| test/object.test.ts (16 tests | 1 failed) 85ms
+ ❯ |src| test/object.test.ts (16 tests | 1 failed) 91ms
    ❯ object (16)
-     ✓ object property 44ms
-     ✓ recursively create objects 4ms
-     ✓ recursively merge objects 5ms
-     ✓ object keys camelCase style 4ms
-     ✓ object keys kebab-case style 3ms
-     ✓ reads back quoted keys of an assigned object 2ms
+     ✓ object property 42ms
+     ✓ recursively create objects 3ms
+     ✓ recursively merge objects 6ms
+     ✓ object keys camelCase style 8ms
+     ✓ object keys kebab-case style 7ms
+     ✓ reads back quoted keys of an assigned object 1ms
      ✓ deep merges into quoted keys added by a previous merge 3ms
-     ✓ binary expressions inside functions and arrow functions inside object array 8ms
+     ✓ binary expressions inside functions and arrow functions inside object array 12ms
      ✓ object property with RegExp 2ms
-     ✓ object property with null literal 1ms
-     ✓ proxified array should be an array 2ms
-     ✓ object destructuring 1ms
+     ✓ object property with null literal 0ms
+     ✓ proxified array should be an array 1ms
+     ✓ object destructuring 0ms
      ✓ object introspection with Object.keys and in operator 0ms
-     × expands a shorthand property when its value is replaced 1ms
+     × expands a shorthand property when its value is replaced 2ms
      ✓ preserves inner comment when adding a property to an empty object 2ms
      ✓ preserves inner line comment when adding a property to an empty object 1ms
 
@@ -41,7 +41,7 @@ Received: "export default defineConfig({ ["@nuxt/ui"], ssr: true })"
 
  Test Files  1 failed (1)
       Tests  1 failed | 15 passed (16)
-   Start at  00:41:31
-   Duration  1.11s (transform 73%, import 18%, tests 9%)
+   Start at  00:48:52
+   Duration  949ms (transform 72%, import 17%, tests 11%)
 
 JSON report written to /out/report

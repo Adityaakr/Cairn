@@ -1,0 +1,1291 @@
+
+ RUN  v5.1.2 /app
+
+ ❯ |src| test/function-call.test.ts (3 tests | 3 failed) 5ms
+   ❯ function-calls (3)
+     × function wrapper 3ms
+     × construct function call 0ms
+     × arrow function parameters 0ms
+ ❯ |src| test/exports.test.ts (2 tests | 2 failed) 4ms
+   ❯ exports (2)
+     × manipulate exports 3ms
+     × export function 0ms
+ ❯ |src| test/object.test.ts (18 tests | 18 failed) 8ms
+   ❯ object (18)
+     × object property 4ms
+     × recursively create objects 0ms
+     × recursively merge objects 0ms
+     × object keys camelCase style 0ms
+     × object keys kebab-case style 0ms
+     × reads back quoted keys of an assigned object 0ms
+     × deep merges into quoted keys added by a previous merge 0ms
+     × binary expressions inside functions and arrow functions inside object array 0ms
+     × object property with RegExp 0ms
+     × object property with null literal 0ms
+     × proxified array should be an array 0ms
+     × object destructuring 0ms
+     × object introspection with Object.keys and in operator 0ms
+     × expands a shorthand property when its value is replaced 0ms
+     × preserves inner comment when adding a property to an empty object 0ms
+     × preserves inner line comment when adding a property to an empty object 0ms
+     × keeps empty-string keys 0ms
+     × does not treat computed identifier keys as static keys 0ms
+ ❯ |src| test/imports.test.ts (11 tests | 11 failed) 6ms
+   ❯ imports (11)
+     × manipulate imports 3ms
+     × keeps an import proxy in sync after moving its source 0ms
+     × preserves the original import formatting when moving its source 0ms
+     × does not merge a named import into a namespace import 0ms
+     × does not merge a value import into a type-only import 0ms
+     × keeps a moved type-only import type-only 0ms
+     × keeps default and named type-only imports separate 0ms
+     × does not merge a moved import into a namespace import 0ms
+     × does not merge duplicate default or namespace-onto-named imports 0ms
+     × places default specifiers before named specifiers when merging 0ms
+     × does not merge type imports into side-effect imports 0ms
+ ❯ |src| test/builders/raw.test.ts (9 tests | 9 failed) 9ms
+   ❯ builders/raw (9)
+     × object 5ms
+     × identifier 1ms
+     × identifier as property 0ms
+     × logical expression 0ms
+     × member expression 0ms
+     × block comment does not throw and is a comment proxy 0ms
+     × line comment does not throw and is a comment proxy 0ms
+     × block comment preserves comment text when inserted into array 0ms
+     × jsdoc comment preserves text when inserted into array 0ms
+ ❯ |src| test/array.test.ts (9 tests | 9 failed) 7ms
+   ❯ array (9)
+     × array operations 4ms
+     × array should be iterable 0ms
+     × array iterator methods 0ms
+     × push and unshift accept multiple values 0ms
+     × splice without a deleteCount removes the rest of the array 0ms
+     × splice with no arguments leaves elements intact 0ms
+     × supports iterating sparse arrays 0ms
+     × preserves holes in array callbacks and splice results 0ms
+     × does not visit elements appended during callbacks 0ms
+ ❯ |src| test/general.test.ts (10 tests | 10 failed) 8ms
+   ❯ general (10)
+     × basic object and array 5ms
+     × mix two configs 0ms
+     × delete property 0ms
+     × should preserve code styles 0ms
+     × satisfies 0ms
+     × satisfies 2 0ms
+     × as 0ms
+     × as 2 0ms
+     ❯ parseExpression (2)
+       × object 0ms
+       × array 0ms
+ ❯ |src| test/format.test.ts (19 tests | 7 failed) 7ms
+   ❯ format (17)
+     ✓ single quote 1ms
+     ✓ double quote 0ms
+     ✓ indent 2 0ms
+     ✓ indent 2 + tabs 0ms
+     ✓ parans 0ms
+     ✓ no parans 0ms
+     ✓ semi 0ms
+     ✓ no semi 0ms
+     ✓ trailing comma (multi line) 0ms
+     ✓ trailing comma (single line) 0ms
+     ✓ omits undetected options instead of returning them as undefined 0ms
+     × keeps object curly spacing when generating code 2ms
+     × respects useSemi when printing generated imports 0ms
+     × auto-detects useSemi for multi-line config files on generated imports 0ms
+     × keeps a separator when regenerating an originally same-line import with useSemi: false 0ms
+     × respects an explicit objectCurlySpacing override 0ms
+     ✓ keeps detected values when a user option is undefined 0ms
+   × preserves tab indentation with tabWidth undefined 0ms
+   × preserves tab indentation with tabWidth 4 0ms
+ ❯ |src| test/helpers/vite.test.ts (6 tests | 6 failed) 5ms
+   ❯ helpers > vite (6)
+     × add plugin 3ms
+     × add plugin at index 0ms
+     × handles default export from identifier (fn call) 0ms
+     × handles default export from identifier (object) 0ms
+     × handles default export from identifier (object with satisfies) 0ms
+     × handles default export from identifier (function with satisfies) 0ms
+ ❯ |src| test/conditional-expression.test.ts (4 tests | 4 failed) 8ms
+   ❯ conditional expression (4)
+     × builders.raw supports ternary 4ms
+     × exposes $test, $consequent, $alternate 0ms
+     × reads and modifies branches in a module 0ms
+     × supports nested conditional expressions 1ms
+ ❯ |src| test/utils.test.ts (5 tests | 2 failed) 16ms
+   ❯ literalToAst (5)
+     ✓ basic 7ms
+     ✓ built-in objects 4ms
+     × forward proxy 3ms
+     ✓ circular reference 0ms
+     ❯ makeProxyUtils (1)
+       × trap in operator 0ms
+ ❯ |src| test/builders/await-expression.test.ts (3 tests | 3 failed) 5ms
+   ❯ builders/awaitExpression (3)
+     × basic await expression 3ms
+     × await with raw expression 0ms
+     × parse existing await expression 0ms
+ ❯ |src| test/helpers/deep-merge.test.ts (2 tests | 2 failed) 15ms
+   ❯ deepMergeObject (2)
+     × should not cause infinite recursion when merging objects with shared references 14ms
+     × should correctly merge null and undefined values 0ms
+ ❯ |src| test/helpers/nuxt.test.ts (2 tests | 2 failed) 5ms
+   ❯ helpers > nuxt (2)
+     × add module 4ms
+     × add module, keep format 0ms
+ ❯ |src| test/errors.test.ts (3 tests | 3 failed) 9ms
+   ❯ errors (3)
+     × unary expression 3ms
+     × array destructuring 0ms
+     × parseExpression 5ms
+ ❯ |src| test/code.test.ts (2 tests | 2 failed) 10ms
+   ❯ code (2)
+     × should load and parse a file 8ms
+     × should write file from a module 0ms
+ ❯ |src| test/builders/expression.test.ts (2 tests | 2 failed) 7ms
+   ❯ builders/expression (2)
+     × new expression 6ms
+     × binary expression 0ms
+ ❯ |src| test/builders/function-call.test.ts (1 test | 1 failed) 6ms
+   ❯ builders/functionCall (1)
+     × new 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 96 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |src| test/array.test.ts > array > array operations
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:7:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > array should be iterable
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:47:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > array iterator methods
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:62:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > push and unshift accept multiple values
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:98:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > splice without a deleteCount removes the rest of the array
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:111:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > splice with no arguments leaves elements intact
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:123:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > supports iterating sparse arrays
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:143:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > preserves holes in array callbacks and splice results
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:155:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/95]⎯
+
+ FAIL  |src| test/array.test.ts > array > does not visit elements appended during callbacks
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/array.test.ts:181:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/95]⎯
+
+ FAIL  |src| test/code.test.ts > code > should load and parse a file
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ loadFile src/file.ts:12:10
+ ❯ test/code.test.ts:7:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/95]⎯
+
+ FAIL  |src| test/code.test.ts > code > should write file from a module
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/no
+[29589 characters cut]
+bel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/imports.test.ts:184:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/95]⎯
+
+ FAIL  |src| test/imports.test.ts > imports > keeps a moved type-only import type-only
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/imports.test.ts:195:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/95]⎯
+
+ FAIL  |src| test/imports.test.ts > imports > keeps default and named type-only imports separate
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/imports.test.ts:216:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/95]⎯
+
+ FAIL  |src| test/imports.test.ts > imports > does not merge a moved import into a namespace import
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/imports.test.ts:236:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/95]⎯
+
+ FAIL  |src| test/imports.test.ts > imports > does not merge duplicate default or namespace-onto-named imports
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/imports.test.ts:248:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/95]⎯
+
+ FAIL  |src| test/imports.test.ts > imports > places default specifiers before named specifiers when merging
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/imports.test.ts:264:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/95]⎯
+
+ FAIL  |src| test/imports.test.ts > imports > does not merge type imports into side-effect imports
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/imports.test.ts:277:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > object property
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:8:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > recursively create objects
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:76:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > recursively merge objects
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:111:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > object keys camelCase style
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:160:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > object keys kebab-case style
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:207:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > reads back quoted keys of an assigned object
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:256:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > deep merges into quoted keys added by a previous merge
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:280:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > binary expressions inside functions and arrow functions inside object array
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:312:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > object property with RegExp
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:350:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > object property with null literal
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:367:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > proxified array should be an array
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:380:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > object destructuring
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:393:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > object introspection with Object.keys and in operator
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:409:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > expands a shorthand property when its value is replaced
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:418:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > preserves inner comment when adding a property to an empty object
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:428:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > preserves inner line comment when adding a property to an empty object
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:447:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[66/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > keeps empty-string keys
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:461:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[67/95]⎯
+
+ FAIL  |src| test/object.test.ts > object > does not treat computed identifier keys as static keys
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/object.test.ts:480:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[68/95]⎯
+
+ FAIL  |src| test/utils.test.ts > literalToAst > forward proxy
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/utils.test.ts:44:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[69/95]⎯
+
+ FAIL  |src| test/utils.test.ts > literalToAst > makeProxyUtils > trap in operator
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/utils.test.ts:58:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[70/95]⎯
+
+ FAIL  |src| test/builders/await-expression.test.ts > builders/awaitExpression > basic await expression
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/await-expression.test.ts:12:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[71/95]⎯
+
+ FAIL  |src| test/builders/await-expression.test.ts > builders/awaitExpression > await with raw expression
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseExpression src/code.ts:47:32
+ ❯ Object.raw src/builders.ts:93:12
+ ❯ test/builders/await-expression.test.ts:21:52
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[72/95]⎯
+
+ FAIL  |src| test/builders/await-expression.test.ts > builders/awaitExpression > parse existing await expression
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/await-expression.test.ts:33:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[73/95]⎯
+
+ FAIL  |src| test/builders/expression.test.ts > builders/expression > new expression
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/expression.test.ts:22:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[74/95]⎯
+
+ FAIL  |src| test/builders/expression.test.ts > builders/expression > binary expression
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/expression.test.ts:39:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[75/95]⎯
+
+ FAIL  |src| test/builders/function-call.test.ts > builders/functionCall > new
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/function-call.test.ts:22:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[76/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > object
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseExpression src/code.ts:47:32
+ ❯ Object.raw src/builders.ts:93:12
+ ❯ test/builders/raw.test.ts:7:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[77/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > identifier
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseExpression src/code.ts:47:32
+ ❯ Object.raw src/builders.ts:93:12
+ ❯ test/builders/raw.test.ts:21:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[78/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > identifier as property
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/raw.test.ts:33:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[79/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > logical expression
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseExpression src/code.ts:47:32
+ ❯ Object.raw src/builders.ts:93:12
+ ❯ test/builders/raw.test.ts:45:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[80/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > member expression
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseExpression src/code.ts:47:32
+ ❯ Object.raw src/builders.ts:93:12
+ ❯ test/builders/raw.test.ts:56:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[81/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > block comment does not throw and is a comment proxy
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseExpression src/code.ts:47:32
+ ❯ Object.raw src/builders.ts:93:12
+ ❯ test/builders/raw.test.ts:67:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[82/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > line comment does not throw and is a comment proxy
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseExpression src/code.ts:47:32
+ ❯ Object.raw src/builders.ts:93:12
+ ❯ test/builders/raw.test.ts:73:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[83/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > block comment preserves comment text when inserted into array
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/raw.test.ts:79:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[84/95]⎯
+
+ FAIL  |src| test/builders/raw.test.ts > builders/raw > jsdoc comment preserves text when inserted into array
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/builders/raw.test.ts:85:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[85/95]⎯
+
+ FAIL  |src| test/helpers/deep-merge.test.ts > deepMergeObject > should not cause infinite recursion when merging objects with shared references
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/deep-merge.test.ts:7:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[86/95]⎯
+
+ FAIL  |src| test/helpers/deep-merge.test.ts > deepMergeObject > should correctly merge null and undefined values
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/deep-merge.test.ts:18:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[87/95]⎯
+
+ FAIL  |src| test/helpers/nuxt.test.ts > helpers > nuxt > add module
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/nuxt.test.ts:9:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[88/95]⎯
+
+ FAIL  |src| test/helpers/nuxt.test.ts > helpers > nuxt > add module, keep format
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/nuxt.test.ts:36:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[89/95]⎯
+
+ FAIL  |src| test/helpers/vite.test.ts > helpers > vite > add plugin
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/vite.test.ts:13:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[90/95]⎯
+
+ FAIL  |src| test/helpers/vite.test.ts > helpers > vite > add plugin at index
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/vite.test.ts:70:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[91/95]⎯
+
+ FAIL  |src| test/helpers/vite.test.ts > helpers > vite > handles default export from identifier (fn call)
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/vite.test.ts:132:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[92/95]⎯
+
+ FAIL  |src| test/helpers/vite.test.ts > helpers > vite > handles default export from identifier (object)
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/vite.test.ts:164:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[93/95]⎯
+
+ FAIL  |src| test/helpers/vite.test.ts > helpers > vite > handles default export from identifier (object with satisfies)
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/vite.test.ts:198:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[94/95]⎯
+
+ FAIL  |src| test/helpers/vite.test.ts > helpers > vite > handles default export from identifier (function with satisfies)
+Error: "pipelineOperator" requires "proposal" option whose value must be one of: "fsharp", "hack".
+ ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13
+ ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5
+ ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12
+ ❯ Object.parse src/babel.ts:13:26
+     11|   _babelParser = {
+     12|     parse(source: string, options?: ParserOptions) {
+     13|       return babelParser.parse(source, {
+       |                          ^
+     14|         ...babelOptions,
+     15|         ...options,
+ ❯ parse vendor/recast/lib/parser.ts:24:30
+ ❯ parseModule src/code.ts:22:32
+ ❯ test/helpers/vite.test.ts:234:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[95/95]⎯
+
+
+  Snapshots  1 failed
+ Test Files  18 failed (18)
+      Tests  96 failed | 15 passed (111)
+   Start at  00:47:38
+   Duration  571ms (transform 64%, import 30%, tests 4%, worker 1%)
+
+JSON report written to /out/report

@@ -18,7 +18,7 @@
     "package_manager": "pnpm",
     "workdir": ".",
     "lockfile": "pnpm-lock.yaml",
-    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts",
+    "install": null,
     "setup": []
   },
   "check": {
@@ -41,7 +41,7 @@
   },
   "difficulty": null,
   "proof": {
-    "ran_at": "2026-12-25T00:37:44.790Z",
+    "ran_at": "2026-12-25T00:49:18.965Z",
     "engine": "0.1.0",
     "platform": "darwin-arm64",
     "runtime": "node 22.23.2",
@@ -55,7 +55,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 1178,
+        "duration_ms": 1442,
         "tests": {
           "total": 5,
           "passed": 5,
@@ -69,7 +69,7 @@
         "attempt": 1,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 797,
+        "duration_ms": 1858,
         "tests": {
           "total": 5,
           "passed": 3,
@@ -83,7 +83,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 1068,
+        "duration_ms": 1137,
         "tests": {
           "total": 3,
           "passed": 3,
@@ -97,7 +97,7 @@
         "attempt": 2,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 975,
+        "duration_ms": 1404,
         "tests": {
           "total": 5,
           "passed": 3,
@@ -111,7 +111,7 @@
         "attempt": 2,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 898,
+        "duration_ms": 1645,
         "tests": {
           "total": 5,
           "passed": 5,

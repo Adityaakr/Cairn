@@ -1,0 +1,14 @@
+PASS test/lazy.ts
+  lazy
+    ✓ should throw on a non-schema value (3 ms)
+    mapper
+      ✓ should call with value (1 ms)
+      ✓ should call with context
+      ✓ should call with context when nested: #1799 (1 ms)
+      ✓ should allow meta
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        0.781 s
+Ran all test suites matching /test\/lazy.ts/i.

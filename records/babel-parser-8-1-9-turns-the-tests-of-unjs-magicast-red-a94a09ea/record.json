@@ -1,0 +1,112 @@
+{
+  "format": "cairn.record/1",
+  "id": "babel-parser-8-1-9-turns-the-tests-of-unjs-magicast-red-a94a09ea",
+  "title": "@babel/parser 8.1.9 turns the tests of unjs/magicast red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/magicast",
+    "commit": "a09fab5a53e9caf3456c22d576f945b527e2d6e8"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/array.test.ts",
+      "test/builders/await-expression.test.ts",
+      "test/builders/expression.test.ts",
+      "test/builders/function-call.test.ts",
+      "test/builders/raw.test.ts",
+      "test/code.test.ts",
+      "test/conditional-expression.test.ts",
+      "test/errors.test.ts",
+      "test/exports.test.ts",
+      "test/format.test.ts",
+      "test/function-call.test.ts",
+      "test/general.test.ts",
+      "test/helpers/deep-merge.test.ts",
+      "test/helpers/nuxt.test.ts",
+      "test/helpers/vite.test.ts",
+      "test/imports.test.ts",
+      "test/object.test.ts",
+      "test/utils.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "❯ parse vendor/recast/lib/parser.ts:24:30\n ❯ parseModule src/code.ts:22:32\n ❯ test/helpers/vite.test.ts:164:17\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[93/95]⎯\n\n FAIL  |src| test/helpers/vite.test.ts > helpers > vite > handles default export from identifier (object with satisfies)\nError: \"pipelineOperator\" requires \"proposal\" option whose value must be one of: \"fsharp\", \"hack\".\n ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13\n ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5\n ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12\n ❯ Object.parse src/babel.ts:13:26\n     11|   _babelParser = {\n     12|     parse(source: string, options?: ParserOptions) {\n     13|       return babelParser.parse(source, {\n       |                          ^\n     14|         ...babelOptions,\n     15|         ...options,\n ❯ parse vendor/recast/lib/parser.ts:24:30\n ❯ parseModule src/code.ts:22:32\n ❯ test/helpers/vite.test.ts:198:17\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[94/95]⎯\n\n FAIL  |src| test/helpers/vite.test.ts > helpers > vite > handles default export from identifier (function with satisfies)\nError: \"pipelineOperator\" requires \"proposal\" option whose value must be one of: \"fsharp\", \"hack\".\n ❯ validatePlugins node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14747:13\n ❯ getParser node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14941:5\n ❯ Module.parse node_modules/.pnpm/@babel+parser@8.1.9/node_modules/@babel/parser/lib/index.js:14908:12\n ❯ Object.parse src/babel.ts:13:26\n     11|   _babelParser = {\n     12|     parse(source: string, options?: ParserOptions) {\n     13|       return babelParser.parse(source, {\n       |                          ^\n     14|         ...babelOptions,\n     15|         ...options,\n ❯ parse vendor/recast/lib/parser.ts:24:30\n ❯ parseModule src/code.ts:22:32\n ❯ test/helpers/vite.test.ts:234:17\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[95/95]⎯\n\n  Snapshots  1 failed\n Test Files  18 failed (18)\n      Tests  96 failed | 15 passed (111)",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:47:44.666Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1589,
+        "tests": {
+          "total": 111,
+          "passed": 15,
+          "failed": 96,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1989,
+        "tests": {
+          "total": 111,
+          "passed": 15,
+          "failed": 96,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/@babel/parser/v/8.1.9",
+    "harness": null
+  },
+  "tags": [
+    "@babel/parser",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:17:27.920Z",
+  "window_until": null
+}

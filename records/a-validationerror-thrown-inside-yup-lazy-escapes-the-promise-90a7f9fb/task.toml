@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/a-validationerror-thrown-inside-yup-lazy-escapes-the-promise-90a7f9fb"
+description = "A ValidationError thrown inside yup lazy() escapes the promise"
+keywords = [ "typescript", "test", "yup", "validation", "async" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "a-validationerror-thrown-inside-yup-lazy-escapes-the-promise-90a7f9fb"
+status = "verified"
+repo = "https://github.com/jquense/yup"
+commit = "f27fa44a4509f84ee2274955de22581d6099ce0d"
+licence = "MIT"
+check = "yarn jest test/lazy.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

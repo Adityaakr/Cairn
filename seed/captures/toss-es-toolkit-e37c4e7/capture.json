@@ -8,10 +8,11 @@
   },
   "licence": "MIT",
   "environment": {
-    "language": "typescript"
+    "language": "typescript",
+    "install": "YARN_NODE_LINKER=node-modules YARN_ENABLE_SCRIPTS=0 yarn install --immutable"
   },
   "check": {
-    "command": "yarn vitest run src/server/exec.spec.ts",
+    "command": "npx vitest run src/server/exec.spec.ts",
     "kind": "test"
   },
   "after": {

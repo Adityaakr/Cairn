@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/allow-dash-is-ignored-when-a-typer-argument-is-annotated-as-71aef61c"
+description = "allow_dash is ignored when a Typer argument is annotated as Path"
+keywords = [ "python", "test", "typer", "click", "cli" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "allow-dash-is-ignored-when-a-typer-argument-is-annotated-as-71aef61c"
+status = "verified"
+repo = "https://github.com/fastapi/typer"
+commit = "2517edde5a1292a712e2f16e600754c52c6f00d9"
+licence = "MIT"
+check = "python -m pytest tests/test_coercion.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

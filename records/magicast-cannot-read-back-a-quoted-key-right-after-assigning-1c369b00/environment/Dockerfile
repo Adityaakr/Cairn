@@ -6,4 +6,4 @@ WORKDIR /app
 RUN git init -q . && git remote add origin 'https://github.com/unjs/magicast' && git fetch -q --depth 1 origin 82bb7bb8459ef4c57eccc425de5973741ab33696 && git checkout -q FETCH_HEAD
 COPY . /opt/cairn/
 RUN if [ -s /opt/cairn/before.patch ]; then git apply --binary --whitespace=nowarn /opt/cairn/before.patch; fi
-RUN pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts
+RUN pnpm install --frozen-lockfile

@@ -1,0 +1,83 @@
+{
+  "format": "cairn.record/1",
+  "id": "types-node-26-6-12-turns-the-type-check-of-supermacro-nevert-9af2c7bf",
+  "title": "@types/node 26.6.12 turns the type check of supermacro/neverthrow red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/supermacro/neverthrow",
+    "commit": "5ef3a018bda74fb960e44b68fc3672635ee8037d"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "npm",
+    "workdir": ".",
+    "lockfile": "package-lock.json",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx tsc --noEmit",
+    "kind": "types",
+    "timeout_sec": 600,
+    "held_files": [],
+    "removed_files": []
+  },
+  "failure": "or TS1128: Declaration or statement expected.\nnode_modules/@types/node/ffi.d.ts(206,21): error TS1139: Type parameter declaration expected.\nnode_modules/@types/node/ffi.d.ts(206,27): error TS1434: Unexpected keyword or identifier.\nnode_modules/@types/node/ffi.d.ts(206,29): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.\nnode_modules/@types/node/ffi.d.ts(206,37): error TS1434: Unexpected keyword or identifier.\nnode_modules/@types/node/ffi.d.ts(206,54): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.\nnode_modules/@types/node/ffi.d.ts(206,60): error TS1005: ')' expected.\nnode_modules/@types/node/ffi.d.ts(206,79): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(206,81): error TS1434: Unexpected keyword or identifier.\nnode_modules/@types/node/ffi.d.ts(206,82): error TS1128: Declaration or statement expected.\nnode_modules/@types/node/ffi.d.ts(206,83): error TS1128: Declaration or statement expected.\nnode_modules/@types/node/ffi.d.ts(214,23): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(214,34): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(214,43): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(215,22): error TS1109: Expression expected.\nnode_modules/@types/node/ffi.d.ts(215,30): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(215,57): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(215,70): error TS1005: ')' expected.\nnode_modules/@types/node/ffi.d.ts(215,72): error TS1434: Unexpected keyword or identifier.\nnode_modules/@types/node/ffi.d.ts(215,73): error TS1128: Declaration or statement expected.\nnode_modules/@types/node/ffi.d.ts(215,74): error TS1128: Declaration or statement expected.\nnode_modules/@types/node/ffi.d.ts(219,23): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(219,32): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(223,21): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(256,34): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(256,46): error TS1109: Expression expected.\nnode_modules/@types/node/ffi.d.ts(256,47): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(257,26): error TS1109: Expression expected.\nnode_modules/@types/node/ffi.d.ts(257,34): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(257,59): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(258,22): error TS1005: ')' expected.\nnode_modules/@types/node/ffi.d.ts(259,21): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(260,9): error TS1109: Expression expected.\nnode_modules/@types/node/ffi.d.ts(260,10): error TS1128: Declaration or statement expected.\nnode_modules/@types/node/ffi.d.ts(273,35): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(273,44): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(273,50): error TS1109: Expression expected.\nnode_modules/@types/node/ffi.d.ts(277,28): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(277,37): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(277,43): error TS1109: Expression expected.\nnode_modules/@types/node/ffi.d.ts(285,30): error TS1005: ',' expected.\nnode_modules/@types/node/ffi.d.ts(285,39): error TS1005: ';' expected.\nnode_modules/@types/node/ffi.d.ts(285,45): error TS1109: Expression expected.\nnode_modules/@types/node/ffi.d.ts(500,1): error TS1128: Declaration or statement expected.",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:46:42.802Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 1271,
+        "tests": null,
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 892,
+        "tests": null,
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/@types/node/v/26.6.12",
+    "harness": null
+  },
+  "tags": [
+    "@types/node",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:21:05.323Z",
+  "window_until": null
+}

@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/babel-parser-8-1-9-turns-the-tests-of-unjs-magicast-red-a94a09ea"
+description = "@babel/parser 8.1.9 turns the tests of unjs/magicast red"
+keywords = [ "typescript", "test", "@babel/parser", "breaking-release" ]
+
+[[task.authors]]
+name = "release-checker"
+
+[metadata.cairn]
+id = "babel-parser-8-1-9-turns-the-tests-of-unjs-magicast-red-a94a09ea"
+status = "open"
+repo = "https://github.com/unjs/magicast"
+commit = "a09fab5a53e9caf3456c22d576f945b527e2d6e8"
+licence = "MIT"
+check = "npx vitest run"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

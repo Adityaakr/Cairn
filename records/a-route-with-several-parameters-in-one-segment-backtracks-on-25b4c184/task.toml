@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/a-route-with-several-parameters-in-one-segment-backtracks-on-25b4c184"
+description = "A route with several parameters in one segment backtracks on long input"
+keywords = [ "python", "test", "starlette", "routing", "redos" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "a-route-with-several-parameters-in-one-segment-backtracks-on-25b4c184"
+status = "verified"
+repo = "https://github.com/Kludex/starlette"
+commit = "0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d"
+licence = "BSD-3-Clause"
+check = "python -m pytest tests/test_routing.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

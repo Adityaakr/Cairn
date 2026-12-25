@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "setting-a-metavar-changes-the-name-of-a-typer-option-c7bccc30",
+  "title": "Setting a metavar changes the name of a Typer option",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/fastapi/typer",
+    "commit": "f2183bffb2bae9a79b56e69561cbae32969451a3"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_core.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_core.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "@app.command()\n        def main(\n            arg1: int,\n            arg2: int = 42,\n            arg3: int = typer.Argument(...),\n            ARG4: int = typer.Argument(42),\n            ARG5: int = typer.Option(...),\n            arg6: int = typer.Option(42),\n            arg7: int = typer.Argument(42, metavar=\"meta7\"),\n            arg8: int = typer.Argument(metavar=\"ARG8\"),\n            arg9: int = typer.Option(metavar=\"ARG9\"),\n        ):\n            print(\n                f\"arg1={arg1} arg2={arg2} arg3={arg3} ARG4={ARG4} ARG5={ARG5} \"\n                f\"arg6={arg6} arg7={arg7} arg8={arg8} arg9={arg9}\"\n            )\n\n        result = runner.invoke(\n            app,\n            [\n                \"1\",\n                \"3\",\n                \"4\",\n                \"7\",\n                \"8\",\n                \"--arg2\",\n                \"2\",\n                \"--ARG5\",\n                \"5\",\n                \"--arg6\",\n                \"6\",\n                \"--arg9\",\n                \"9\",\n            ],\n        )\n>       assert result.exit_code == 0\nE       assert 2 == 0\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\ntests/test_core.py:420: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_core.py::test_parameter_name_casing - assert 2 == 0\n +  where 2 = <Result SystemExit(2)>.exit_code\n========================= 1 failed, 27 passed in 0.50s =========================",
+  "change": {
+    "files": 1,
+    "additions": 3,
+    "deletions": 10,
+    "paths": [
+      "typer/main.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:45:41.226Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1342,
+        "tests": {
+          "total": 28,
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1330,
+        "tests": {
+          "total": 28,
+          "passed": 27,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 955,
+        "tests": {
+          "total": 28,
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1789,
+        "tests": {
+          "total": 28,
+          "passed": 27,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1383,
+        "tests": {
+          "total": 28,
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/fastapi/typer/commit/de1b20d10d9689cadcc931825c74464a7f36cd8f",
+    "harness": null
+  },
+  "tags": [
+    "typer",
+    "cli"
+  ],
+  "created_at": "2026-12-25T00:19:04.133Z",
+  "window_until": null
+}

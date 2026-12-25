@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "allow-dash-is-ignored-when-a-typer-argument-is-annotated-as-71aef61c",
+  "title": "allow_dash is ignored when a Typer argument is annotated as Path",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/fastapi/typer",
+    "commit": "2517edde5a1292a712e2f16e600754c52c6f00d9"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --group dev --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_coercion.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_coercion.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "configfile: pyproject.toml\nplugins: cov-7.1.0, xdist-3.8.0, sugar-1.1.1\ncollected 13 items\n\ntests/test_coercion.py ...F.........                                     [100%]\n\n=================================== FAILURES ===================================\n___________________________ test_coercion_path_dash ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-adityakrx/pytest-0/test_coercion_path_dash0')\n\n    def test_coercion_path_dash(tmp_path: Path) -> None:\n        \"\"\"Ensure that allow_dash=True is honored with a Path annotation.\"\"\"\n        existing = tmp_path / \"config.txt\"\n        existing.write_text(\"hello\\n\", encoding=\"utf-8\")\n        app = typer.Typer()\n        seen: list[Path] = []\n\n        @app.command()\n        def main(config: Path = typer.Argument(..., allow_dash=True, exists=True)):\n            seen.append(config)\n\n        # regression test, cf. #2020\n        result = runner.invoke(app, [\"-\"])\n>       assert result.exit_code == 0, result.output\nE       AssertionError: Usage: main [OPTIONS] {config}\nE         Try 'main --help' for help.\nE         ╭─ Error ──────────────────────────────────────────────────────────────────────╮\nE         │ Invalid value for 'config': path '-' does not exist.                         │\nE         ╰──────────────────────────────────────────────────────────────────────────────╯\nE\nE       assert 2 == 0\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\ntests/test_coercion.py:67: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_coercion.py::test_coercion_path_dash - AssertionError: Usage: main [OPTIONS] {config}\n  Try 'main --help' for help.\n  ╭─ Error ──────────────────────────────────────────────────────────────────────╮\n  │ Invalid value for 'config': path '-' does not exist.                         │\n  ╰──────────────────────────────────────────────────────────────────────────────╯\n\nassert 2 == 0\n +  where 2 = <Result SystemExit(2)>.exit_code\n========================= 1 failed, 12 passed in 0.61s =========================",
+  "change": {
+    "files": 1,
+    "additions": 4,
+    "deletions": 1,
+    "paths": [
+      "typer/_param_types.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:45:16.863Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1302,
+        "tests": {
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1419,
+        "tests": {
+          "total": 13,
+          "passed": 12,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1688,
+        "tests": {
+          "total": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1433,
+        "tests": {
+          "total": 13,
+          "passed": 12,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1426,
+        "tests": {
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/fastapi/typer/commit/b9b2fb210b0ab7e3b8b140ac1e62530e60fcebee",
+    "harness": null
+  },
+  "tags": [
+    "typer",
+    "click",
+    "cli"
+  ],
+  "created_at": "2026-12-25T00:15:40.242Z",
+  "window_until": null
+}

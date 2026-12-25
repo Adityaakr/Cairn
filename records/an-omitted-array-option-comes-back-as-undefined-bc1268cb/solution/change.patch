@@ -1,0 +1,15 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index eb7fe98b22e265b9dbcc5d429d73bcaa958da9e7..099642ea0a5f6a4ec4ef2cd0bb19afc8b4295769 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -136,7 +136,9 @@ export function setByType(
+   transforms: { [k: string]: any },
+ ): void {
+   for (const [key, transform] of Object.entries(transforms)) {
+-    if (transform.shouldTransform) {
++    // Only transform options that actually have a value,
++    // otherwise an omitted option would become `[undefined]`
++    if (transform.shouldTransform && key in obj) {
+       obj[key] = [obj[key]].flat()
+ 
+       if (typeof transform.transformFunction === 'function') {

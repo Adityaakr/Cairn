@@ -1,0 +1,61 @@
+
+ RUN  v5.0.3 /app
+
+ ❯ tests/index.test.ts (21 tests | 1 failed) 894ms
+   ✓ basic-usage 73ms
+   ✓ variadic-arguments 94ms
+   ✓ ignore-default-value 100ms
+   ✓ negated option 15ms
+   ✓ double dashes 5ms
+   ✓ default value for negated option 1ms
+   ✓ negated option validation 1ms
+   ✓ array types without transformFunction 2ms
+   ✓ array types are left absent when the option is omitted 1ms
+   ✓ array types with transformFunction 0ms
+   ✓ throw on unknown options 0ms
+   ✓ throw on unused args 0ms
+   ✓ --version in help message (2)
+     ✓ sub command 96ms
+     ✓ default command 89ms
+   ✓ default commands (4)
+     ✓ simple: empty call 95ms
+     ✓ simple: name alias call 100ms
+     ✓ inverted: empty call 117ms
+     ✓ inverted: name alias call 98ms
+   ✓ ignore prototype polluting option names 0ms
+   ✓ dot-nested option names 0ms
+   × reads process.argv when called, not when imported 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/index.test.ts > reads process.argv when called, not when imported
+AssertionError: expected [ …(2) ] to deeply equal [ 'node', 'cli.js', 'hello' ]
+
+- Expected
++ Received
+
+  [
+-   "node",
+-   "cli.js",
+-   "hello",
++   "~/.nvm/versions/node/v22.23.2/bin/node",
++   "/app/node_modules/.pnpm/vitest@5.0.3_@types+node@26.6.5_@vitest+coverage-v8@5.0.3_vite@8.3.4_@types+node@26.6.5_jiti@2.7.0_yaml@2.9.1_/node_modules/vitest/dist/workers/forks.js",
+  ]
+
+ ❯ tests/index.test.ts:273:23
+    271|   cli.command('hello')
+    272|   const parsed = cli.parse(undefined, { run: false })
+    273|   expect(cli.rawArgs).toEqual(['node', 'cli.js', 'hello'])
+       |                       ^
+    274|   expect(cli.matchedCommandName).toBe('hello')
+    275|   expect(parsed.args).toEqual([])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  00:45:00
+   Duration  1.12s (tests 88%, transform 9%, import 2%)
+
+JSON report written to /out/report

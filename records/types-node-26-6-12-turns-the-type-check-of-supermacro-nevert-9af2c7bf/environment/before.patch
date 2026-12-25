@@ -1,0 +1,57 @@
+diff --git a/package-lock.json b/package-lock.json
+index a1e4e753b8ff19c3677c0574cffcfa386cb796b9..ae1fb71c5076bfa03973b627b427b9367d7c30c8 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -12,7 +12,7 @@
+         "@arethetypeswrong/cli": "^0.17.3",
+         "@changesets/changelog-github": "^0.5.0",
+         "@changesets/cli": "^2.27.7",
+-        "@types/node": "^18.19.39",
++        "@types/node": "^26.6.12",
+         "@typescript-eslint/eslint-plugin": "4.28.1",
+         "@typescript-eslint/parser": "4.28.1",
+         "eslint": "7.30.0",
+@@ -1460,13 +1460,13 @@
+       "license": "MIT"
+     },
+     "node_modules/@types/node": {
+-      "version": "18.19.55",
+-      "resolved": "https://registry.npmjs.org/@types/node/-/node-18.19.55.tgz",
+-      "integrity": "sha512-zzw5Vw52205Zr/nmErSEkN5FLqXPuKX/k5d1D7RKHATGqU7y6YfX9QxZraUzUrFGqH6XzOzG196BC35ltJC4Cw==",
++      "version": "26.6.12",
++      "resolved": "https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz",
++      "integrity": "sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+-        "undici-types": "~5.26.4"
++        "undici-types": "~8.9.0"
+       }
+     },
+     "node_modules/@typescript-eslint/eslint-plugin": {
+@@ -4960,9 +4960,9 @@
+       }
+     },
+     "node_modules/undici-types": {
+-      "version": "5.26.5",
+-      "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-5.26.5.tgz",
+-      "integrity": "sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA==",
++      "version": "8.9.0",
++      "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz",
++      "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==",
+       "dev": true,
+       "license": "MIT"
+     },
+diff --git a/package.json b/package.json
+index ebbdd330379b467c918b2f73ba0027a9820d155c..bcf937395bb440fde208500d4799e9921a253fe0 100644
+--- a/package.json
++++ b/package.json
+@@ -35,7 +35,7 @@
+     "@arethetypeswrong/cli": "^0.17.3",
+     "@changesets/changelog-github": "^0.5.0",
+     "@changesets/cli": "^2.27.7",
+-    "@types/node": "^18.19.39",
++    "@types/node": "^26.6.12",
+     "@typescript-eslint/eslint-plugin": "4.28.1",
+     "@typescript-eslint/parser": "4.28.1",
+     "eslint": "7.30.0",

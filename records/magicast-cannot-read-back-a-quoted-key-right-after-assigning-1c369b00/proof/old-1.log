@@ -1,16 +1,16 @@
 
  RUN  v5.0.0 /app
 
- ❯ |src| test/object.test.ts (15 tests | 2 failed) 66ms
+ ❯ |src| test/object.test.ts (15 tests | 2 failed) 78ms
    ❯ object (15)
-     ✓ object property 33ms
-     ✓ recursively create objects 4ms
-     ✓ recursively merge objects 3ms
-     ✓ object keys camelCase style 3ms
+     ✓ object property 43ms
+     ✓ recursively create objects 3ms
+     ✓ recursively merge objects 5ms
+     ✓ object keys camelCase style 4ms
      ✓ object keys kebab-case style 3ms
      × reads back quoted keys of an assigned object 1ms
      × deep merges into quoted keys added by a previous merge 2ms
-     ✓ binary expressions inside functions and arrow functions inside object array 8ms
+     ✓ binary expressions inside functions and arrow functions inside object array 9ms
      ✓ object property with RegExp 2ms
      ✓ object property with null literal 1ms
      ✓ proxified array should be an array 1ms
@@ -74,7 +74,7 @@ Error: Snapshot `object > deep merges into quoted keys added by a previous merge
   Snapshots  1 failed
  Test Files  1 failed (1)
       Tests  2 failed | 13 passed (15)
-   Start at  00:41:12
-   Duration  408ms (transform 60%, import 20%, tests 20%, worker 1%)
+   Start at  00:48:00
+   Duration  711ms (transform 70%, import 17%, tests 13%)
 
 JSON report written to /out/report

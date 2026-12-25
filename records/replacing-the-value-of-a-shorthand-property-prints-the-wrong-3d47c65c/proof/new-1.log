@@ -1,11 +1,11 @@
 
  RUN  v5.0.0 /app
 
- ✓ |src| test/object.test.ts (16 tests) 61ms
+ ✓ |src| test/object.test.ts (16 tests) 127ms
 
  Test Files  1 passed (1)
       Tests  16 passed (16)
-   Start at  00:41:14
-   Duration  391ms (transform 61%, import 20%, tests 18%, worker 1%)
+   Start at  00:48:22
+   Duration  1.17s (transform 75%, import 13%, tests 12%)
 
 JSON report written to /out/report

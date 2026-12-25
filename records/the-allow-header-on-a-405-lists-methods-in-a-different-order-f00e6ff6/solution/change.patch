@@ -1,0 +1,13 @@
+diff --git a/starlette/routing.py b/starlette/routing.py
+index cfcda04d121be9c20407bb7b6a4a39ff3b0c674d..c87867912bbd5a8c4389b4e8773a6bb6352a34db 100644
+--- a/starlette/routing.py
++++ b/starlette/routing.py
+@@ -279,7 +279,7 @@ class Route(BaseRoute):
+ 
+     async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
+         if self.methods and scope["method"] not in self.methods:
+-            headers = {"Allow": ", ".join(self.methods)}
++            headers = {"Allow": ", ".join(sorted(self.methods))}
+             if "app" in scope:
+                 raise HTTPException(status_code=405, headers=headers)
+             else:

@@ -1,0 +1,11 @@
+
+ RUN  v5.0.3 /app
+
+ ✓ tests/index.test.ts (21 tests) 916ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  00:45:15
+   Duration  1.13s (tests 91%, transform 7%, import 2%)
+
+JSON report written to /out/report

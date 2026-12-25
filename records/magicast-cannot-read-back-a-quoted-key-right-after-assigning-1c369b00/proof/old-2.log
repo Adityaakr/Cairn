@@ -1,23 +1,23 @@
 
  RUN  v5.0.0 /app
 
- ❯ |src| test/object.test.ts (15 tests | 2 failed) 68ms
+ ❯ |src| test/object.test.ts (15 tests | 2 failed) 200ms
    ❯ object (15)
-     ✓ object property 34ms
-     ✓ recursively create objects 3ms
-     ✓ recursively merge objects 4ms
-     ✓ object keys camelCase style 4ms
-     ✓ object keys kebab-case style 3ms
-     × reads back quoted keys of an assigned object 1ms
-     × deep merges into quoted keys added by a previous merge 2ms
-     ✓ binary expressions inside functions and arrow functions inside object array 10ms
+     ✓ object property 58ms
+     ✓ recursively create objects 7ms
+     ✓ recursively merge objects 9ms
+     ✓ object keys camelCase style 5ms
+     ✓ object keys kebab-case style 37ms
+     × reads back quoted keys of an assigned object 6ms
+     × deep merges into quoted keys added by a previous merge 6ms
+     ✓ binary expressions inside functions and arrow functions inside object array 36ms
      ✓ object property with RegExp 2ms
      ✓ object property with null literal 1ms
-     ✓ proxified array should be an array 1ms
-     ✓ object destructuring 0ms
-     ✓ object introspection with Object.keys and in operator 0ms
-     ✓ preserves inner comment when adding a property to an empty object 2ms
-     ✓ preserves inner line comment when adding a property to an empty object 1ms
+     ✓ proxified array should be an array 8ms
+     ✓ object destructuring 1ms
+     ✓ object introspection with Object.keys and in operator 4ms
+     ✓ preserves inner comment when adding a property to an empty object 13ms
+     ✓ preserves inner line comment when adding a property to an empty object 4ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -74,7 +74,7 @@ Error: Snapshot `object > deep merges into quoted keys added by a previous merge
   Snapshots  1 failed
  Test Files  1 failed (1)
       Tests  2 failed | 13 passed (15)
-   Start at  00:41:22
-   Duration  483ms (transform 65%, import 18%, tests 17%, worker 1%)
+   Start at  00:48:19
+   Duration  1.56s (transform 76%, tests 14%, import 9%)
 
 JSON report written to /out/report

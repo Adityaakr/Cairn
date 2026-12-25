@@ -18,7 +18,7 @@
     "package_manager": "pnpm",
     "workdir": ".",
     "lockfile": "pnpm-lock.yaml",
-    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts",
+    "install": null,
     "setup": []
   },
   "check": {
@@ -30,7 +30,7 @@
     ],
     "removed_files": []
   },
-  "failure": "RUN  v5.0.0 /app\n\n ❯ |src| test/object.test.ts (16 tests | 1 failed) 65ms\n   ❯ object (16)\n     ✓ object property 33ms\n     ✓ recursively create objects 3ms\n     ✓ recursively merge objects 5ms\n     ✓ object keys camelCase style 4ms\n     ✓ object keys kebab-case style 3ms\n     ✓ reads back quoted keys of an assigned object 1ms\n     ✓ deep merges into quoted keys added by a previous merge 2ms\n     ✓ binary expressions inside functions and arrow functions inside object array 7ms\n     ✓ object property with RegExp 2ms\n     ✓ object property with null literal 1ms\n     ✓ proxified array should be an array 1ms\n     ✓ object destructuring 0ms\n     ✓ object introspection with Object.keys and in operator 0ms\n     × expands a shorthand property when its value is replaced 1ms\n     ✓ preserves inner comment when adding a property to an empty object 2ms\n     ✓ preserves inner line comment when adding a property to an empty object 1ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |src| test/object.test.ts > object > expands a shorthand property when its value is replaced\nAssertionError: expected 'export default defineConfig({ [\"@nuxt…' to be 'export default defineConfig({ modules…' // Object.is equality\n\nExpected: \"export default defineConfig({ modules: [\"@nuxt/ui\"], ssr: true })\"\nReceived: \"export default defineConfig({ [\"@nuxt/ui\"], ssr: true })\"\n\n ❯ test/object.test.ts:410:36\n    408|     mod.exports.default.$args[0].modules = [\"@nuxt/ui\"];\n    409|\n    410|     expect(generateCode(mod).code).toBe(\n       |                                    ^\n    411|       `export default defineConfig({ modules: [\"@nuxt/ui\"], ssr: true …\n    412|     );\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n Test Files  1 failed (1)\n      Tests  1 failed | 15 passed (16)",
+  "failure": "RUN  v5.0.0 /app\n\n ❯ |src| test/object.test.ts (16 tests | 1 failed) 147ms\n   ❯ object (16)\n     ✓ object property 66ms\n     ✓ recursively create objects 9ms\n     ✓ recursively merge objects 8ms\n     ✓ object keys camelCase style 11ms\n     ✓ object keys kebab-case style 6ms\n     ✓ reads back quoted keys of an assigned object 1ms\n     ✓ deep merges into quoted keys added by a previous merge 2ms\n     ✓ binary expressions inside functions and arrow functions inside object array 17ms\n     ✓ object property with RegExp 4ms\n     ✓ object property with null literal 1ms\n     ✓ proxified array should be an array 3ms\n     ✓ object destructuring 2ms\n     ✓ object introspection with Object.keys and in operator 1ms\n     × expands a shorthand property when its value is replaced 4ms\n     ✓ preserves inner comment when adding a property to an empty object 8ms\n     ✓ preserves inner line comment when adding a property to an empty object 3ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |src| test/object.test.ts > object > expands a shorthand property when its value is replaced\nAssertionError: expected 'export default defineConfig({ [\"@nuxt…' to be 'export default defineConfig({ modules…' // Object.is equality\n\nExpected: \"export default defineConfig({ modules: [\"@nuxt/ui\"], ssr: true })\"\nReceived: \"export default defineConfig({ [\"@nuxt/ui\"], ssr: true })\"\n\n ❯ test/object.test.ts:410:36\n    408|     mod.exports.default.$args[0].modules = [\"@nuxt/ui\"];\n    409|\n    410|     expect(generateCode(mod).code).toBe(\n       |                                    ^\n    411|       `export default defineConfig({ modules: [\"@nuxt/ui\"], ssr: true …\n    412|     );\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n Test Files  1 failed (1)\n      Tests  1 failed | 15 passed (16)",
   "change": {
     "files": 1,
     "additions": 5,
@@ -41,7 +41,7 @@
   },
   "difficulty": null,
   "proof": {
-    "ran_at": "2026-12-25T00:41:41.437Z",
+    "ran_at": "2026-12-25T00:49:09.354Z",
     "engine": "0.1.0",
     "platform": "darwin-arm64",
     "runtime": "node 22.23.2",
@@ -55,7 +55,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 1450,
+        "duration_ms": 2915,
         "tests": {
           "total": 16,
           "passed": 16,
@@ -69,7 +69,7 @@
         "attempt": 1,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 1399,
+        "duration_ms": 2801,
         "tests": {
           "total": 16,
           "passed": 15,
@@ -83,7 +83,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 2452,
+        "duration_ms": 1794,
         "tests": {
           "total": 15,
           "passed": 15,
@@ -97,7 +97,7 @@
         "attempt": 2,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 2264,
+        "duration_ms": 2511,
         "tests": {
           "total": 16,
           "passed": 15,
@@ -111,7 +111,7 @@
         "attempt": 2,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 2103,
+        "duration_ms": 3186,
         "tests": {
           "total": 16,
           "passed": 16,

@@ -1,24 +1,24 @@
 
  RUN  v5.0.0 /app
 
- ❯ |src| test/object.test.ts (16 tests | 1 failed) 65ms
+ ❯ |src| test/object.test.ts (16 tests | 1 failed) 147ms
    ❯ object (16)
-     ✓ object property 33ms
-     ✓ recursively create objects 3ms
-     ✓ recursively merge objects 5ms
-     ✓ object keys camelCase style 4ms
-     ✓ object keys kebab-case style 3ms
+     ✓ object property 66ms
+     ✓ recursively create objects 9ms
+     ✓ recursively merge objects 8ms
+     ✓ object keys camelCase style 11ms
+     ✓ object keys kebab-case style 6ms
      ✓ reads back quoted keys of an assigned object 1ms
      ✓ deep merges into quoted keys added by a previous merge 2ms
-     ✓ binary expressions inside functions and arrow functions inside object array 7ms
-     ✓ object property with RegExp 2ms
+     ✓ binary expressions inside functions and arrow functions inside object array 17ms
+     ✓ object property with RegExp 4ms
      ✓ object property with null literal 1ms
-     ✓ proxified array should be an array 1ms
-     ✓ object destructuring 0ms
-     ✓ object introspection with Object.keys and in operator 0ms
-     × expands a shorthand property when its value is replaced 1ms
-     ✓ preserves inner comment when adding a property to an empty object 2ms
-     ✓ preserves inner line comment when adding a property to an empty object 1ms
+     ✓ proxified array should be an array 3ms
+     ✓ object destructuring 2ms
+     ✓ object introspection with Object.keys and in operator 1ms
+     × expands a shorthand property when its value is replaced 4ms
+     ✓ preserves inner comment when adding a property to an empty object 8ms
+     ✓ preserves inner line comment when adding a property to an empty object 3ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -41,7 +41,7 @@ Received: "export default defineConfig({ ["@nuxt/ui"], ssr: true })"
 
  Test Files  1 failed (1)
       Tests  1 failed | 15 passed (16)
-   Start at  00:41:18
-   Duration  453ms (transform 64%, import 19%, tests 17%, worker 1%)
+   Start at  00:48:35
+   Duration  1.43s (transform 75%, import 13%, tests 11%)
 
 JSON report written to /out/report
