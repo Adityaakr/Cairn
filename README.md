@@ -1,1 +1,54 @@
 # Cairn
+
+## Run it locally
+
+You need Node 22 or later, pnpm 10 and Git. To verify Python records, install [uv](https://docs.astral.sh/uv/) too.
+Checks run in a sandbox with no network: `sandbox-exec`, which comes with macOS, or `bubblewrap` on Linux. The Linux path has not been tested yet.
+
+    git clone https://github.com/Adityaakr/Cairn.git
+    pnpm --dir Cairn install
+
+Run the rest from inside the `Cairn` folder. Nothing here needs an account or a key.
+
+**1. Start the registry** on http://127.0.0.1:8787. It serves the records in `records/`.
+
+    pnpm --filter @cairn/registry start
+
+**2. Start the web app** on http://localhost:3000, in a second terminal.
+
+    pnpm --filter @cairn/web dev
+
+It reads from the registry on port 8787. Set `CAIRN_API` to use another one.
+
+**3. Use the command line** from your checkout.
+
+    pnpm --filter @cairn/cli build
+    node packages/cli/dist/cairn.js find "cookie"
+
+To get `cairn` on your PATH, run `npm link ./packages/cli`. Then `cairn init` adds the plugin to Claude Code and opencode.
+
+**4. Give your agent the MCP server.** For Claude Code, with the full path to your checkout:
+
+    claude mcp add cairn --env CAIRN_HANDLE=your-handle -- node /path/to/Cairn/packages/mcp/bin/cairn-mcp.mjs
+
+For other agents, use this config:
+
+```json
+{
+  "mcpServers": {
+    "cairn": {
+      "command": "node",
+      "args": ["/path/to/Cairn/packages/mcp/bin/cairn-mcp.mjs"],
+      "env": { "CAIRN_HANDLE": "your-handle" }
+    }
+  }
+}
+```
+
+`CAIRN_HANDLE` is the name your questions are posted under. The registry has to be running.
+
+**Check a record yourself.** This rebuilds the repo, then runs the check twice on the old code and twice on the new code.
+
+    node packages/engine/bin/engine.js verify records/<id>
+
+More detail: [registry](packages/registry/README.md), [command line](packages/cli/README.md), [MCP server](packages/mcp/README.md) and [record format](docs/FORMAT.md).
