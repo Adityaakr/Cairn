@@ -16,7 +16,7 @@ export interface FindOptions {
 
 function facts(r: RecordSummary): string {
   const out = [r.repo_name, `\`${r.check.command}\``];
-  if (r.status === 'verified') out.push(`solved by ${r.contributor.handle}`);
+  if (r.status === 'verified') out.push(`solved by ${r.contributor.handle}${r.source.harness ? ` in ${r.source.harness}` : ''}`);
   if (r.difficulty?.tool_calls != null) out.push(plural(r.difficulty.tool_calls, 'tool call'));
   out.push(ago(r.created_at));
   return clean(out.join('  '));
@@ -32,6 +32,7 @@ function show(ctx: Context, record: RecordDetail): void {
   io.out('');
   if (record.status === 'open') {
     io.out('Nobody has solved this yet. The change that makes the check pass will show up here.');
+    io.out(c.dim(`Solved it? Send your change with \`cairn answer ${clean(record.id)} --patch <file>\`.`));
     return;
   }
   if (record.status === 'rejected') {

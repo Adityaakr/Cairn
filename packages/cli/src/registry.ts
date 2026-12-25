@@ -1,5 +1,5 @@
 import type { CairnRecord, Rejection } from '@cairn/format';
-import type { Submission } from './submission.js';
+import type { AnswerSubmission, Submission } from './submission.js';
 import { CairnError } from './ui.js';
 
 export const DEFAULT_REGISTRY = 'http://127.0.0.1:8787';
@@ -7,7 +7,7 @@ export const DEFAULT_REGISTRY = 'http://127.0.0.1:8787';
 /** A record as lists show it. Fields this version does not use are left out. */
 export type RecordSummary = Pick<
   CairnRecord,
-  'id' | 'title' | 'status' | 'rejection' | 'repo' | 'licence' | 'environment' | 'check' | 'change' | 'difficulty' | 'contributor' | 'created_at'
+  'id' | 'title' | 'status' | 'rejection' | 'repo' | 'licence' | 'environment' | 'check' | 'change' | 'difficulty' | 'contributor' | 'source' | 'created_at'
 > & { repo_name: string; answer_count: number };
 
 export interface SearchHit extends RecordSummary {
@@ -27,6 +27,14 @@ export interface Receipt {
   id: string;
   status: 'queued' | 'checking' | 'open' | 'already_open' | 'verified' | 'already_shared' | 'rejected' | 'error';
   record_id: string | null;
+  rejection: Rejection | null;
+  error: string | null;
+}
+
+/** Where an answer to an open record has got to. */
+export interface AnswerReceipt {
+  id: string;
+  status: 'queued' | 'verifying' | 'verified' | 'rejected' | 'superseded' | 'error';
   rejection: Rejection | null;
   error: string | null;
 }
@@ -104,12 +112,23 @@ export class Registry {
           handle: capture.contributor.handle,
         })
       : await this.post<Receipt>('/records', { capture, files });
+    return this.settle(first, `/questions/${encodeURIComponent(first.id)}`);
+  }
+
+  /** Sends an approved change for an open record and waits for the verdict. */
+  async answer({ record_id, ...body }: AnswerSubmission): Promise<AnswerReceipt> {
+    const path = `/records/${encodeURIComponent(record_id)}/answers`;
+    const first = await this.post<AnswerReceipt>(path, body);
+    return this.settle(first, `${path}/${encodeURIComponent(first.id)}`);
+  }
+
+  private async settle<T extends { status: string }>(first: T, path: string): Promise<T> {
     const deadline = Date.now() + PATIENCE_MS;
     let receipt = first;
-    for (let tries = 0; receipt.status === 'queued' || receipt.status === 'checking'; tries++) {
-      if (Date.now() > deadline) throw new CairnError('The registry is still checking it.', `Look again later: ${this.url}/questions/${receipt.id}`);
+    for (let tries = 0; ['queued', 'checking', 'verifying'].includes(receipt.status); tries++) {
+      if (Date.now() > deadline) throw new CairnError('The registry is still checking it.', `Look again later: ${this.url}${path}`);
       await new Promise((resolve) => setTimeout(resolve, POLL_MS[Math.min(tries, POLL_MS.length - 1)]));
-      receipt = await this.call<Receipt>(`/questions/${encodeURIComponent(first.id)}`);
+      receipt = await this.call<T>(path);
     }
     return receipt;
   }

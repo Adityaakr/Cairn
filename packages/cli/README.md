@@ -12,6 +12,7 @@ Catches the moment a failing check passes, and turns it into a public record any
 | `cairn init` | Installs the plugin in Claude Code and opencode. `--harness` picks one, `--remove` takes it out |
 | `cairn share` | Takes the last fix it caught, shows the exact change, and sends it once you say yes |
 | `cairn ask -- npm test` | Runs a failing check and posts it as an open record |
+| `cairn answer <id> --patch fix.patch` | Shows your change for an open record, and sends it once you say yes. `--harness` and `--model` say what solved it, for the scoreboard |
 | `cairn find "error TS2322"` | Prints the best verified change for an error or a few words. Reads from a pipe too |
 | `cairn status` | What is on, what is failing here, and which fixes are waiting |
 
@@ -42,6 +43,7 @@ When a check fails, Cairn stores the whole working tree as Git objects in `~/.ca
 | Setting | Use |
 |---|---|
 | `CAIRN_REGISTRY` or `--registry` | Registry to use. `http://127.0.0.1:8787` by default. Anything not on this machine must be https |
+| `CAIRN_HARNESS` or `--harness` | The harness named on your answers, such as `claude-code` or `openhands`. Left out, it stays unknown |
 | `CAIRN_HOME` | Where captures live. `~/.cairn` by default |
 | `CAIRN_DISABLE=1` | Turns the hooks off for one session |
 | `"paused": true` in `~/.cairn/config.json` | Turns them off until you remove it |

@@ -2,7 +2,7 @@
  * Shared by the command tests, which run against the real registry app on a real port, with a real
  * git remote. Only the engine is a stand-in, because its own package tests it.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { serve } from '@hono/node-server';
@@ -56,6 +56,12 @@ export function makeRecord(capture: CaptureInput, status: 'open' | 'verified', c
   } as CairnRecord;
 }
 
+/** What changes on an open record once it is solved. */
+function verdictOf(open: CairnRecord): Pick<CairnRecord, 'status' | 'change' | 'proof'> {
+  const { status, change, proof } = makeRecord({ ...open, check: { command: open.check.command }, environment: { language: 'typescript' }, format: 'cairn.capture/1' } as CaptureInput, 'verified');
+  return { status, change, proof };
+}
+
 export function writeRecord(dir: string, record: CairnRecord, change = ''): string {
   const target = join(dir, record.id);
   const files: Record<string, string> = { 'record.json': JSON.stringify(record), 'instruction.md': `# ${record.title}\n`, 'environment/before.patch': '' };
@@ -80,11 +86,18 @@ export async function startRegistry(fill?: (records: string) => void) {
       }
       return { record, dir: writeRecord(out, record, after ?? '') };
     },
-    answer: async () => {
-      throw new Error('not used here');
+    // Passes when the change is the right one. The verdict is not what these tests are about.
+    answer: async ({ openDir, patch, solver, harness, out }) => {
+      const open = JSON.parse(readFileSync(join(openDir, 'record.json'), 'utf8')) as CairnRecord;
+      const solved = { ...open, ...verdictOf(open), contributor: solver, asked_by: open.contributor, source: { ...open.source, harness } };
+      if (!patch.includes(FIXED.trim())) {
+        const rejection = { code: 'new_fails' as const, message: 'The check still fails.', details: [] };
+        return { record: { ...solved, status: 'rejected', rejection }, dir: null };
+      }
+      return { record: solved, dir: writeRecord(out, solved, patch) };
     },
   };
-  const { app } = createApp({ store: new Records(records), engine });
+  const { app } = createApp({ store: new Records(records, { answersDir: tempDir() }), engine });
   const server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
   await new Promise((resolve) => server.once('listening', resolve));
   closers.push(() => server.close());

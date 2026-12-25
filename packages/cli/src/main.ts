@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
+import { answer } from './commands/answer.js';
 import { ask } from './commands/ask.js';
 import { find } from './commands/find.js';
 import { init } from './commands/init.js';
@@ -16,10 +19,11 @@ const HELP = `Cairn turns the fix your agent just found into a public record any
   cairn init                   Add the plugin to Claude Code and opencode
   cairn share [id]             Share the last fix it caught
   cairn ask [-- <command>]     Stuck? Post the failing test
+  cairn answer <id>            Send a change that solves an open record
   cairn find <words>           Look for a fix that already passed its check
   cairn status                 See what is on, failing and waiting
 
-Share and ask
+Share, ask and answer
   --title <text>       One line on what broke
   --details <text>     More about the problem, in your words
   --handle <name>      Who gets the credit, remembered for next time
@@ -27,6 +31,11 @@ Share and ask
   --allow <mark>       Send even though this match looks like a secret
   --open               Share: open the runnable task now, not after 90 days
   --list               Share: show every fix caught on this machine
+  --patch <file>       Answer: the change, as a git diff. It also reads from a pipe
+  --harness <name>     Answer: what you solved it in, such as claude-code or openhands
+                       (or set CAIRN_HARNESS)
+  --model <name>       Answer: the model it ran
+  --note <text>        Answer: anything a reader should know
 
 Find
   --id <record>        Read one record
@@ -54,6 +63,7 @@ const OPTIONS = {
   init: { ...common, harness: many, handle: text, remove: flag },
   share: { ...common, ...record, open: flag, list: flag },
   ask: { ...common, ...record },
+  answer: { ...common, handle: text, approve: text, allow: many, patch: text, harness: text, model: text, note: text },
   find: { ...common, id: text, lang: text, repo: text, all: flag, limit: text, json: flag },
   status: { ...common, json: flag },
 } satisfies Record<string, ParseArgsConfig['options']>;
@@ -63,6 +73,14 @@ function parse<T extends keyof typeof OPTIONS>(name: T, args: string[]) {
     return parseArgs({ args, options: OPTIONS[name], allowPositionals: true });
   } catch (error) {
     throw new CairnError((error as Error).message.split('. ')[0]!, 'See `cairn --help`.');
+  }
+}
+
+function readPatch(file: string): string {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    throw new CairnError(`Cairn could not read ${file}.`);
   }
 }
 
@@ -120,6 +138,11 @@ export async function run(argv: string[], overrides: Overrides = {}): Promise<nu
       const { values, positionals } = parse('ask', args);
       const words = after.length > 0 ? after : positionals;
       await ask(await context(values.registry), { ...values, command: words.length === 1 ? words[0] : words.map(quote).join(' ') });
+    } else if (name === 'answer') {
+      const { values, positionals } = parse('answer', args);
+      const piped = values.patch === '-' || (!values.patch && !values.approve && !process.stdin.isTTY);
+      const file = values.patch && values.patch !== '-' ? resolve(overrides.cwd ?? process.cwd(), values.patch) : null;
+      await answer(await context(values.registry), { ...values, id: positionals[0], patch: file ? readPatch(file) : piped ? await readPipe() : '' });
     } else if (name === 'find') {
       const { values, positionals } = parse('find', args);
       const words = [...positionals, ...after].join(' ');

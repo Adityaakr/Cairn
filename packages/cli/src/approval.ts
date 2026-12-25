@@ -3,13 +3,13 @@ import { join } from 'node:path';
 import type { Context } from './context.js';
 import type { FileChange } from './core/store.js';
 import type { Finding } from './secrets.js';
-import { approvalCode, scanSubmission, type Draft, type Submission } from './submission.js';
+import { approvalCode, scanSubmission, type AnswerSubmission, type Draft, type Submission } from './submission.js';
 import { CairnError, clean, oneLine, paint, plural, renderDiff } from './ui.js';
 
 const DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
 
-interface SavedDraft {
-  submission: Submission;
+interface SavedDraft<T> {
+  submission: T;
   registry: string;
   /** Local capture to mark as shared, when there is one. */
   capture: string | null;
@@ -17,25 +17,30 @@ interface SavedDraft {
 
 const folder = (ctx: Context) => join(ctx.store.home, 'drafts');
 
-function saveDraft(ctx: Context, code: string, draft: SavedDraft): void {
+/** Answers wait under their own names, so a code for one can never send the other. */
+type Command = 'share' | 'ask' | 'answer';
+const fileFor = (ctx: Context, command: Command, code: string) => join(folder(ctx), `${command === 'answer' ? 'answer-' : ''}${code}.json`);
+
+function saveDraft(ctx: Context, command: Command, code: string, draft: SavedDraft<Submission | AnswerSubmission>): void {
   mkdirSync(folder(ctx), { recursive: true, mode: 0o700 });
   for (const name of readdirSync(folder(ctx))) {
     const path = join(folder(ctx), name);
     if (Date.now() - statSync(path).mtimeMs > DRAFT_TTL_MS) rmSync(path);
   }
-  writeFileSync(join(folder(ctx), `${code}.json`), JSON.stringify(draft), { mode: 0o600 });
+  writeFileSync(fileFor(ctx, command, code), JSON.stringify(draft), { mode: 0o600 });
 }
 
-function loadDraft(ctx: Context, code: string): SavedDraft {
-  let draft: SavedDraft;
+function loadDraft<T extends Submission | AnswerSubmission>(ctx: Context, command: Command, code: string): SavedDraft<T> {
+  let draft: SavedDraft<T>;
   try {
     if (!/^[0-9a-f]{12}$/.test(code)) throw new Error('not a code');
-    draft = JSON.parse(readFileSync(join(folder(ctx), `${code}.json`), 'utf8')) as SavedDraft;
+    draft = JSON.parse(readFileSync(fileFor(ctx, command, code), 'utf8')) as SavedDraft<T>;
   } catch {
     throw new CairnError(`No preview is waiting under ${oneLine(code)}.`, 'Run the command without --approve to see the change and get a new code.');
   }
   // The file could have been edited since it was shown. The code covers every byte.
   if (approvalCode(draft.submission) !== code) throw new CairnError('That preview changed after it was shown, so the approval does not cover it.');
+  if (draft.registry !== ctx.registry.url) throw new CairnError(`That preview was approved for ${draft.registry}, not ${ctx.registry.url}.`);
   return draft;
 }
 
@@ -96,8 +101,30 @@ export async function approve(ctx: Context, options: ApprovalOptions): Promise<b
   io.out('');
   for (const note of options.notes) io.out(c.dim(`  ${note}`));
   io.out(c.dim(`  Credit goes to ${capture.contributor.handle}. It goes to ${ctx.registry.url}.`));
+  return confirm(ctx, {
+    submission: draft.submission,
+    findings: scanSubmission(draft.submission),
+    allow: options.allow,
+    capture: options.capture,
+    command: options.command,
+    question: asking ? 'Post this for anyone to solve? [y/N]' : 'Share this change under your name? [y/N]',
+  });
+}
 
-  const findings = scanSubmission(draft.submission);
+export interface ConfirmOptions {
+  submission: Submission | AnswerSubmission;
+  findings: Finding[];
+  allow: string[];
+  capture: string | null;
+  command: Command;
+  question: string;
+}
+
+/** The end of every preview: what the scan found, then a yes from a person, now or later by code. */
+export async function confirm(ctx: Context, options: ConfirmOptions): Promise<boolean> {
+  const { io } = ctx;
+  const c = paint(io);
+  const { findings, submission } = options;
   const blocked = findings.filter((f) => f.level === 'block' && !options.allow.includes(f.fingerprint));
   if (findings.length > 0) {
     io.out('');
@@ -112,12 +139,12 @@ export async function approve(ctx: Context, options: ApprovalOptions): Promise<b
   }
 
   if (io.interactive) {
-    const answer = await io.ask(asking ? 'Post this for anyone to solve? [y/N]' : 'Share this change under your name? [y/N]');
+    const answer = await io.ask(options.question);
     if (/^y(es)?$/i.test(answer)) return true;
     throw new CairnError('Nothing was sent.');
   }
-  const code = approvalCode(draft.submission);
-  saveDraft(ctx, code, { submission: draft.submission, registry: ctx.registry.url, capture: options.capture });
+  const code = approvalCode(submission);
+  saveDraft(ctx, options.command, code, { submission, registry: ctx.registry.url, capture: options.capture });
   io.out('Nothing has been sent. Once a person has read the change above and agreed, approve exactly this with:');
   io.out(`  cairn ${options.command} --approve ${code}`);
   return false;
@@ -152,11 +179,14 @@ export async function send(ctx: Context, submission: Submission, capture: string
 }
 
 export async function sendApproved(ctx: Context, code: string): Promise<string> {
-  const draft = loadDraft(ctx, code);
-  if (draft.registry !== ctx.registry.url) {
-    throw new CairnError(`That preview was approved for ${draft.registry}, not ${ctx.registry.url}.`);
-  }
+  const draft = loadDraft<Submission>(ctx, 'share', code);
   const id = await send(ctx, draft.submission, draft.capture);
-  rmSync(join(folder(ctx), `${code}.json`), { force: true });
+  rmSync(fileFor(ctx, 'share', code), { force: true });
   return id;
+}
+
+/** Sends the answer waiting under a code. A send that fails leaves it there to try again. */
+export async function sendApprovedAnswer(ctx: Context, code: string, deliver: (answer: AnswerSubmission) => Promise<void>): Promise<void> {
+  await deliver(loadDraft<AnswerSubmission>(ctx, 'answer', code).submission);
+  rmSync(fileFor(ctx, 'answer', code), { force: true });
 }

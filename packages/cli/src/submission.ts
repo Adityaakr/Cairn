@@ -16,6 +16,16 @@ export interface Submission {
   files: Record<string, string>;
 }
 
+/** A change for someone else's open record. The same rule: this is all that is sent. */
+export interface AnswerSubmission {
+  record_id: string;
+  handle: string;
+  harness: string | null;
+  model: string | null;
+  note: string | null;
+  patch: string;
+}
+
 const KIND: Record<CheckKind, FormatKind> = { test: 'test', typecheck: 'types', lint: 'lint', build: 'build', check: 'other' };
 /** The registry refuses more, and a fix this large is not one problem. */
 const MAX_PATCH_BYTES = 2_000_000;
@@ -155,8 +165,19 @@ export function scanSubmission({ capture, files }: Submission): Finding[] {
     ...scanText('the details', capture.problem ?? ''),
     ...Object.values(files).flatMap(scanPatch),
   ];
-  // The registry runs the shared scan over whole files. What it would refuse
-  // should stop here, before anyone is asked to approve it.
+  return withSharedScan(found, files);
+}
+
+export function scanAnswer({ patch, note, harness, model }: AnswerSubmission): Finding[] {
+  const found = [...scanText('the harness', harness ?? ''), ...scanText('the model', model ?? ''), ...scanText('the note', note ?? ''), ...scanPatch(patch)];
+  return withSharedScan(found, { 'the change': patch, 'the note': note ?? '' });
+}
+
+/**
+ * The registry runs the shared scan over whole files. What it would refuse
+ * should stop here, before anyone is asked to approve it.
+ */
+function withSharedScan(found: Finding[], files: Record<string, string>): Finding[] {
   for (const [name, text] of Object.entries(files)) {
     for (const { rule, line, preview } of scanSecrets(text)) {
       if (found.some((f) => f.level === 'block' && f.rule === rule)) continue;
@@ -168,7 +189,7 @@ export function scanSubmission({ capture, files }: Submission): Finding[] {
 }
 
 /** Names one exact submission, so approval given for it cannot be used for another. */
-export function approvalCode(submission: Submission): string {
+export function approvalCode(submission: Submission | AnswerSubmission): string {
   return hash('cairn-approval', JSON.stringify(submission)).slice(0, 12);
 }
 
