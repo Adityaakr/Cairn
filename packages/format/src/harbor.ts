@@ -141,7 +141,12 @@ export function renderTestScript(record: CairnRecord): string {
   lines.push(`cd ${shellQuote(appDir(record.environment.workdir))} || exit 1`);
   // Setup output, such as a build, has to come from the code being judged.
   const steps = [...record.environment.setup, record.check.command].map((command) => `bash -c ${shellQuote(command)}`);
-  lines.push(`if ${steps.join(" && ")}; then echo 1 > /logs/verifier/reward.txt; fi`);
+  lines.push(
+    `${steps.join(" && ")} || exit 0`,
+    "# Buyers get a hidden test during the paid window. It joins this folder when the window opens.",
+    "if [ -f /tests/hidden.sh ]; then bash /tests/hidden.sh || exit 0; fi",
+    "echo 1 > /logs/verifier/reward.txt",
+  );
   return `${lines.join("\n")}\n`;
 }
 
