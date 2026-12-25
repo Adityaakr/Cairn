@@ -223,7 +223,7 @@ export class Bench {
       out = out.replaceAll(path, name);
       if (path.startsWith("/private/")) out = out.replaceAll(path.slice("/private".length), name);
     }
-    return out.replace(/\/(?:Users|home)\/[^/\s:'"]+/g, "~");
+    return scrubPaths(out);
   }
 
   /** Builds a tree and moves it to a folder of the caller's choice, which must not exist yet. */
@@ -241,6 +241,13 @@ export class Bench {
     if (options.keep) options.log?.(`kept ${layout.root}`);
     else await rm(layout.root, { recursive: true, force: true });
   }
+}
+
+/** Hides folders that name this machine or its user, wherever they are printed. */
+export function scrubPaths(text: string): string {
+  return text
+    .replace(/(?:\/private)?\/var\/folders\/[^/\s:'"]+\/[^/\s:'"]+(?:\/[TC0X](?![^/\s:'"]))?/g, "/tmp")
+    .replace(/\/(?:Users|home)\/[^/\s:'"]+/g, "~");
 }
 
 /** Copies a folder. On APFS and similar disks this shares the blocks, so even a large node_modules is quick. */

@@ -54,6 +54,21 @@ describe.concurrent("a solved session", () => {
     expect(again.files.get("instruction.md")).toContain("Adding a negative number gives zero.");
   });
 
+  it("gives a check a git that works, and keeps this machine's folders out of the logs", async () => {
+    const { record, files } = await repo.verify(
+      { before: WITH_TEST, after: SOLVED },
+      { check: { command: "git --version && echo /private/var/folders/ab/cd12/T/left.txt /var/folders/ab/cd12/T/ && npm test" } },
+    );
+    expect(record?.status).toBe("verified");
+    const logs = [...files].filter(([path]) => path.startsWith("proof/")).map(([, text]) => String(text));
+    expect(logs).toHaveLength(4);
+    for (const log of logs) {
+      expect(log).toMatch(/^git version \d/m);
+      expect(log).toContain("/tmp/left.txt /tmp/");
+      expect(log).not.toMatch(/git: error|xcrun|var\/folders/);
+    }
+  });
+
   it("holds the test still when the test and the fix came together", async () => {
     const { record } = await repo.verify({ after: SOLVED });
     expect(record?.status).toBe("verified");

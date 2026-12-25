@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { constants, existsSync, readdirSync, realpathSync } from "node:fs";
-import { mkdir, open, readFile, symlink } from "node:fs/promises";
+import { mkdir, open, readFile, symlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, dirname, join, posix } from "node:path";
 import semver from "semver";
@@ -336,9 +336,23 @@ export function commandEnv(tools: Toolchain, layout: Layout): Record<string, str
   };
 }
 
+/**
+ * On macOS, /usr/bin/git is a wrapper that looks up the real one and keeps a cache in /var/folders.
+ * The sandbox refuses that, so the wrapper prints an error into whatever reads its output.
+ * Only git is replaced: the compiler wrappers also choose an SDK, which a direct call would lose.
+ */
+async function linkRealGit(layout: Layout): Promise<void> {
+  if (process.platform !== "darwin") return;
+  const found = await exec("/usr/bin/xcrun", ["-f", "git"]).catch(() => null);
+  const git = found?.code === 0 ? found.stdout.toString("utf8").trim() : "";
+  if (!git.startsWith("/") || git.includes("'")) return;
+  await writeFile(join(layout.tools, "bin", "git"), `#!/bin/sh\nexec '${git}' "$@"\n`, { mode: 0o755 });
+}
+
 /** Puts the package manager in place once per run. */
 export async function prepareTools(tools: Toolchain, layout: Layout): Promise<void> {
   await mkdir(join(layout.tools, "bin"), { recursive: true });
+  await linkRealGit(layout);
   if (tools.environment.language === "python") {
     const uv = which("uv")!;
     await symlink(uv, join(layout.tools, "bin", "uv"));
