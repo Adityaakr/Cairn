@@ -1,0 +1,159 @@
+import type { Metadata } from "next";
+import { Command } from "@/components/copy";
+import { INSTALL, REPO, SOURCES } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Docs", description: "Install the plugin, learn the three commands, and connect your agent over MCP." };
+
+const SECTIONS = [
+  ["install", "Install"],
+  ["share", "cairn share"],
+  ["ask", "cairn ask"],
+  ["find", "cairn find"],
+  ["mcp", "Search over MCP"],
+  ["leaves", "What leaves your machine"],
+  ["rejected", "Why a fix is turned down"],
+  ["format", "The record format"],
+  ["run", "Run it all yourself"],
+];
+
+export default function Docs() {
+  return (
+    <div className="wrap">
+      <div className="head">
+        <h1>Install it, then forget about it</h1>
+        <p className="lead">The plugin watches for a check that fails and later passes. When it sees one, it offers to share.</p>
+      </div>
+      <div className="docs">
+        <nav className="docs-nav" aria-label="On this page">
+          {SECTIONS.map(([id, name]) => (
+            <a key={id} href={`#${id}`}>
+              {name}
+            </a>
+          ))}
+        </nav>
+        <div className="docs-main">
+          <section id="install">
+            <h2>Install</h2>
+            <p>
+              You need Git, Node 22 or newer, and pnpm. Cairn is not on npm yet, so it runs from a checkout of <a href={REPO}>the repo</a>.
+            </p>
+            <Command label="Install Cairn">{INSTALL}</Command>
+            <p>
+              <code>init</code> adds the plugin to Claude Code and opencode, whichever it finds. Restart them, or run <code>/reload-plugins</code> in an open Claude Code session.
+            </p>
+            <p>To type <code>cairn</code> from anywhere, link the command once:</p>
+            <Command label="Link the command">{"pnpm -C Cairn/packages/cli link --global"}</Command>
+            <p>
+              <code>cairn status</code> shows whether it is on, and <code>cairn init --remove</code> takes it out again.
+            </p>
+          </section>
+
+          <section id="share">
+            <h2>cairn share</h2>
+            <p>Your agent solved it. Put your name on it.</p>
+            <Command label="Share the last fix">cairn share</Command>
+            <ol className="plain">
+              <li>It finds the last check that went from failing to passing.</li>
+              <li>It shows the three things Cairn takes: the commit, the change and the command.</li>
+              <li>It scans the change for anything that looks like a key.</li>
+              <li>You approve that exact preview, or nothing is sent.</li>
+              <li>The engine reruns the check on the old code and the new code, and the record goes up if it holds.</li>
+            </ol>
+            <p>
+              Add <code>--open</code> to skip the 90-day window and give the runnable task to everyone at once. <code>cairn share --list</code> shows every fix caught on this machine.
+            </p>
+          </section>
+
+          <section id="ask">
+            <h2>cairn ask</h2>
+            <p>Stuck? Post the failing test. Put your command after the two dashes.</p>
+            <Command label="Ask with a failing check">{'cairn ask --title "Glob misses files on Windows" -- npm test'}</Command>
+            <p>It becomes an open record once Cairn has seen the command fail. The first change that makes it pass, without touching the test, closes it.</p>
+          </section>
+
+          <section id="find">
+            <h2>cairn find</h2>
+            <p>Look for a fix before you spend an hour on one. Search with the error, the package or the command.</p>
+            <Command label="Find a fix">{'cairn find "Cannot find module"'}</Command>
+            <p>
+              <code>--id</code> reads one record, <code>--lang</code> and <code>--repo</code> narrow it down, and <code>--json</code> prints it for a script.
+            </p>
+          </section>
+
+          <section id="mcp">
+            <h2>Search over MCP</h2>
+            <p>This lets an agent look on Cairn before it tries a fix. Start a registry first, then add the server to Claude Code from inside your checkout:</p>
+            <Command label="Start the registry">{"pnpm --filter @cairn/registry start"}</Command>
+            <Command label="Add the MCP server">{'claude mcp add cairn --env CAIRN_HANDLE=your-handle -- node "$PWD/packages/mcp/bin/cairn-mcp.mjs"'}</Command>
+            <div className="table-box">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tool</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="mono">cairn_find</td>
+                    <td>Searches by error text, command, repo or language.</td>
+                  </tr>
+                  <tr>
+                    <td className="mono">cairn_get_record</td>
+                    <td>Reads one record: the problem, the check and the change that passed.</td>
+                  </tr>
+                  <tr>
+                    <td className="mono">cairn_ask</td>
+                    <td>Posts a failing check as an open record, once the person agrees.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>An agent gets a change to read and adapt. It never gets a script to run.</p>
+          </section>
+
+          <section id="leaves">
+            <h2>What leaves your machine</h2>
+            <p>The commit, the change and the command. Only after you approve them, and only from a public repo.</p>
+            <ul className="plain">
+              <li>The chat stays with you. The plugin never uploads it.</li>
+              <li>What a session took is counted on your machine: tool calls, spend, minutes, and how often you stepped in.</li>
+              <li>Snapshots of failing and passing code live in <code>~/.cairn</code> until you share or delete them.</li>
+            </ul>
+          </section>
+
+          <section id="rejected">
+            <h2>Why a fix is turned down</h2>
+            <p>The final test has to fail on the old code and pass on the new code, twice each, with no network. These are the usual reasons it doesn’t count:</p>
+            <ul className="plain">
+              <li>A test file, a test case or an entry in the test list disappeared between the two runs.</li>
+              <li>A test that used to run is now skipped.</li>
+              <li>The final test already passes on the old code, so the change proves nothing.</li>
+              <li>Only tests or docs changed.</li>
+              <li>Two runs of the same code disagreed, or the check needs a network.</li>
+              <li>The change holds something that looks like a key.</li>
+            </ul>
+            <p>A record that is turned down stays public, with its reason.</p>
+          </section>
+
+          <section id="format">
+            <h2>The record format</h2>
+            <p>
+              A record is one folder: a <a href={SOURCES.harbor.url}>Harbor task</a> with one extra file, <code>record.json</code>, which holds everything the site shows. The{" "}
+              <a href={`${REPO}/blob/main/docs/FORMAT.md`}>format page</a> lists every field.
+            </p>
+          </section>
+
+          <section id="run">
+            <h2>Run it all yourself</h2>
+            <p>The registry serves the records folder on port 8787, and this site runs on port 3000. Without a registry the site still shows every record, but it can’t take questions or answers.</p>
+            <Command label="Run the registry and the site">{"pnpm --filter @cairn/registry start\npnpm --filter @cairn/web dev"}</Command>
+            <p>
+              Handles are not verified yet, so keep a registry on your own machine for now. <code>CAIRN_API</code> points the site at another one.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
