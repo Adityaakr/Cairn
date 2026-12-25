@@ -1,7 +1,6 @@
-import { readFileSync, rmSync } from 'node:fs';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseCapture, type CaptureInput, type CheckKind as FormatKind } from '@cairn/format';
+import { parseCapture, scanSecrets, type CaptureInput, type CheckKind as FormatKind } from '@cairn/format';
 import type { CheckKind } from './core/checks.js';
 import { git, publicRemote, tryGit, type Remote } from './core/git.js';
 import { changedFiles, diff, objectEnv } from './core/snapshot.js';
@@ -156,6 +155,14 @@ export function scanSubmission({ capture, files }: Submission): Finding[] {
     ...scanText('the details', capture.problem ?? ''),
     ...Object.values(files).flatMap(scanPatch),
   ];
+  // The registry runs the shared scan over whole files. What it would refuse
+  // should stop here, before anyone is asked to approve it.
+  for (const [name, text] of Object.entries(files)) {
+    for (const { rule, line, preview } of scanSecrets(text)) {
+      if (found.some((f) => f.level === 'block' && f.rule === rule)) continue;
+      found.push({ rule, level: 'block', where: name, line, preview, fingerprint: hash(rule, preview).slice(0, 8) });
+    }
+  }
   // The same line is often in both patches. One mention is enough.
   return [...new Map(found.map((f) => [`${f.fingerprint}:${f.where}`, f])).values()];
 }
