@@ -1,0 +1,13 @@
+diff --git a/src/defu.ts b/src/defu.ts
+index 168ddff1d40217d2ee658604581a5c86203c3f73..5eb3cc8cb2c3834be587b5d09aed35faf6e2a20d 100644
+--- a/src/defu.ts
++++ b/src/defu.ts
+@@ -7,7 +7,7 @@ function _defu<T>(baseObject: T, defaults: any, namespace = ".", merger?: Merger
+     return _defu(baseObject, {}, namespace, merger);
+   }
+ 
+-  const object = Object.assign({}, defaults);
++  const object = { ...defaults };
+ 
+   for (const key in baseObject) {
+     if (key === "__proto__" || key === "constructor") {

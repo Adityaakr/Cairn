@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/defu-lets-a-proto-key-in-the-defaults-change-the-result-s-pr-d969dd06"
+description = "defu lets a __proto__ key in the defaults change the result's prototype"
+keywords = [ "typescript", "test", "defu", "prototype-pollution" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "defu-lets-a-proto-key-in-the-defaults-change-the-result-s-pr-d969dd06"
+status = "verified"
+repo = "https://github.com/unjs/defu"
+commit = "d3ef16dabe861713192ba8679c5db8e0ac143f9b"
+licence = "MIT"
+check = "npx vitest run test/defu.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

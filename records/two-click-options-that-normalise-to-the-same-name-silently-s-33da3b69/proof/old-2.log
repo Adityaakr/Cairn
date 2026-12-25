@@ -1,0 +1,154 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.0.2, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+collected 732 items
+
+tests/test_options.py .................................................. [  6%]
+........................................................................ [ 16%]
+........................................................................ [ 26%]
+........................................................................ [ 36%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 85%]
+........................................................................ [ 95%]
+.....FFF..........................                                       [100%]
+
+=================================== FAILURES ===================================
+___________ test_option_names_collide_after_normalization[secondary] ___________
+
+params = [<Option s>], first = '-s', second = '-S'
+
+    @pytest.mark.parametrize(
+        ("params", "first", "second"),
+        [
+            pytest.param(
+                [click.Option(["-s/-S"], default=None)], "-s", "-S", id="secondary"
+            ),
+            pytest.param(
+                [
+                    click.Option(["-v", "verbose"], is_flag=True),
+                    click.Option(["-V", "version"], is_flag=True),
+                ],
+                "-v",
+                "-V",
+                id="separate options",
+            ),
+            pytest.param(
+                [
+                    click.Option(["-V", "version"], is_flag=True),
+                    click.Option(["-v", "verbose"], is_flag=True),
+                ],
+                "-V",
+                "-v",
+                id="separate options reversed",
+            ),
+        ],
+    )
+    def test_option_names_collide_after_normalization(params, first, second):
+        """Names that only become equal after normalization would silently make one
+        of them unreachable.
+        """
+        cli = click.Command(
+            "cli", params=params, context_settings={"token_normalize_func": str.lower}
+        )
+    
+>       with pytest.raises(TypeError, match=f"'{first}' and '{second}' both normalize"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'TypeError'>
+
+tests/test_options.py:3821: Failed
+_______ test_option_names_collide_after_normalization[separate options] ________
+
+params = [<Option verbose>, <Option version>], first = '-v', second = '-V'
+
+    @pytest.mark.parametrize(
+        ("params", "first", "second"),
+        [
+            pytest.param(
+                [click.Option(["-s/-S"], default=None)], "-s", "-S", id="secondary"
+            ),
+            pytest.param(
+                [
+                    click.Option(["-v", "verbose"], is_flag=True),
+                    click.Option(["-V", "version"], is_flag=True),
+                ],
+                "-v",
+                "-V",
+                id="separate options",
+            ),
+            pytest.param(
+                [
+                    click.Option(["-V", "version"], is_flag=True),
+                    click.Option(["-v", "verbose"], is_flag=True),
+                ],
+                "-V",
+                "-v",
+                id="separate options reversed",
+            ),
+        ],
+    )
+    def test_option_names_collide_after_normalization(params, first, second):
+        """Names that only become equal after normalization would silently make one
+        of them unreachable.
+        """
+        cli = click.Command(
+            "cli", params=params, context_settings={"token_normalize_func": str.lower}
+        )
+    
+>       with pytest.raises(TypeError, match=f"'{first}' and '{second}' both normalize"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'TypeError'>
+
+tests/test_options.py:3821: Failed
+___ test_option_names_collide_after_normalization[separate options reversed] ___
+
+params = [<Option version>, <Option verbose>], first = '-V', second = '-v'
+
+    @pytest.mark.parametrize(
+        ("params", "first", "second"),
+        [
+            pytest.param(
+                [click.Option(["-s/-S"], default=None)], "-s", "-S", id="secondary"
+            ),
+            pytest.param(
+                [
+                    click.Option(["-v", "verbose"], is_flag=True),
+                    click.Option(["-V", "version"], is_flag=True),
+                ],
+                "-v",
+                "-V",
+                id="separate options",
+            ),
+            pytest.param(
+                [
+                    click.Option(["-V", "version"], is_flag=True),
+                    click.Option(["-v", "verbose"], is_flag=True),
+                ],
+                "-V",
+                "-v",
+                id="separate options reversed",
+            ),
+        ],
+    )
+    def test_option_names_collide_after_normalization(params, first, second):
+        """Names that only become equal after normalization would silently make one
+        of them unreachable.
+        """
+        cli = click.Command(
+            "cli", params=params, context_settings={"token_normalize_func": str.lower}
+        )
+    
+>       with pytest.raises(TypeError, match=f"'{first}' and '{second}' both normalize"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'TypeError'>
+
+tests/test_options.py:3821: Failed
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_options.py::test_option_names_collide_after_normalization[secondary] - Failed: DID NOT RAISE <class 'TypeError'>
+FAILED tests/test_options.py::test_option_names_collide_after_normalization[separate options] - Failed: DID NOT RAISE <class 'TypeError'>
+FAILED tests/test_options.py::test_option_names_collide_after_normalization[separate options reversed] - Failed: DID NOT RAISE <class 'TypeError'>
+======================== 3 failed, 729 passed in 1.01s =========================

@@ -9,7 +9,11 @@
   "licence": "BSD-3-Clause",
   "environment": {
     "language": "python",
-    "install": "uv sync --frozen --no-default-groups --python 3.12 --group test"
+    "install": "uv sync --frozen --no-default-groups --group test",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    }
   },
   "check": {
     "command": "python -m pytest tests/test_commonmark.py",

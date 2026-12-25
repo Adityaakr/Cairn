@@ -1,0 +1,72 @@
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.0.1 /app
+
+stdout | test/bench/bundle.test.ts > benchmark > bundle size
+bundle size { bytes: 13294, gzipSize: 5721 }
+
+ ✓ test/bench/bundle.test.ts (1 test) 184ms
+ ✓ test/router.test.ts (237 tests) 65ms
+stdout | test/wpt.test.ts > wpt urlpattern compatibility > reads every entry
+369 entries, 170 pathname cases
+  out of scope: 33 constrains other components too (`baseURL`, `protocol`)
+  out of scope: 94 no pathname component
+  out of scope: 69 URL string pattern (constrains every component)
+  out of scope: 3 no pattern (an empty init matches any URL)
+routeToRegExp:
+  2 accepts
+  36 known diff
+  58 rejected
+  62 run
+  1 skipped: `ignoreCase`: rou3 is always case-sensitive
+  1 skipped: a base URL next to an init throws in the constructor, the pattern is fine
+  1 skipped: exec() throws on its arguments (a base URL next to an init)
+  1 skipped: input `protocol` decides how its pathname is canonicalized
+  2 skipped: input is not a valid URL (URLPattern returns null)
+  1 skipped: needs duplicate named groups (Node 22)
+  2 skipped: no inputs: checks the canonical pattern string only
+  3 throws
+addRoute + findRoute:
+  2 accepts
+  11 known diff
+  58 rejected
+  60 run
+  1 skipped: `ignoreCase`: rou3 is always case-sensitive
+  1 skipped: a base URL next to an init throws in the constructor, the pattern is fine
+  1 skipped: exec() throws on its arguments (a base URL next to an init)
+  1 skipped: input `protocol` decides how its pathname is canonicalized
+  2 skipped: input is not a valid URL (URLPattern returns null)
+  2 skipped: no inputs: checks the canonical pattern string only
+  28 skipped: relative input: tree lookups take an absolute path
+  3 throws
+addRoute + compileRouter:
+  2 accepts
+  11 known diff
+  58 rejected
+  60 run
+  1 skipped: `ignoreCase`: rou3 is always case-sensitive
+  1 skipped: a base URL next to an init throws in the constructor, the pattern is fine
+  1 skipped: exec() throws on its arguments (a base URL next to an init)
+  1 skipped: input `protocol` decides how its pathname is canonicalized
+  2 skipped: input is not a valid URL (URLPattern returns null)
+  2 skipped: no inputs: checks the canonical pattern string only
+  28 skipped: relative input: tree lookups take an absolute path
+  3 throws
+
+ ✓ test/wpt.test.ts (960 tests | 104 skipped) 100ms
+ ✓ test/route-node-keys.test.ts (62 tests) 760ms
+   ✓ routeNodeKeys (62)
+     ✓ security property (2)
+       ✓ a method-agnostic route is never shadowed by a disjoint-key route 600ms
+ ✓ test/regexp-to-route.test.ts (197 tests) 1482ms
+   ✓ regExpToRoute (197)
+     ✓ reverses sweep patterns to equivalent routes 881ms
+
+ Test Files  5 passed (5)
+      Tests  1353 passed | 104 skipped (1457)
+Type Errors  no errors
+   Start at  00:25:53
+   Duration  1.83s (tests 70%, transform 24%, import 6%, worker 1%)
+
+JSON report written to /out/report

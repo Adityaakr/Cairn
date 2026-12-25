@@ -9,7 +9,11 @@
   "licence": "BSD-3-Clause",
   "environment": {
     "language": "python",
-    "install": "uv sync --frozen --python 3.12 --all-extras --group dev"
+    "install": "uv sync --frozen --all-extras --group dev",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    }
   },
   "check": {
     "command": "python -m pytest tests/test_routing.py",

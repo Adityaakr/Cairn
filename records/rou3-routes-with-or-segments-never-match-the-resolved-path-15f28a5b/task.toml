@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/rou3-routes-with-or-segments-never-match-the-resolved-path-15f28a5b"
+description = "rou3 routes with . or .. segments never match the resolved path"
+keywords = [ "typescript", "test", "rou3", "routing", "urlpattern" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "rou3-routes-with-or-segments-never-match-the-resolved-path-15f28a5b"
+status = "rejected"
+repo = "https://github.com/unjs/rou3"
+commit = "0215ea48790939830454660162a09da88d6b4389"
+licence = "MIT"
+check = "npx vitest run test/_regexp-cases.ts test/bench/bundle.test.ts test/regexp-to-route.test.ts test/route-node-keys.test.ts test/router.test.ts test/wpt.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

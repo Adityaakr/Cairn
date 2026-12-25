@@ -1,0 +1,141 @@
+{
+  "format": "cairn.record/1",
+  "id": "rou3-routes-with-or-segments-never-match-the-resolved-path-15f28a5b",
+  "title": "rou3 routes with . or .. segments never match the resolved path",
+  "status": "rejected",
+  "rejection": {
+    "code": "test_case_removed",
+    "message": "The old code with its own tests ran tests that the fixed code did not.",
+    "details": [
+      "regExpToRoute round-trips \"/{/(\\d+)}?/.\"",
+      "wpt urlpattern compatibility routeToRegExp pathname matching /foo/../bar → /bar [match] (KNOWN_DIFFS)",
+      "wpt urlpattern compatibility addRoute + findRoute pathname matching /foo/../bar → /bar [match] (KNOWN_DIFFS)",
+      "wpt urlpattern compatibility addRoute + compileRouter pathname matching /foo/../bar → /bar [match] (KNOWN_DIFFS)"
+    ]
+  },
+  "repo": {
+    "url": "https://github.com/unjs/rou3",
+    "commit": "0215ea48790939830454660162a09da88d6b4389"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/_regexp-cases.ts test/bench/bundle.test.ts test/regexp-to-route.test.ts test/route-node-keys.test.ts test/router.test.ts test/wpt.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/_regexp-cases.ts",
+      "test/bench/bundle.test.ts",
+      "test/regexp-to-route.test.ts",
+      "test/route-node-keys.test.ts",
+      "test/router.test.ts",
+      "test/scenarios/encoding.json",
+      "test/wpt.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/{..}/b\n FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for {/..}?/a\n FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for {..}?/a\nAssertionError: expected [Function] to throw an error\n\n- Expected:\nnull\n\n+ Received:\nundefined\n\n ❯ test/router.test.ts:1241:64\n    1239|     it(`throws for ${pattern}`, () => {\n    1240|       const error = /^rou3: `\\.` \\/ `\\.\\.` segment next to a param, ca…\n    1241|       expect(() => addRoute(createRouter([]), \"GET\", pattern)).toThrow…\n       |                                                                ^\n    1242|       // Quoting the pattern as written\n    1243|       expect(() => addRoute(createRouter([]), \"GET\", pattern)).toThrow…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/74]⎯\n\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility > routeToRegExp > pathname matching > /foo/../bar → /bar [match]\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility > addRoute + findRoute > pathname matching > /foo/../bar → /bar [match]\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility > addRoute + compileRouter > pathname matching > /foo/../bar → /bar [match]\nAssertionError: \"/bar\" on \"/foo/../bar\": expected null to strictly equal {}\n\n- Expected:\n{}\n\n+ Received:\nnull\n\n ❯ test/wpt.test.ts:511:63\n    509|             default: {\n    510|               it(label, () => {\n    511|                 expect(match(), `\"${input}\" on \"${pattern}\"`).toStrict…\n       |                                                               ^\n    512|                   expectedGroups(strategy, groups!),\n    513|                 );\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/74]⎯\n\n Test Files  3 failed | 2 passed (5)\n      Tests  74 failed | 1349 passed | 105 skipped (1528)\nType Errors  no errors",
+  "change": {
+    "files": 10,
+    "additions": 126,
+    "deletions": 21,
+    "paths": [
+      ".agents/regexp.md",
+      ".agents/syntax.md",
+      "AGENTS.md",
+      "README.md",
+      "src/_group-delimiters.ts",
+      "src/operations/_utils.ts",
+      "src/operations/add.ts",
+      "src/operations/remove.ts",
+      "src/regexp-to-route.ts",
+      "src/regexp.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:25:55.576Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 5341,
+        "tests": {
+          "total": 1528,
+          "passed": 1423,
+          "failed": 0,
+          "skipped": 105
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2845,
+        "tests": {
+          "total": 1528,
+          "passed": 1349,
+          "failed": 74,
+          "skipped": 105
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2591,
+        "tests": {
+          "total": 1457,
+          "passed": 1353,
+          "failed": 0,
+          "skipped": 104
+        },
+        "log": "proof/original-1.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/rou3/commit/e88eced5184c28d472e0b7bc345ea0067a6dfa7a",
+    "harness": null
+  },
+  "tags": [
+    "rou3",
+    "routing",
+    "urlpattern"
+  ],
+  "created_at": "2026-12-25T00:17:22.328Z",
+  "window_until": null
+}

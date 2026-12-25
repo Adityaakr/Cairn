@@ -1,0 +1,1525 @@
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.0.1 /app
+
+stdout | test/bench/bundle.test.ts > benchmark > bundle size
+bundle size { bytes: 13294, gzipSize: 5721 }
+
+ ✓ test/bench/bundle.test.ts (1 test) 149ms
+stdout | test/wpt.test.ts > wpt urlpattern compatibility > reads every entry
+369 entries, 170 pathname cases
+  out of scope: 33 constrains other components too (`baseURL`, `protocol`)
+  out of scope: 94 no pathname component
+  out of scope: 69 URL string pattern (constrains every component)
+  out of scope: 3 no pattern (an empty init matches any URL)
+routeToRegExp:
+  2 accepts
+  35 known diff
+  58 rejected
+  63 run
+  1 skipped: `ignoreCase`: rou3 is always case-sensitive
+  1 skipped: a base URL next to an init throws in the constructor, the pattern is fine
+  1 skipped: exec() throws on its arguments (a base URL next to an init)
+  1 skipped: input `protocol` decides how its pathname is canonicalized
+  2 skipped: input is not a valid URL (URLPattern returns null)
+  1 skipped: needs duplicate named groups (Node 22)
+  2 skipped: no inputs: checks the canonical pattern string only
+  3 throws
+addRoute + findRoute:
+  2 accepts
+  10 known diff
+  58 rejected
+  61 run
+  1 skipped: `ignoreCase`: rou3 is always case-sensitive
+  1 skipped: a base URL next to an init throws in the constructor, the pattern is fine
+  1 skipped: exec() throws on its arguments (a base URL next to an init)
+  1 skipped: input `protocol` decides how its pathname is canonicalized
+  2 skipped: input is not a valid URL (URLPattern returns null)
+  2 skipped: no inputs: checks the canonical pattern string only
+  28 skipped: relative input: tree lookups take an absolute path
+  3 throws
+addRoute + compileRouter:
+  2 accepts
+  10 known diff
+  58 rejected
+  61 run
+  1 skipped: `ignoreCase`: rou3 is always case-sensitive
+  1 skipped: a base URL next to an init throws in the constructor, the pattern is fine
+  1 skipped: exec() throws on its arguments (a base URL next to an init)
+  1 skipped: input `protocol` decides how its pathname is canonicalized
+  2 skipped: input is not a valid URL (URLPattern returns null)
+  2 skipped: no inputs: checks the canonical pattern string only
+  28 skipped: relative input: tree lookups take an absolute path
+  3 throws
+
+ ❯ test/router.test.ts (308 tests | 70 failed | 1 skipped) 171ms
+   ✓ Router lookup (159)
+     ✓ static routes (5)
+       ✓ before 9ms
+       ✓ lookup / should be {"data":{"path":"/"}} 1ms
+       ✓ lookup /route should be {"data":{"path":"/route"}} 0ms
+       ✓ lookup /another-router should be {"data":{"path":"/another-router"}} 0ms
+       ✓ lookup /this/is/yet/another/route should be {"data":{"path":"/this/is/yet/another/route"}} 0ms
+     ✓ retrieve placeholders (19)
+       ✓ before 1ms
+       ✓ lookup /carbon/test1 should be {"data":{"path":"/carbon/:element"},"params":{"element":"test1"}} 1ms
+       ✓ lookup /carbon should be undefined 0ms
+       ✓ lookup /carbon/ should be undefined 1ms
+       ✓ lookup /carbon/test2/test/test23 should be {"data":{"path":"/carbon/:element/test/:testing"},"params":{"element":"test2","testing":"test23"}} 0ms
+       ✓ lookup /this/test/has/more/stuff should be {"data":{"path":"/this/:route/has/:cool/stuff"},"params":{"route":"test","cool":"more"}} 0ms
+       ✓ lookup /blog should be {"data":{"path":"/blog/*"},"params":{}} 0ms
+       ✓ lookup /blog/ should be {"data":{"path":"/blog/*"},"params":{"0":""}} 0ms
+       ✓ lookup /blog/123 should be {"data":{"path":"/blog/*"},"params":{"0":"123"}} 0ms
+       ✓ lookup /blog/1/2 should be {"data":{"path":"/blog/*"},"params":{"0":"1/2"}} 0ms
+       ✓ before 0ms
+       ✓ lookup / should be {"data":{"path":"/"}} 0ms
+       ✓ lookup /a should be {"data":{"path":"/:a"},"params":{"a":"a"}} 0ms
+       ✓ lookup /a/b should be {"data":{"path":"/:a/:b"},"params":{"a":"a","b":"b"}} 0ms
+       ✓ lookup /a/x/b should be {"data":{"path":"/:a/:x/:b"},"params":{"a":"a","b":"b","x":"x"}} 0ms
+       ✓ lookup /a/y/x/b should be {"data":{"path":"/:a/:y/:x/:b"},"params":{"a":"a","b":"b","x":"x","y":"y"}} 0ms
+       ✓ before 0ms
+       ✓ lookup /tinylibs/tinybench/tiny@232 should be {"data":{"path":"/:owner/:repo/:packageAndRefOrSha"},"params":{"owner":"tinylibs","repo":"tinybench","packageAndRefOrSha":"tiny@232"}} 0ms
+       ✓ lookup /tinylibs/tinybench/@tinylibs/tiny@232 should be {"data":{"path":"/:owner/:repo/:npmOrg/:packageAndRefOrSha"},"params":{"owner":"tinylibs","repo":"tinybench","npmOrg":"@tinylibs","packageAndRefOrSha":"tiny@232"}} 0ms
+     ✓ should be able to perform wildcard lookups (8)
+       ✓ before 0ms
+       ✓ lookup /polymer/another/route should be {"data":{"path":"/polymer/another/route"}} 0ms
+       ✓ lookup /polymer/anon should be {"data":{"path":"/polymer/**:id"},"params":{"id":"anon"}} 0ms
+       ✓ lookup /polymer/foo/bar/baz should be {"data":{"path":"/polymer/**:id"},"params":{"id":"foo/bar/baz"}} 0ms
+       ✓ lookup /route/param1/something/c/d should be {"data":{"path":"/route/:p1/something/**:rest"},"params":{"p1":"param1","rest":"c/d"}} 0ms
+       ✓ before 1ms
+       ✓ lookup /anything should be {"data":{"path":"/**"},"params":{"0":"anything","_":"anything"}} 0ms
+       ✓ lookup /any/deep/path should be {"data":{"path":"/**"},"params":{"0":"any/deep/path","_":"any/deep/path"}} 0ms
+     ✓ fallback to dynamic (11)
+       ✓ before 0ms
+       ✓ lookup /wildcard should be {"data":{"path":"/wildcard/**"}} 0ms
+       ✓ lookup /wildcard/ should be {"data":{"path":"/wildcard/**"}} 0ms
+       ✓ lookup /wildcard/abc should be {"data":{"path":"/wildcard/**"},"params":{"0":"abc","_":"abc"}} 0ms
+       ✓ lookup /wildcard/abc/def should be {"data":{"path":"/wildcard/**"},"params":{"0":"abc/def","_":"abc/def"}} 0ms
+       ✓ lookup /dynamic should be {"data":{"path":"/dynamic/*"},"params":{}} 0ms
+       ✓ lookup /dynamic/ should be {"data":{"path":"/dynamic/*"},"params":{"0":""}} 0ms
+       ✓ lookup /dynamic/a/b should be {"data":{"path":"/dynamic/*"},"params":{"0":"a/b"}} 0ms
+       ✓ lookup /test should be {"data":{"path":"/test"}} 0ms
+       ✓ lookup /test/ should be {"data":{"path":"/test"}} 0ms
+       ✓ lookup /test/abc should be {"data":{"path":"/test/**"},"params":{"0":"abc","_":"abc"}} 0ms
+     ✓ unnamed placeholders (6)
+       ✓ before 0ms
+       ✓ lookup /polymer/foo/bar should be {"data":{"path":"/polymer/**"},"params":{"0":"foo/bar","_":"foo/bar"}} 0ms
+       ✓ lookup /polymer/route/anon should be {"data":{"path":"/polymer/route/*"},"params":{"0":"anon"}} 0ms
+       ✓ lookup /polymer/route/a/b should be {"data":{"path":"/polymer/route/*"},"params":{"0":"a/b"}} 0ms
+       ✓ lookup /polymer/route should be {"data":{"path":"/polymer/route/*"},"params":{}} 0ms
+       ✓ lookup /polymer/constructor should be {"data":{"path":"/polymer/**"},"params":{"0":"constructor","_":"constructor"}} 0ms
+     ✓ mixed params in same segment (9)
+       ✓ before 0ms
+       ✓ lookup /files/test/123,name=foobar.txt should be {"data":{"path":"/files/:category/:id,name=:name.txt"},"params":{"category":"test","id":"123","name":"foobar"}} 1ms
+       ✓ lookup /files/test should be undefined 0ms
+       ✓ before 1ms
+       ✓ lookup /npm/@test/123 should be {"data":{"path":"/npm/@:param1/:param2"},"params":{"param1":"test","param2":"123"}} 0ms
+       ✓ lookup /npm/test/123 should be {"data":{"path":"/npm/:param1/:param2"},"params":{"param1":"test","param2":"123"}} 0ms
+       ✓ before 0ms
+       ✓ lookup /npm/@test/123 should be {"data":{"path":"/npm/@:param1/:param2"},"params":{"param1":"test","param2":"123"}} 0ms
+       ✓ lookup /npm/test/123 should be undefined 0ms
+     ✓ url pattern regex constraints (10)
+       ✓ before 0ms
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id(\\d+)"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users/abc should be undefined 0ms
+       ✓ lookup /files/png should be {"data":{"path":"/files/:ext(png|jpg|gif)"},"params":{"ext":"png"}} 0ms
+       ✓ lookup /files/jpg should be {"data":{"path":"/files/:ext(png|jpg|gif)"},"params":{"ext":"jpg"}} 0ms
+       ✓ lookup /files/pdf should be undefined 0ms
+       ✓ lookup /api/v2/users should be {"data":{"path":"/api/:version(v\\d+)/:resource"},"params":{"version":"v2","resource":"users"}} 0ms
+       ✓ lookup /api/latest/users should be undefined 0ms
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id(\\d+)"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users/abc should be {"data":{"path":"/users/:slug"},"params":{"slug":"abc"}} 0ms
+     ✓ unnamed regex groups (12)
+       ✓ lookup /path/123 should be {"data":{"path":"/path/(\\d+)"},"params":{"0":"123"}} 0ms
+       ✓ lookup /path/abc should be undefined 0ms
+       ✓ lookup /files/png should be {"data":{"path":"/files/(png|jpg|gif)"},"params":{"0":"png"}} 0ms
+       ✓ lookup /files/jpg should be {"data":{"path":"/files/(png|jpg|gif)"},"params":{"0":"jpg"}} 0ms
+       ✓ lookup /files/pdf should be undefined 0ms
+       ✓ lookup /path/123/foo should be {"data":{"path":"/path/(\\d+)/foo"},"params":{"0":"123"}} 0ms
+       ✓ lookup /path/abc/foo should be undefined 0ms
+       ✓ lookup /path/123/abc should be {"data":{"path":"/path/(\\d+)/(\\w+)"},"params":{"0":"123","1":"abc"}} 0ms
+       ✓ lookup /path/abc/abc should be undefined 0ms
+       ✓ lookup /path/123/! should be undefined 0ms
+       ✓ lookup /path/123 should be {"data":{"path":"/path/(\\d+)"},"params":{"0":"123"}} 0ms
+       ✓ lookup /path/abc should be {"data":{"path":"/path/:slug"},"params":{"slug":"abc"}} 0ms
+     ✓ wildcard segment patterns (11)
+       ✓ lookup /files/logo.png should be {"data":{"path":"/files/*.png"},"params":{"0":"logo"}} 0ms
+       ✓ lookup /files/a/logo.png should be {"data":{"path":"/files/*.png"},"params":{"0":"a/logo"}} 0ms
+       ✓ lookup /files/icon.jpg should be undefined 0ms
+       ✓ lookup /files/file-a-b.png should be {"data":{"path":"/files/file-*.png"},"params":{"0":"a-b"}} 0ms
+       ✓ lookup /files/file-a/b.png should be {"data":{"path":"/files/file-*.png"},"params":{"0":"a/b"}} 0ms
+       ✓ lookup /files/file-a should be undefined 0ms
+       ✓ lookup /files/a/file-b.png should be undefined 0ms
+       ✓ lookup /combo/logo.png/abc-v should be {"data":{"path":"/combo/:name.png/*-v"},"params":{"0":"abc","name":"logo"}} 0ms
+       ✓ lookup /combo/logo.png/a/bc-v should be {"data":{"path":"/combo/:name.png/*-v"},"params":{"0":"a/bc","name":"logo"}} 0ms
+       ✓ lookup /combo/logo.png/v should be undefined 0ms
+       ✓ throws for two `*`s in a segment 0ms
+     ✓ url pattern modifiers (13)
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id?"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users should be {"data":{"path":"/users/:id?"}} 0ms
+       ✓ lookup /api/v2/users should be {"data":{"path":"/api/:version?/users"},"params":{"version":"v2"}} 0ms
+       ✓ lookup /api/users should be {"data":{"path":"/api/:version?/users"}} 0ms
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id(\\d+)?"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users should be {"data":{"path":"/users/:id(\\d+)?"}} 0ms
+       ✓ lookup /users/abc should be undefined 0ms
+       ✓ lookup /files/a/b/c should be {"data":{"path":"/files/:path+"},"params":{"path":"a/b/c"}} 0ms
+       ✓ lookup /files/a should be {"data":{"path":"/files/:path+"},"params":{"path":"a"}} 0ms
+       ✓ lookup /files should be undefined 0ms
+       ✓ lookup /files/a/b/c should be {"data":{"path":"/files/:path*"},"params":{"path":"a/b/c"}} 0ms
+       ✓ lookup /files/a should be {"data":{"path":"/files/:path*"},"params":{"path":"a"}} 0ms
+       ✓ lookup /files should be {"data":{"path":"/files/:path*"}} 0ms
+     ✓ non-capturing groups (9)
+       ✓ lookup /book should be {"data":{"path":"/book{s}?"}} 0ms
+       ✓ lookup /books should be {"data":{"path":"/book{s}?"}} 0ms
+       ✓ lookup /bookss should be undefined 0ms
+       ✓ lookup /blog/123 should be {"data":{"path":"/blog/:id(\\d+){-:title}?"},"params":{"id":"123"}} 5ms
+       ✓ lookup /blog/123-my-post should be {"data":{"path":"/blog/:id(\\d+){-:title}?"},"params":{"id":"123","title":"my-post"}} 0ms
+       ✓ lookup /blog/my-post should be undefined 0ms
+       ✓ lookup /foo should be {"data":{"path":"/foo{/bar}?"}} 0ms
+       ✓ lookup /foo/bar should be {"data":{"path":"/foo{/bar}?"}} 0ms
+       ✓ lookup /foo/baz should be undefined 0ms
+     ✓ should be able to match routes with trailing slash (5)
+       ✓ before 0ms
+       ✓ lookup /route/without/trailing/slash should be {"data":{"path":"/route/without/trailing/slash"}} 0ms
+       ✓ lookup /route/with/trailing/slash/ should be {"data":{"path":"/route/with/trailing/slash/"}} 0ms
+       ✓ lookup /route/without/trailing/slash/ should be {"data":{"path":"/route/without/trailing/slash"}} 0ms
+       ✓ lookup /route/with/trailing/slash should be {"data":{"path":"/route/with/trailing/slash/"}} 0ms
+     ✓ required params need a value (38)
+       ✓ lookup /foo// should be undefined 0ms
+       ✓ lookup /foo/a should be {"data":{"path":"/foo/:bar"},"params":{"bar":"a"}} 0ms
+       ✓ lookup /plus// should be undefined 0ms
+       ✓ lookup /plus/// should be undefined 0ms
+       ✓ lookup /plus//a should be undefined 0ms
+       ✓ lookup /plus/a//b should be undefined 0ms
+       ✓ lookup /plus/a/b should be {"data":{"path":"/plus/:bar+"},"params":{"bar":"a/b"}} 0ms
+       ✓ lookup /star// should be {"data":{"path":"/star/*"},"params":{"0":""}} 0ms
+       ✓ lookup /rep// should be undefined 0ms
+       ✓ lookup /rep/// should be undefined 0ms
+       ✓ lookup /rep//a should be undefined 0ms
+       ✓ lookup /rep/a// should be undefined 0ms
+       ✓ lookup /rep should be {"data":{"path":"/rep/:bar*"}} 0ms
+       ✓ lookup /repmid//b should be undefined 0ms
+       ✓ lookup /repmid///b should be undefined 0ms
+       ✓ lookup /repmid/a//b should be undefined 0ms
+       ✓ lookup /repmid/a/c/b should be {"data":{"path":"/repmid/:bar*/b"},"params":{"bar":"a/c"}} 0ms
+       ✓ lookup /repmid/b should be {"data":{"path":"/repmid/:bar*/b"}} 0ms
+       ✓ lookup /opt// should be undefined 0ms
+       ✓ lookup /opt/ should be {"data":{"path":"/opt/:x?"}} 0ms
+       ✓ lookup /mid//b should be undefined 0ms
+       ✓ lookup /grp// should be undefined 0ms
+       ✓ lookup /re// should be {"data":{"path":"/re/:id(\\d*)"},"params":{"id":""}} 0ms
+       ✓ lookup /pre/pre- should be undefined 0ms
+       ✓ lookup /ww// should be undefined 0ms
+       ✓ lookup /ww/// should be undefined 0ms
+       ✓ lookup /ww/a//b should be undefined 0ms
+       ✓ lookup /sfx//b should be undefined 0ms
+       ✓ lookup /sfx///b should be undefined 0ms
+       ✓ lookup /sfx/a//c/b should be undefined 0ms
+       ✓ lookup /sib// should be {"data":{"path":"/sib/*"},"params":{"0":""}} 0ms
+       ✓ lookup /sib/a should be {"data":{"path":"/sib/:x"},"params":{"x":"a"}} 0ms
+       ✓ lookup // should be undefined 0ms
+       ✓ lookup /a/ should be {"data":{"path":"/**/:file"},"params":{"file":"a"}} 0ms
+       ✓ lookup /a// should be undefined 0ms
+       ✓ lookup /x//z should be undefined 0ms
+       ✓ lookup /x/a//z should be undefined 0ms
+       ✓ lookup /x/a/b/z should be {"data":{"path":"/x/**/:y/z"},"params":{"0":"a","_":"a","y":"b"}} 0ms
+     ✓ empty segments (3)
+       ✓ before 0ms
+       ✓ lookup /test//route should be {"data":{"path":"/test//route"}} 0ms
+       ✓ lookup /test/id/route should be {"data":{"path":"/test/:param/route"}} 0ms
+   ✓ Router: `{:name}?` group after text in its segment (3)
+     ✓ keeps a group after `**` two routes 10ms
+     ✓ numbers unnamed captures after `{:x}?` like `:x?` 1ms
+     ✓ gives `{:x}?` the identity of `:x?` 3ms
+   ✓ Router: percent-encoded literal text (48)
+     ✓ "/café" on "/caf%C3%A9" 0ms
+     ✓ "/café" on "/café" 0ms
+     ✓ "/café" on "/caf%c3%a9" 0ms
+     ✓ "/caf\\é" on "/caf%C3%A9" 0ms
+     ✓ "/café/:id" on "/caf%C3%A9/1" 0ms
+     ✓ "/café-:id" on "/caf%C3%A9-1" 0ms
+     ✓ "/:id-café" on "/1-caf%C3%A9" 0ms
+     ✓ "/:caf\\é" on "/x%C3%A9" 0ms
+     ✓ "/x/:id{é}?" on "/x/1%C
+[53496 characters cut]
+ter: /{*}{*} throws 0ms
+     ✓ addRoute + compileRouter: /*{*} throws 0ms
+     ↓ agrees with URLPattern
+   ✓ wpt urlpattern compatibility: empty segments (82)
+     ✓ routeToRegExp: /foo/:bar → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo//baz 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo/baz 0ms
+     ✓ routeToRegExp: /foo/:bar? → /foo// 0ms
+     ✓ routeToRegExp: /foo{/:bar}? → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar/baz → /foo//baz 0ms
+     ✓ routeToRegExp: /foo/pre-:bar → /foo/pre- 0ms
+     ✓ routeToRegExp: /foo/:bar → /foo/a 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo/a/b 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo//// 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo//a 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo/a//b 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo/a// 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo//a 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo/a// 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo/a//b 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo/a/b 0ms
+     ✓ routeToRegExp: /foo/:bar+/baz → /foo/a//b/baz 0ms
+     ✓ routeToRegExp: /foo/:bar+/baz → /foo//a/baz 0ms
+     ✓ routeToRegExp: /foo/:bar+/baz → /foo/a/b/baz 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo/a//baz 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo/a/b/baz 0ms
+     ✓ routeToRegExp: /:bar+ → /a//b 0ms
+     ✓ routeToRegExp: /:bar* → //a 0ms
+     ✓ addRoute + findRoute: /foo/:bar → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo//baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar? → /foo// 0ms
+     ✓ addRoute + findRoute: /foo{/:bar}? → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar/baz → /foo//baz 0ms
+     ✓ addRoute + findRoute: /foo/pre-:bar → /foo/pre- 0ms
+     ✓ addRoute + findRoute: /foo/:bar → /foo/a 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo/a/b 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo//// 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo//a 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo/a//b 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo/a// 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo//a 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo/a// 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo/a//b 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo/a/b 0ms
+     ✓ addRoute + findRoute: /foo/:bar+/baz → /foo/a//b/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar+/baz → /foo//a/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar+/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo/a//baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + findRoute: /:bar+ → /a//b 0ms
+     ✓ addRoute + findRoute: /:bar* → //a 0ms
+     ✓ addRoute + compileRouter: /foo/:bar → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo//baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo 0ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar? → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo{/:bar}? → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar/baz → /foo//baz 0ms
+     ✓ addRoute + compileRouter: /foo/pre-:bar → /foo/pre- 0ms
+     ✓ addRoute + compileRouter: /foo/:bar → /foo/a 1ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo/a/b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo//// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo//a 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo/a//b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo/a// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo//a 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo/a// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo/a//b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo/a/b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+/baz → /foo/a//b/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+/baz → /foo//a/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo/a//baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + compileRouter: /:bar+ → /a//b 0ms
+     ✓ addRoute + compileRouter: /:bar* → //a 0ms
+     ↓ agrees with URLPattern
+   ✓ wpt urlpattern compatibility: unnamed captures (40)
+     ✓ routeToRegExp: /:_0 → /x 0ms
+     ✓ routeToRegExp: /:_0/* → /x/y 0ms
+     ↓ routeToRegExp: /a{/(\d+)}?/** → /a/x/y
+     ↓ routeToRegExp: /a{/(\d+)}?/** → /a/1/y
+     ↓ routeToRegExp: /x{(\d+)}?/* → /x/b
+     ✓ routeToRegExp: /a{/*}?/(\d+) → /a/1 0ms
+     ✓ routeToRegExp: /(\d+)/** → /1/b/c 0ms
+     ↓ routeToRegExp: /:a{(\d+)}?/* → /x1/b
+     ↓ routeToRegExp: /:a{(\d+)}?/* → /x/b
+     ↓ routeToRegExp: /:a{(\d+)}?/** → /x/b/c
+     ✓ routeToRegExp: /:a{(\d+)}?/*.png → /x/b.png 0ms
+     ✓ routeToRegExp: /{:foo}?(\d+)/* → /a1/b 0ms
+     ✓ routeToRegExp: /{:foo}?(\d+)/* → /1/b 0ms
+     ✓ addRoute + findRoute: /:_0 → /x 0ms
+     ✓ addRoute + findRoute: /:_0/* → /x/y 0ms
+     ✓ addRoute + findRoute: /a{/(\d+)}?/** → /a/x/y 0ms
+     ✓ addRoute + findRoute: /a{/(\d+)}?/** → /a/1/y 0ms
+     ✓ addRoute + findRoute: /x{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + findRoute: /a{/*}?/(\d+) → /a/1 0ms
+     ✓ addRoute + findRoute: /(\d+)/** → /1/b/c 0ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/* → /x1/b 0ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/** → /x/b/c 0ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/*.png → /x/b.png 0ms
+     ✓ addRoute + findRoute: /{:foo}?(\d+)/* → /a1/b 0ms
+     ✓ addRoute + findRoute: /{:foo}?(\d+)/* → /1/b 0ms
+     ✓ addRoute + compileRouter: /:_0 → /x 0ms
+     ✓ addRoute + compileRouter: /:_0/* → /x/y 0ms
+     ✓ addRoute + compileRouter: /a{/(\d+)}?/** → /a/x/y 0ms
+     ✓ addRoute + compileRouter: /a{/(\d+)}?/** → /a/1/y 0ms
+     ✓ addRoute + compileRouter: /x{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + compileRouter: /a{/*}?/(\d+) → /a/1 0ms
+     ✓ addRoute + compileRouter: /(\d+)/** → /1/b/c 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/* → /x1/b 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/** → /x/b/c 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/*.png → /x/b.png 0ms
+     ✓ addRoute + compileRouter: /{:foo}?(\d+)/* → /a1/b 0ms
+     ✓ addRoute + compileRouter: /{:foo}?(\d+)/* → /1/b 0ms
+     ↓ agrees with URLPattern
+ ✓ test/route-node-keys.test.ts (62 tests) 855ms
+   ✓ routeNodeKeys (62)
+     ✓ security property (2)
+       ✓ a method-agnostic route is never shadowed by a disjoint-key route 655ms
+ ❯ test/regexp-to-route.test.ts (197 tests | 1 failed) 1731ms
+   ❯ regExpToRoute (197)
+     ✓ round-trips "/" 9ms
+     ✓ round-trips "/path" 10ms
+     ✓ round-trips "/path/:param" 7ms
+     ✓ round-trips "/path/*" 15ms
+     ✓ round-trips "/path/get-:file.:ext" 13ms
+     ✓ round-trips "/path/:param1/:param2" 4ms
+     ✓ round-trips "/path/*/foo" 5ms
+     ✓ round-trips "/path//sub" 10ms
+     ✓ round-trips "/path//:id" 3ms
+     ✓ round-trips "/path/*.png" 30ms
+     ✓ round-trips "/path/file-*.png" 16ms
+     ✓ round-trips "/path/**" 14ms
+     ✓ round-trips "/base/**:path" 4ms
+     ✓ round-trips "/static%3Apath/\*/\*\*" 6ms
+     ✓ round-trips "/foo\.bar" 7ms
+     ✓ round-trips "/foo\bar" 4ms
+     ✓ round-trips "/a\\b/c\*d/\?" 5ms
+     ✓ round-trips "/a/x\\:y" 3ms
+     ✓ round-trips "/a/\(:x\)-\:y" 2ms
+     ✓ round-trips "/a/:x\.json/\*-:y" 4ms
+     ✓ round-trips "/**" 10ms
+     ✓ round-trips "/**:path" 4ms
+     ✓ round-trips "/:path+" 4ms
+     ✓ round-trips "/path/:id(\d+)" 3ms
+     ✓ round-trips "/path/:ext(png|jpg|gif)" 5ms
+     ✓ round-trips "/path/:version(v\d+)/:resource" 6ms
+     ✓ round-trips "/path/:id?" 5ms
+     ✓ round-trips "/path/:id(\d+)?" 5ms
+     ✓ round-trips "/a{/(\d+)}?" 6ms
+     ✓ round-trips "/{/(\d+)}?/\." 1ms
+     ✓ round-trips "/:y{/(\d+)}?" 2ms
+     ✓ round-trips "/path/:rest+" 9ms
+     ✓ round-trips "/path/:rest*" 4ms
+     ✓ round-trips "/path/(\d+)" 4ms
+     ✓ round-trips "/path/(.*)" 4ms
+     ✓ round-trips "/path/:x(.*)" 4ms
+     ✓ round-trips "/path/:x(.*)/foo" 3ms
+     ✓ round-trips "/path/x-:p(.*)" 9ms
+     ✓ round-trips "/path/(png|jpg|gif)" 3ms
+     ✓ round-trips "/book{s}?" 5ms
+     ✓ round-trips "/blog/:slug(\d+\.\d+)" 4ms
+     ✓ round-trips "/img/:name([a-z.]+)" 5ms
+     ✓ round-trips "/blog/:id(\d+){-:title}?" 5ms
+     ✓ round-trips "/:a{b}?" 3ms
+     ✓ round-trips "/:a{b}" 1ms
+     ✓ round-trips "{/:a}?/b" 3ms
+     ✓ round-trips "{/:a}/b" 5ms
+     ✓ round-trips "{/*}?/b" 0ms
+     ✓ round-trips "{a}?/b" 2ms
+     ✓ round-trips "/:foo{}bar" 3ms
+     ✓ round-trips "/c/{:a}b" 4ms
+     ✓ round-trips "/{:foo}(barbaz)" 3ms
+     ✓ round-trips "/{:foo}(\d+)" 3ms
+     ✓ round-trips "/:foo{}(\d+)" 3ms
+     ✓ round-trips "/{:foo}{(\d+)}" 2ms
+     ✓ round-trips "/x/{:foo}?(\d+)" 3ms
+     ✓ round-trips "{:x}?(\d+)" 1ms
+     ✓ round-trips "/:foo{(\d+)}?" 1ms
+     ✓ round-trips "/x/:a{-:b}?" 5ms
+     ✓ round-trips "/foo{/bar}?" 3ms
+     ✓ round-trips "/users{/:id}?/posts/:post" 3ms
+     ✓ round-trips "/a/:x(\d+){-:y}?/b" 3ms
+     ✓ round-trips "/files/:name{.:ext}?" 4ms
+     ✓ round-trips "/files/:name{.:ext}?/raw" 4ms
+     ✓ round-trips "/:a-:b" 1ms
+     ✓ round-trips "/:name.:ext" 1ms
+     ✓ round-trips "/:a:b" 1ms
+     ✓ round-trips "/:a-*" 2ms
+     ✓ round-trips "/*-:a" 3ms
+     ✓ round-trips "/pre-:x?" 3ms
+     ✓ round-trips "/a/pre-:x(\d+)?" 5ms
+     ✓ round-trips "/a/pre-:x?/b" 5ms
+     ✓ round-trips "/a/:x-:y?" 2ms
+     ✓ round-trips "/f/*-:x?" 4ms
+     ✓ round-trips "/x/:a(\d+):b?" 2ms
+     ✓ round-trips "/:a:b?" 1ms
+     ✓ round-trips "/a/:a:b?/z" 2ms
+     ✓ round-trips "/:a:b(\d+)?" 1ms
+     ✓ round-trips "/:id(\d+)-x{.png}?" 1ms
+     ✓ round-trips "/img/:w(\d+)x:h(\d+){.png}?" 3ms
+     ✓ round-trips "/:a(png|jpg)-x{.gz}?" 1ms
+     ✓ round-trips "/:id(\d+)-x{-x}?" 4ms
+     ✓ round-trips "/:a(png|jpg)-x{-x}?" 2ms
+     ✓ round-trips "/*-x{.png}?" 3ms
+     ✓ round-trips "/blog/:id(\d+)-:slug?" 3ms
+     ✓ round-trips "/a/:x.a{.a}?/m" 2ms
+     ✓ round-trips "/a/{pre-:x}?" 3ms
+     ✓ round-trips "/api/:test-id" 5ms
+     ✓ round-trips "/files/:file-name.json" 4ms
+     ✓ round-trips "/mix/:a-b.:a_b" 3ms
+     ✓ round-trips "/api/:test\-id" 4ms
+     ✓ round-trips "/api/:__rou3_x" 4ms
+     ✓ round-trips "/api/:__rou3_x?" 3ms
+     ✓ round-trips "/api/**:__rou3_x" 4ms
+     ✓ round-trips "/run/:__rou3_esc_a.:__rou3_unnamed_1.*" 6ms
+     ✓ round-trips "/blog/:year-:month" 3ms
+     ✓ round-trips "/a/:x-" 3ms
+     ✓ round-trips "/a/pre-:x\-suf" 3ms
+     ✓ round-trips "/path/:id/:tab?" 3ms
+     ✓ round-trips "/users/:org/:id/:tab?" 4ms
+     ✓ round-trips "/users/:id/*" 5ms
+     ✓ round-trips "/users/:id/**" 6ms
+     ✓ round-trips "/docs/:lang/:page*" 4ms
+     ✓ round-trips "/posts/:year/:month?/:day?" 4ms
+     ✓ round-trips "/a/:x?/:y?" 3ms
+     ✓ round-trips "/a/:x?/*" 5ms
+     ✓ round-trips "/a//*" 3ms
+     ✓ round-trips "/path{/sub/:id}?" 3ms
+     ✓ round-trips "/path{/sub/:id/*}?" 2ms
+     ✓ round-trips "/path/:id(\d*)" 2ms
+     ✓ round-trips "/files/:name([^.]+)" 3ms
+     ✓ round-trips "/path/:x(\S+)?" 2ms
+     ✓ round-trips "/path/:file(.+\.zip)" 2ms
+     ✓ round-trips "/:path*" 2ms
+     ✓ round-trips "/path{/sub/**}?" 2ms
+     ✓ round-trips "/path{/sub/:rest*}?" 2ms
+     ✓ round-trips "/path{/sub/*}?" 2ms
+     ✓ round-trips "/path{/sub/:id?}?" 2ms
+     ✓ round-trips "/path{/:rest*}?" 3ms
+     ✓ round-trips "/**/_payload.json" 1ms
+     ✓ round-trips "/path/**/suffix" 2ms
+     ✓ round-trips "/base/**:path/suffix" 2ms
+     ✓ round-trips "/a/**/b{.json}?" 3ms
+     ✓ round-trips "/path/:rest+/suffix" 3ms
+     ✓ round-trips "/path/:rest*/suffix" 3ms
+     ✓ round-trips "/path/:rest+/meta{.json}?" 3ms
+     ✓ round-trips "/**/:name.png" 2ms
+     ✓ round-trips "/:id/**/:file(\w+).json" 1ms
+     ✓ round-trips "/**.md" 1ms
+     ✓ round-trips "/blog/**.json" 3ms
+     ✓ round-trips "/**/:file" 3ms
+     ✓ round-trips "/a/**/:page?" 8ms
+     ✓ round-trips "/a/**/:n(\d+)?" 5ms
+     ✓ round-trips "/a/**:r/:y?" 4ms
+     ✓ round-trips "/café/:id-é" 3ms
+     ✓ round-trips "/a\{b\} \?^/:x(é)" 2ms
+     ✓ round-trips "/100%/caf{é}?" 3ms
+     ✓ reverses sweep patterns to equivalent routes 1071ms
+     ✓ reverses a named catch-all to an equivalent `:name+` 5ms
+     ✓ accepts a RegExp or a source string 0ms
+     ✓ maps the core constructs 2ms
+     ✓ maps catch-all output back to an equivalent route 1ms
+     ✓ accepts catch-all regexes emitted by older versions 0ms
+     ✓ reverses ^\/path(?:\/(?<_>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 5ms
+     ✓ reverses ^\/base\/(?<p>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 3ms
+     ✓ reverses ^\/(?<p>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 2ms
+     ✓ reverses ^\/?(?<_>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 5ms
+     ✓ reverses ^\/?(?<x>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 2ms
+     ✓ reverses ^\/a(?:\/(?<x>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 3ms
+     ✓ reverses ^\/a(?:\/b\/(?<r>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 2ms
+     ✓ reverses ^\/a(?:\/b(?:\/(?<_>.*))?)?(?:(?<=\/)\/|(?<!\/)\/?)$ 2ms
+     ✓ reverses ^\/a\/(?<y>[^/]*)(?:\/(?<_>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 8ms
+     ✓ reverses ^\/?(?<_>.*)\/?$ 4ms
+     ✓ reverses ^\/?(?<x>.*)\/?$ 2ms
+     ✓ reverses ^\/?(?<p>.+)\/?$ 3ms
+     ✓ reverses ^\/a\/(?<x>.+)\/?$ 4ms
+     ✓ reverses ^\/a(?:\/(?<x>.*))?\/?$ 3ms
+     ✓ reverses ^\/a(?:\/b\/?(?<r>.+))?\/?$ 3ms
+     ✓ reverses ^\/a(?:\/b\/?(?<_>.*))?\/?$ 4ms
+     ✓ tells a `:x(.*)` catch-all apart from `:x+` / `:x*` 1ms
+     ✓ reverses the 0.10 ending ^\/path\/(?:(?<param>[^/]+)\/?|\/)$ 0ms
+     ✓ reverses the 0.10 ending ^\/base\/(?:\/|(?<path>(?:[\s\S]*[^/]|\/)\/*?)\/?)$ 0ms
+     ✓ reverses the 0.10 ending ^\/a(?:\/(?:(?:(?<_>[\s\S]*)\/)?(?:(?<page>[^/]+)\/?|\/))?)?$ 0ms
+     ✓ reverses the 0.10 ending ^\/path\/(?:(?<id>[^/]+)(?:\/|$)|\/)(?:(?<tab>[^/]*)\/?)??$ 0ms
+     ✓ reverses the 0.11 `:x*` form ^\/path(?:\/(?<rest>(?:[\s\S]*[^/])?\/*?))??\/?$ 0ms
+     ✓ reverses the 0.11 `:x*` form ^(?:\/?(?<path>(?:[\s\S]*[^/])?\/*?))??\/?$ 0ms
+     ✓ reverses the 0.11 `:x*` form ^\/path(?:\/(?<rest>[\s\S]*))??\/suffix\/?$ 0ms
+     ✓ reverses the 0.11 value form ^\/base\/(?:\/\/|(?<path>(?:[\s\S]*[^/]|\/\/)\/*?)\/?)$ 0ms
+     ✓ reverses the 0.11 value form ^\/path(?:\/(?:(?:\/\/|(?<rest>(?:[\s\S]*[^/]|\/\/)\/*?)\/?))?)?$ 0ms
+     ✓ reverses the 0.11 value form ^\/path\/(?<rest>[\s\S]+)\/suffix\/?$ 0ms
+     ✓ reverses the 0.11 value form ^\/a\/(?<r>[\s\S]+?)(?:\/(?<y>[^/]+))?(?:(?<=\/)\/|(?<!\/)\/?)$ 0ms
+     ✓ rejects the 0.11 `:x*` then `*` form (two catch-alls now) 0ms
+     ✓ accepts the two-trailing-slash suffix emitted by older versions (#209) 0ms
+     ✓ decodes escaped capture-group names back to the original param name 1ms
+     ✓ rejects a capturing group inside a constraint 0ms
+     ✓ rejects a `--` / `&&` in a class of a constraint 0ms
+     ✓ writes a lone optional param ending its segment as `:x?` 0ms
+     ✓ escapes a literal that would extend the param name before it 4ms
+     ✓ rejects the constrained repeat form older versions emitted 0ms
+     ✓ keeps percent-encoded literals encoded 0ms
+     ✓ rejects a literal a route would percent-encode 1ms
+     ✓ re-escapes literal route-syntax characters 0ms
+     ✓ round-trips literal regex metacharacters inside a dynamic segment 1ms
+     ✓ reads an optional `:name(.*)` group back as itself 17ms
+     ✓ reads a `(.*)` group back as the `*` it is 0ms
+     ✓ keeps lazy quantifiers inside constraints 0ms
+     ✓ throws on the alternation fallback it cannot reverse 0ms
+     ✓ throws on inline constraints that cannot be expressed as a route 0ms
+     ✓ throws when an optional group has no preceding segment 0ms
+     ✓ throws where the route would nest a group or follow a leading one with text 1ms
+     ✓ rejects out-of-dialect constructs instead of corrupting 1ms
+     ✓ reads a top-level character class as one atom 0ms
+     ✓ rejects match-affecting regexp flags 1ms
+     ✓ rejects regexes that are not anchored at both ends 0ms
+     ✓ supports bare (unnamed) capturing groups 0ms
+     × keeps an optional unnamed capture unnamed 3ms
+     ✓ reads an optional `*` group back as `**` 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 74 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/regexp-to-route.test.ts > regExpToRoute > keeps an optional unnamed capture unnamed
+AssertionError: ^\/(?:\/(?<_0>\d+))?\/\.\/?$: expected '/{/(\d+)}?/.' to be '/{/(\d+)}?/\.' // Object.is equality
+
+Expected: "/{/(\d+)}?/\."
+Received: "/{/(\d+)}?/."
+
+ ❯ test/regexp-to-route.test.ts:667:44
+    665|     ];
+    666|     for (const [re, route] of cases) {
+    667|       expect(regExpToRoute(re), re.source).toBe(route);
+       |                                            ^
+    668|     }
+    669|     // A root one starts the route with the group (absolute, as in URL…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /foo/../bar is /bar
+AssertionError: /foo/../bar on /bar: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /foo/./bar is /foo/bar
+AssertionError: /foo/./bar on /foo/bar: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /.. is /
+AssertionError: /.. on /: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /. is /
+AssertionError: /. on /: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/.. is /
+AssertionError: /a/.. on /: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/. is /a/
+AssertionError: /a/. on /a: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/b/.. is /a/
+AssertionError: /a/b/.. on /a: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/b/../.. is /
+AssertionError: /a/b/../.. on /: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /../a is /a
+AssertionError: /../a on /a: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../../b is /b
+AssertionError: /a/../../b on /b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/b/c/../../d is /a/d
+AssertionError: /a/b/c/../../d on /a/d: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/.././b is /b
+AssertionError: /a/.././b on /b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../ is /
+AssertionError: /a/../ on /: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a//../b is /a/b
+AssertionError: /a//../b on /a/b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/..//b is //b
+AssertionError: /a/..//b on //b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/.//b is /a//b
+AssertionError: /a/.//b on /a//b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/%2e%2e/b is /b
+AssertionError: /a/%2e%2e/b on /b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/.%2E/b is /b
+AssertionError: /a/.%2E/b on /b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/%2E./b is /b
+AssertionError: /a/%2E./b on /b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/%2e/b is /a/b
+AssertionError: /a/%2e/b on /a/b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > foo/../bar is /bar
+AssertionError: foo/../bar on /bar: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > ../foo is /foo
+AssertionError: ../foo on /foo: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > ./foo is /foo
+AssertionError: ./foo on /foo: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /:id/./x is /:id/x
+AssertionError: /:id/./x on /1/x: expected undefined to deeply equal { params: { id: '1' } }
+
+- Expected:
+{
+  "params": {
+    "id": "1",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /:id/. is /:id/
+AssertionError: /:id/. on /a: expected undefined to deeply equal { params: { id: 'a' } }
+
+- Expected:
+{
+  "params": {
+    "id": "a",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /:id/a/.. is /:id/
+AssertionError: /:id/a/.. on /a: expected undefined to deeply equal { params: { id: 'a' } }
+
+- Expected:
+{
+  "params": {
+    "id": "a",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /:id/a/../b is /:id/b
+AssertionError: /:id/a/../b on /a/b: expected undefined to deeply equal { params: { id: 'a' } }
+
+- Expected:
+{
+  "params": {
+    "id": "a",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../b/:id is /b/:id
+AssertionError: /a/../b/:id on /b/1: expected undefined to deeply equal { params: { id: '1' } }
+
+- Expected:
+{
+  "params": {
+    "id": "1",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/./b-:id is /a/b-:id
+AssertionError: /a/./b-:id on /a/b-1: expected undefined to deeply equal { params: { id: '1' } }
+
+- Expected:
+{
+  "params": {
+    "id": "1",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../b/* is /b/*
+AssertionError: /a/../b/* on /b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /x/**/a/../b is /x/**/b
+AssertionError: /x/**/a/../b on /x/b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /x/:p+/a/../b is /x/:p+/b
+AssertionError: /x/:p+/a/../b on /x/y/z/b: expected undefined to deeply equal { params: { p: 'y/z' } }
+
+- Expected:
+{
+  "params": {
+    "p": "y/z",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../b/:id(\d+)/c/./d is /b/:id(\d+)/c/d
+AssertionError: /a/../b/:id(\d+)/c/./d on /b/1/c/d: expected undefined to deeply equal { params: { id: '1' } }
+
+- Expected:
+{
+  "params": {
+    "id": "1",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../b{.json}? is /b{.json}?
+AssertionError: /a/../b{.json}? on /b: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/./{b}? is /a/{b}?
+AssertionError: /a/./{b}? on /a: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../{/b}? is /{/b}?
+AssertionError: /a/../{/b}? on /: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/{b}?/./c is /a/{b}?/c
+AssertionError: /a/{b}?/./c on /a/b/c: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a{/b/../c}? is /a{/c}?
+AssertionError: /a{/b/../c}? on /a/c: expected undefined to deeply equal { params: {} }
+
+- Expected:
+{
+  "params": {},
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > /a/../b/*-{:x}? is /b/*-{:x}?
+AssertionError: /a/../b/*-{:x}? on /b/x-1: expected undefined to deeply equal { params: { '0': 'x', x: '1' } }
+
+- Expected:
+{
+  "params": {
+    "0": "x",
+    "x": "1",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1193:63
+    1191|     it(`${pattern} is ${route}`, () => {
+    1192|       for (const path of DOT_SEGMENT_PATHS) {
+    1193|         expect(match(pattern, path), `${pattern} on ${path}`).toEqual(…
+       |                                                               ^
+    1194|       }
+    1195|       expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > keeps a segment with an escape literal
+AssertionError: /\.\./bar: expected '/../bar' to be '/\.\./bar' // Object.is equality
+
+Expected: "/\.\./bar"
+Received: "/../bar"
+
+ ❯ test/router.test.ts:1233:40
+    1231|     ]) {
+    1232|       const re = routeToRegExp(route);
+    1233|       expect(regExpToRoute(re), route).toBe(reversed);
+       |                                        ^
+    1234|       expect(routeToRegExp(reversed).source, route).toBe(re.source);
+    1235|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/74]⎯
+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /:id/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/:id/../b
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/b-:id/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /*/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/**/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/:x?/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/:p+/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/(\d+)/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/{b}?/..
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a{/b}?/../c
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for {/a}?/../b
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/../:id
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/./:id
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /../:id
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /./:id
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/../*
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/../**:x
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/./:x+
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/../(\d+)
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/b/../:id(\d+)
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/b/../:id?
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/%2e%2e/:id
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/{..}?/b
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a{/..}?/b
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/{/b/..}?/c
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/..{x}?/b
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/{.}./b
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for /a/{..}/b
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for {/..}?/a
+ FAIL  test/router.test.ts > Router: `.` / `..` segments in patterns > throws for {..}?/a
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1241:64
+    1239|     it(`throws for ${pattern}`, () => {
+    1240|       const error = /^rou3: `\.` \/ `\.\.` segment next to a param, ca…
+    1241|       expect(() => addRoute(createRouter([]), "GET", pattern)).toThrow…
+       |                                                                ^
+    1242|       // Quoting the pattern as written
+    1243|       expect(() => addRoute(createRouter([]), "GET", pattern)).toThrow…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/74]⎯
+
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility > routeToRegExp > pathname matching > /foo/../bar → /bar [match]
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility > addRoute + findRoute > pathname matching > /foo/../bar → /bar [match]
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility > addRoute + compileRouter > pathname matching > /foo/../bar → /bar [match]
+AssertionError: "/bar" on "/foo/../bar": expected null to strictly equal {}
+
+- Expected:
+{}
+
++ Received:
+null
+
+ ❯ test/wpt.test.ts:511:63
+    509|             default: {
+    510|               it(label, () => {
+    511|                 expect(match(), `"${input}" on "${pattern}"`).toStrict…
+       |                                                               ^
+    512|                   expectedGroups(strategy, groups!),
+    513|                 );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/74]⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  74 failed | 1349 passed | 105 skipped (1528)
+Type Errors  no errors
+   Start at  00:25:45
+   Duration  2.02s (tests 76%, transform 18%, import 6%)
+
+JSON report written to /out/report

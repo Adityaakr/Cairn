@@ -1,0 +1,53 @@
+
+ RUN  v4.1.2 /app
+
+ ❯ test/defu.test.ts (20 tests | 1 failed) 7ms
+     ✓ should copy only missing properties defaults 1ms
+     ✓ should fill in values that are null 0ms
+     ✓ should copy nested values 0ms
+     ✓ should concat array values by default 0ms
+     ✓ should correctly type differing array values 0ms
+     ✓ should avoid merging objects with custom constructor 0ms
+     ✓ should assign date properly 0ms
+     ✓ should correctly merge different object types 0ms
+     ✓ should handle non object first param 0ms
+     ✓ should handle non object second param 0ms
+     ✓ multi defaults 0ms
+     × should not override Object prototype 3ms
+     ✓ should ignore non-object arguments 0ms
+     ✓ should merge types of more than two objects 0ms
+     ✓ should allow partials within merge chain 0ms
+     ✓ custom merger 0ms
+     ✓ defuFn() 0ms
+     ✓ defuArrayFn() 0ms
+     ✓ custom merger with namespace 0ms
+     ✓ works with asterisk-import 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/defu.test.ts > defu > should not override Object prototype
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/defu.test.ts:113:28
+    111|     const result = defu(malicious, { isAdmin: false });
+    112|
+    113|     expect(result.isAdmin).toBe(false);
+       |                            ^
+    114|
+    115|     // @ts-ignore
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  00:25:19
+   Duration  125ms (transform 27ms, setup 0ms, import 37ms, tests 7ms, environment 0ms)
+
+JSON report written to /out/report

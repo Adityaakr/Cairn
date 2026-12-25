@@ -34,7 +34,7 @@ for (const line of readFileSync(results, "utf8").split("\n").filter(Boolean)) {
     environment: {
       language: python ? "python" : "typescript",
       // Test dependencies only. The dev group would bring in linters the check never runs.
-      ...(python ? { install: r.install!.join(" ") } : {}),
+      ...(python ? { runtime: { name: "python" as const, version: "3.12" }, install: r.install!.join(" ").replace(" --python 3.12", "") } : {}),
     },
     check: { command: command.join(" "), kind: r.kind ?? "test" },
     after: { patch: "after.patch" },
