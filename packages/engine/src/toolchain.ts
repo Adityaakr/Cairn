@@ -434,12 +434,15 @@ export async function installDependencies(tools: Toolchain, layout: Layout, lock
 /** Packages install without running their scripts. This runs those scripts afterwards, with no network. */
 async function buildNativePackages(tools: Toolchain, layout: Layout, cwd: string): Promise<void> {
   if (!existsSync(join(cwd, "node_modules"))) return;
+  // pnpm notes each project in its store before it runs a script. Only that list may change, not the packages.
+  const store = join(layout.cache, "pnpm");
+  const projects = tools.environment.package_manager === "pnpm" && existsSync(store) ? readdirSync(store).map((version) => join(store, version, "projects")) : [];
   const result = await runSandboxed(tools.environment.package_manager === "pnpm" ? "pnpm rebuild" : "npm rebuild --no-audit --no-fund", {
     cwd,
     network: false,
-    writable: [layout.repo, layout.home, layout.tmp],
+    writable: [layout.repo, layout.home, layout.tmp, ...projects],
     readable: [...tools.readable, layout.cache],
-    env: { ...commandEnv(tools, layout), ...offlineEnv(tools, layout) },
+    env: { ...commandEnv(tools, layout), ...offlineEnv(tools, layout), npm_config_side_effects_cache: "false" },
     timeoutMs: 300_000,
   });
   const note = "Some packages could not run their install scripts without a network.";

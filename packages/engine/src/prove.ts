@@ -120,10 +120,12 @@ function mustFail(run: CheckRun): void {
 }
 
 function whyNewFails(run: CheckRun): Rejected {
-  const details = tail(run.output);
+  const details = tail(excerpt(run.output) || run.output);
   if (run.timedOut) return new Rejected("timed_out", "The check ran out of time on the fixed code.", details);
   if (!run.ready) return new Rejected("setup_failed", "A setup command failed on the fixed code.", details);
   if (run.exitCode === 126 || run.exitCode === 127) return new Rejected("check_not_runnable", "The command could not start.", details);
+  // npx looks for a tool online when the project does not have it.
+  if (/ENOTCACHED|could not determine executable to run/.test(run.output)) return new Rejected("check_not_runnable", "The command is not one of the project's installed tools.", details);
   if (NETWORK_ERROR.test(run.output)) return new Rejected("needs_network", "The check fails on the fixed code because it needs a network.", details);
   return new Rejected("new_fails", "The check fails on the fixed code.", details);
 }

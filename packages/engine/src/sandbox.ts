@@ -55,6 +55,8 @@ export function seatbeltProfile(options: Pick<SandboxOptions, "writable" | "read
     `(allow file-write* ${subpaths(options.writable)} (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty") (literal "/dev/dtracehelper") (regex #"^/dev/(fd/|ttys|ptmx)"))`,
     '(deny file-read* (subpath "/Users") (subpath "/Volumes") (subpath "/private/tmp") (subpath "/private/var/folders") (subpath "/private/var/root"))',
     "(allow file-read-metadata)",
+    // The names in /tmp, but not what the files hold. Tests ask whether it is there.
+    '(allow file-read* (literal "/private/tmp"))',
     `(allow file-read* ${subpaths([...options.readable, ...options.writable])})`,
     "(deny mach-lookup)",
     `(allow mach-lookup ${MACH_SERVICES.map((name) => `(global-name ${quote(name)})`).join(" ")})`,
