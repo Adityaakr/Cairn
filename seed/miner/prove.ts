@@ -13,7 +13,7 @@ export interface Candidate {
 }
 export type Outcome = "verified" | "rejected" | "skipped";
 
-const [candidatesFile, clones, work, out, jobsArg = "3"] = process.argv.slice(2);
+const [candidatesFile, clones, work, out, jobsArg = "3"] = process.argv.slice(2) as [string, string, string, string, string?];
 if (!candidatesFile || !clones || !work || !out) throw new Error("usage: prove.ts <candidates> <clones> <work> <out> [jobs]");
 mkdirSync(work, { recursive: true });
 
@@ -28,7 +28,7 @@ async function prove(c: Candidate) {
   try {
     execFileSync("git", ["clone", "-q", "--shared", "--no-checkout", join(clones, c.repo.replace("/", "_")), dir]);
     git("checkout", "-q", "--detach", c.parent);
-    const plan = await installPlan(work!, dir, c.lockfile);
+    const plan = await installPlan(work, dir, c.lockfile);
     const runnable = c.tests.filter((t) => plan.runtime.startsWith("python") ? /(^|\/)test_[^/]+\.py$/.test(t) : /\.(test|spec)\.[cm]?tsx?$|(^|\/)tests?\/[^/]+\.ts$/.test(t));
     const inFix = git("ls-tree", "-r", "--name-only", c.commit).split("\n");
     const finalTests = runnable.filter((t) => inFix.includes(t));
@@ -36,8 +36,8 @@ async function prove(c: Candidate) {
     const install = await run(plan.install, { cwd: dir, work, network: true, timeoutMs: 180_000 });
     if (install.exitCode !== 0) return finish("skipped", "install failed", { log: install.output.slice(-600) });
     const existing = finalTests.filter((t) => existsSync(join(dir, t)));
-    const original = existing.length ? await check(work!, dir, jobWork, plan.exec, existing) : undefined;
-    const side = async () => [await check(work!, dir, jobWork, plan.exec, finalTests), await check(work!, dir, jobWork, plan.exec, finalTests)];
+    const original = existing.length ? await check(work, dir, jobWork, plan.exec, existing) : undefined;
+    const side = async () => [await check(work, dir, jobWork, plan.exec, finalTests), await check(work, dir, jobWork, plan.exec, finalTests)];
     git("checkout", "-q", c.commit, "--", ...c.tests.filter((t) => inFix.includes(t)));
     const before = await side();
     git("checkout", "-q", "-f", c.commit);
