@@ -1,0 +1,83 @@
+{
+  "format": "cairn.record/1",
+  "id": "typescript-7-1-2-turns-the-type-check-of-vercel-ms-red-069cd8dc",
+  "title": "typescript 7.1.2 turns the type check of vercel/ms red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/vercel/ms",
+    "commit": "4ff48cec099f0514c3e9bbca18706c9c21122bfb"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx tsc --noEmit",
+    "kind": "types",
+    "timeout_sec": 600,
+    "held_files": [],
+    "removed_files": []
+  },
+  "failure": "node_modules/.pnpm/@jest+environment@30.0.5/node_modules/@jest/environment/build/index.d.ts(8,23): error TS2591: Cannot find name 'vm'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.\nnode_modules/.pnpm/@jest+environment@30.0.5/node_modules/@jest/environment/build/index.d.ts(421,30): error TS2304: Cannot find name 'NodeModule'.\nnode_modules/.pnpm/@jest+types@30.0.5/node_modules/@jest/types/build/index.d.ts(8,32): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.\nnode_modules/.pnpm/@jest+types@30.0.5/node_modules/@jest/types/build/index.d.ts(715,28): error TS2503: Cannot find namespace 'NodeJS'.\nnode_modules/.pnpm/@jest+types@30.0.5/node_modules/@jest/types/build/index.d.ts(716,29): error TS2503: Cannot find namespace 'NodeJS'.",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:51:28.706Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 1327,
+        "tests": null,
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 635,
+        "tests": null,
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/typescript/v/7.1.2",
+    "harness": null
+  },
+  "tags": [
+    "typescript",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:46:30.257Z",
+  "window_until": null
+}

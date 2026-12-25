@@ -1,0 +1,83 @@
+{
+  "format": "cairn.record/1",
+  "id": "typescript-7-1-2-turns-the-type-check-of-antfu-utils-red-625ee935",
+  "title": "typescript 7.1.2 turns the type check of antfu/utils red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/antfu/utils",
+    "commit": "91f8cf73bebddae8f7ebcac82e47c9bcba9805e2"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx tsc --noEmit",
+    "kind": "types",
+    "timeout_sec": 600,
+    "held_files": [],
+    "removed_files": []
+  },
+  "failure": "tsconfig.json(6,25): error TS5108: Option 'moduleResolution=node10' has been removed. Please remove it from your configuration.",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:51:21.731Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 863,
+        "tests": null,
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 688,
+        "tests": null,
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/typescript/v/7.1.2",
+    "harness": null
+  },
+  "tags": [
+    "typescript",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:45:17.915Z",
+  "window_until": null
+}

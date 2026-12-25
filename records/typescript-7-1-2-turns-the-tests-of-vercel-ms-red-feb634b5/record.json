@@ -1,0 +1,93 @@
+{
+  "format": "cairn.record/1",
+  "id": "typescript-7-1-2-turns-the-tests-of-vercel-ms-red-feb634b5",
+  "title": "typescript 7.1.2 turns the tests of vercel/ms red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/vercel/ms",
+    "commit": "4ff48cec099f0514c3e9bbca18706c9c21122bfb"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx jest",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [],
+    "removed_files": []
+  },
+  "failure": "@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/ts-jest-transformer.js:249:30)\n      at ScriptTransformer._getCacheKey (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:195:41)\n      at ScriptTransformer._getFileCachePath (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:231:27)\n      at ScriptTransformer.transformSource (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:402:32)\n      at ScriptTransformer._transformAndBuildScript (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:519:40)\n      at ScriptTransformer.transform (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:558:19)\n\nFAIL src/parse.test.ts\n  ● Test suite failed to run\n\n    TypeError: Cannot read properties of undefined (reading 'fileExists')\n\n      at ConfigSet._resolveTsConfig (node_modules/.pnpm/ts-jest@29.4.0_@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/config/config-set.js:517:97)\n      at ConfigSet._getAndResolveTsConfig (node_modules/.pnpm/ts-jest@29.4.0_@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/config/config-set.js:429:29)\n      at ConfigSet._setupConfigSet (node_modules/.pnpm/ts-jest@29.4.0_@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/config/config-set.js:323:36)\n      at new ConfigSet (node_modules/.pnpm/ts-jest@29.4.0_@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/config/config-set.js:206:14)\n      at TsJestTransformer._createConfigSet (node_modules/.pnpm/ts-jest@29.4.0_@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/ts-jest-transformer.js:119:16)\n      at TsJestTransformer._configsFor (node_modules/.pnpm/ts-jest@29.4.0_@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/ts-jest-transformer.js:98:34)\n      at TsJestTransformer.getCacheKey (node_modules/.pnpm/ts-jest@29.4.0_@babel+core@7.28.0_@jest+transform@30.0.5_@jest+types@30.0.5_babel-jest@_c4277098857b34a56303349e418fd717/node_modules/ts-jest/dist/legacy/ts-jest-transformer.js:249:30)\n      at ScriptTransformer._getCacheKey (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:195:41)\n      at ScriptTransformer._getFileCachePath (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:231:27)\n      at ScriptTransformer.transformSource (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:402:32)\n      at ScriptTransformer._transformAndBuildScript (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:519:40)\n      at ScriptTransformer.transform (node_modules/.pnpm/@jest+transform@30.0.5/node_modules/@jest/transform/build/index.js:558:19)\n\nTest Suites: 4 failed, 4 total\nTests:       0 total\nSnapshots:   0 total\nRan all test suites.\nTest results written to: ../out/report",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:51:29.344Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2077,
+        "tests": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1180,
+        "tests": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/typescript/v/7.1.2",
+    "harness": null
+  },
+  "tags": [
+    "typescript",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:46:29.301Z",
+  "window_until": null
+}
