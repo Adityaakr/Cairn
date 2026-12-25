@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/click-help-shows-an-empty-env-var-when-envvar-is-an-empty-va-25ffaee3"
+description = "Click help shows an empty [env var: ] when envvar is an empty value"
+keywords = [ "python", "test", "click", "cli", "help" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "click-help-shows-an-empty-env-var-when-envvar-is-an-empty-va-25ffaee3"
+status = "verified"
+repo = "https://github.com/pallets/click"
+commit = "bb695aaecdef95832d167fc1d508921745aa824e"
+licence = "BSD-3-Clause"
+check = "python -m pytest tests/test_options.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

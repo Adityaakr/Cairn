@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "tomlkit-writes-the-str-of-a-string-enum-instead-of-its-value-1c0a4c37",
+  "title": "tomlkit writes the __str__ of a string enum instead of its value",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/python-poetry/tomlkit",
+    "commit": "ce90030aad6f76495469a308547111dd3e5c770e"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_utils.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_utils.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "E         ? +     +\n\ntests/test_utils.py:91: AssertionError\n_______________________ test_dumps_str_enum_writes_value _______________________\n\n    def test_dumps_str_enum_writes_value() -> None:\n        \"\"\"Issue #725: ``dumps`` wrote ``\"Color.RED\"`` instead of ``\"red\"``.\"\"\"\n        document = tomlkit.document()\n        document[\"color\"] = _Color.RED\n\n>       assert tomlkit.dumps(document) == 'color = \"red\"\\n'\nE       assert 'color = \"_Color.RED\"\\n' == 'color = \"red\"\\n'\nE         - color = \"red\"\nE         + color = \"_Color.RED\"\n\ntests/test_utils.py:108: AssertionError\n_____________ test_dumps_str_subclass_with_custom_str_round_trips ______________\n\n    def test_dumps_str_subclass_with_custom_str_round_trips() -> None:\n        \"\"\"Issue #725: the emitted document could not be re-parsed.\"\"\"\n        document = tomlkit.document()\n        document[\"k\"] = _Quoted(\"shown\")\n\n        dumped = tomlkit.dumps(document)\n\n>       assert dumped == 'k = \"shown\"\\n'\nE       assert 'k = \"\"shown\"\"\\n' == 'k = \"shown\"\\n'\nE         - k = \"shown\"\nE         + k = \"\"shown\"\"\nE         ?     +       +\n\ntests/test_utils.py:118: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_utils.py::test_escape_string_str_subclass_stays_plain_str - assert '\"plain\"' == 'plain'\n  - plain\n  + \"plain\"\n  ? +     +\nFAILED tests/test_utils.py::test_dumps_str_enum_writes_value - assert 'color = \"_Color.RED\"\\n' == 'color = \"red\"\\n'\n  - color = \"red\"\n  + color = \"_Color.RED\"\nFAILED tests/test_utils.py::test_dumps_str_subclass_with_custom_str_round_trips - assert 'k = \"\"shown\"\"\\n' == 'k = \"shown\"\\n'\n  - k = \"shown\"\n  + k = \"\"shown\"\"\n  ?     +       +\n========================= 3 failed, 10 passed in 0.07s =========================",
+  "change": {
+    "files": 2,
+    "additions": 7,
+    "deletions": 1,
+    "paths": [
+      "CHANGELOG.md",
+      "tomlkit/_utils.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:35:15.064Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 575,
+        "tests": {
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 842,
+        "tests": {
+          "total": 13,
+          "passed": 10,
+          "failed": 3,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 460,
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 597,
+        "tests": {
+          "total": 13,
+          "passed": 10,
+          "failed": 3,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 539,
+        "tests": {
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/python-poetry/tomlkit/commit/cb9cb4c4a434463891592479e1c01cabe5d68e06",
+    "harness": null
+  },
+  "tags": [
+    "tomlkit",
+    "toml",
+    "enum"
+  ],
+  "created_at": "2026-12-25T00:17:22.958Z",
+  "window_until": null
+}

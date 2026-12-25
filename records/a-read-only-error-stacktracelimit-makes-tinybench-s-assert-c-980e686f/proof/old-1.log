@@ -1,0 +1,133 @@
+
+ RUN  v5.1.2 /app
+
+ ❯ test/utils-assert.test.ts (16 tests | 7 failed) 143ms
+   ✓ assert - true 1ms
+   ✓ assert - false 0ms
+   ✓ assert - false stack trace 1ms
+   × assert - works without Error.captureStackTrace or Error.stackTraceLimit 1ms
+   × assert - works when Error.stackTraceLimit is non-writable 0ms
+   ✓ assert - respects Error.stackTraceLimit = 0 0ms
+   × assert - skips Error.captureStackTrace for non-positive or non-numeric stackTraceLimit 1ms
+   × assert - preserves assertion error when Error.stackTraceLimit getter throws 0ms
+   ✓ assert - does not trigger Error.prepareStackTrace before trimming 0ms
+   ✓ assert - does not probe the stack when stackTraceLimit is invalid 0ms
+   ✓ assert - probes on Bun below 1.4 when the process global is absent 22ms
+   × assert - works in an isolated process with frozen Error with default stackTraceLim… 23ms
+   × assert - works in an isolated process with frozen Error with undefined stackTraceL… 25ms
+   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 22ms
+   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 22ms
+   × assert - works in an isolated process with Error.captureStackTrace getter that thr… 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils-assert.test.ts > assert - works without Error.captureStackTrace or Error.stackTraceLimit
+AssertionError: expected TypeError: Error.captureStackTrace is not… to not be an instance of TypeError
+ ❯ test/utils-assert.test.ts:84:22
+     82|
+     83|   expect(caught).toBeInstanceOf(Error)
+     84|   expect(caught).not.toBeInstanceOf(TypeError)
+       |                      ^
+     85|   expect((caught as Error).message).toBe('non-v8 runtime error')
+     86|   expect(hasCaptureAfter).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/utils-assert.test.ts > assert - works when Error.stackTraceLimit is non-writable
+AssertionError: expected TypeError: Cannot assign to read only pro… to not be an instance of TypeError
+ ❯ test/utils-assert.test.ts:109:22
+    107|
+    108|   expect(caught).toBeInstanceOf(Error)
+    109|   expect(caught).not.toBeInstanceOf(TypeError)
+       |                      ^
+    110|   expect((caught as Error).message).toBe('frozen error constructor')
+    111| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/utils-assert.test.ts > assert - skips Error.captureStackTrace for non-positive or non-numeric stackTraceLimit
+AssertionError: expected 4 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 4
+
+ ❯ test/utils-assert.test.ts:168:24
+    166|   }
+    167|
+    168|   expect(captureCalls).toBe(0)
+       |                        ^
+    169|   expect(caughtMessages).toEqual([
+    170|     'limit:undefined',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/utils-assert.test.ts > assert - preserves assertion error when Error.stackTraceLimit getter throws
+AssertionError: expected RangeError: getter boom to not be an instance of RangeError
+ ❯ test/utils-assert.test.ts:197:22
+    195|
+    196|   expect(caught).toBeInstanceOf(Error)
+    197|   expect(caught).not.toBeInstanceOf(RangeError)
+       |                      ^
+    198|   expect((caught as Error).message).toBe('original assertion error')
+    199| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/utils-assert.test.ts > assert - works in an isolated process with frozen Error with default stackTraceLim…
+AssertionError: expected 'Cannot assign to read only property \…' to be 'frozen default limit' // Object.is equality
+
+Expected: "frozen default limit"
+Received: "Cannot assign to read only property 'stackTraceLimit' of function 'function Error() { [native code] }'"
+
+ ❯ test/utils-assert.test.ts:386:49
+    384|   },
+    385| ])('assert - works in an isolated process with $name', ({ message, set…
+    386|   expect(runAssertInSubprocess(setup, message)).toBe(message)
+       |                                                 ^
+    387| })
+    388|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/utils-assert.test.ts > assert - works in an isolated process with frozen Error with undefined stackTraceL…
+AssertionError: expected 'Cannot assign to read only property \…' to be 'frozen undefined limit' // Object.is equality
+
+Expected: "frozen undefined limit"
+Received: "Cannot assign to read only property 'stackTraceLimit' of function 'function Error() { [native code] }'"
+
+ ❯ test/utils-assert.test.ts:386:49
+    384|   },
+    385| ])('assert - works in an isolated process with $name', ({ message, set…
+    386|   expect(runAssertInSubprocess(setup, message)).toBe(message)
+       |                                                 ^
+    387| })
+    388|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/utils-assert.test.ts > assert - works in an isolated process with Error.captureStackTrace getter that thr…
+AssertionError: expected 'getter throws' to be 'throwing captureStackTrace getter' // Object.is equality
+
+Expected: "throwing captureStackTrace getter"
+Received: "getter throws"
+
+ ❯ test/utils-assert.test.ts:386:49
+    384|   },
+    385| ])('assert - works in an isolated process with $name', ({ message, set…
+    386|   expect(runAssertInSubprocess(setup, message)).toBe(message)
+       |                                                 ^
+    387| })
+    388|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 9 passed (16)
+   Start at  00:36:00
+   Duration  466ms (import 43%, tests 35%, transform 21%)
+
+JSON report written to /out/report

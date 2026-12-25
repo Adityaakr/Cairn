@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "resolve-strips-the-double-slash-from-windows-network-paths-b14cd629",
+  "title": "resolve() strips the double slash from Windows network paths",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/pathe",
+    "commit": "55a21be8a14b70ec67098d3f68f54a34f3796fd4"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/index.spec.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/index.spec.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "❯ test/index.spec.ts:490:14\n    488|         expect(\n    489|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…\n    490|         ).to.equal(_r(expected));\n       |              ^\n    491|         process.cwd = cwd;\n    492|       });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯\n\n FAIL  test/index.spec.ts > resolve > resolve('\\\\\\\\server\\\\share\\\\file','sub') should be '//server/share/file/sub'\nAssertionError: expected '/server/share/file/sub' to equal '//server/share/file/sub'\n\nExpected: \"//server/share/file/sub\"\nReceived: \"/server/share/file/sub\"\n\n ❯ test/index.spec.ts:481:14\n    479|         expect(\n    480|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…\n    481|         ).to.equal(_r(expected));\n       |              ^\n    482|       });\n    483|       it(`${name}(${arguments_.map((i) => _s(i)).join(\",\")}) should be…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯\n\n FAIL  test/index.spec.ts > resolve > resolve('\\\\\\\\server\\\\share\\\\file','sub') should be '//server/share/file/sub' on Windows\nAssertionError: expected '/server/share/file/sub' to equal '//server/share/file/sub'\n\nExpected: \"//server/share/file/sub\"\nReceived: \"/server/share/file/sub\"\n\n ❯ test/index.spec.ts:490:14\n    488|         expect(\n    489|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…\n    490|         ).to.equal(_r(expected));\n       |              ^\n    491|         process.cwd = cwd;\n    492|       });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯\n\n Test Files  1 failed (1)\n      Tests  10 failed | 369 passed (379)",
+  "change": {
+    "files": 1,
+    "additions": 12,
+    "deletions": 0,
+    "paths": [
+      "src/_path.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:42:09.339Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1608,
+        "tests": {
+          "total": 379,
+          "passed": 379,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2013,
+        "tests": {
+          "total": 379,
+          "passed": 369,
+          "failed": 10,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1404,
+        "tests": {
+          "total": 369,
+          "passed": 369,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1373,
+        "tests": {
+          "total": 379,
+          "passed": 369,
+          "failed": 10,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1075,
+        "tests": {
+          "total": 379,
+          "passed": 379,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/pathe/commit/b52fcacc59717a1e4a8783d4bbfae7fa81b4db07",
+    "harness": null
+  },
+  "tags": [
+    "pathe",
+    "windows",
+    "paths"
+  ],
+  "created_at": "2026-12-25T00:17:22.369Z",
+  "window_until": null
+}

@@ -1,0 +1,148 @@
+{
+  "format": "cairn.record/1",
+  "id": "invalid-concurrency-limits-in-tinybench-are-accepted-without-3d1dafc3",
+  "title": "Invalid concurrency limits in tinybench are accepted without an error",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/tinylibs/tinybench",
+    "commit": "fa11af2f6a56d2c9fc716c48be722cf67048d671"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts",
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/concurrency-iteration-limit.test.ts test/with-concurrency.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/concurrency-iteration-limit.test.ts",
+      "test/with-concurrency.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "455| })\n    456|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯\n\n FAIL  test/with-concurrency.test.ts > already-aborted signal resolves empty despite invalid options\nAssertionError: promise rejected \"Error: timestamp provider read after abort\" instead of resolving\n ❯ test/with-concurrency.test.ts:473:4\n    471|       },\n    472|     })\n    473|   ).resolves.toEqual([])\n       |    ^\n    474| })\n    475|\n\nCaused by: Error: timestamp provider read after abort\n ❯ get fn test/with-concurrency.test.ts:469:17\n ❯ withConcurrency src/concurrency.ts:70:41\n ❯ test/with-concurrency.test.ts:461:5\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯\n\n FAIL  test/with-concurrency.test.ts > uses the public iterations name in diagnostics\nAssertionError: promise resolved \"[]\" instead of rejecting\n\n- Expected:\nError {\n  \"message\": \"rejected promise\",\n}\n\n+ Received:\n[]\n\n ❯ test/with-concurrency.test.ts:484:4\n    482|       limit: 2,\n    483|     })\n    484|   ).rejects.toThrow(/`warmupIterations`.*non-negative safe integer/)\n       |    ^\n    485| })\n    486|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯\n\n Test Files  2 failed (2)\n      Tests  20 failed | 39 passed (59)",
+  "change": {
+    "files": 4,
+    "additions": 82,
+    "deletions": 13,
+    "paths": [
+      ".size-limit.json",
+      "src/concurrency.ts",
+      "src/task.ts",
+      "src/types.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:37:19.056Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2231,
+        "tests": {
+          "total": 59,
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2044,
+        "tests": {
+          "total": 59,
+          "passed": 39,
+          "failed": 20,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1934,
+        "tests": {
+          "total": 34,
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1987,
+        "tests": {
+          "total": 59,
+          "passed": 39,
+          "failed": 20,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2459,
+        "tests": {
+          "total": 59,
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/tinylibs/tinybench/commit/a50a7577586f474bb3731d0dc74a48212d3c24d5",
+    "harness": null
+  },
+  "tags": [
+    "tinybench",
+    "validation"
+  ],
+  "created_at": "2026-12-25T00:17:23.054Z",
+  "window_until": null
+}

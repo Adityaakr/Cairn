@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "function-arguments-are-reported-as-extra-exports-by-findexpo-6cc31174",
+  "title": "Function arguments are reported as extra exports by findExports",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/mlly",
+    "commit": "ce07479690e07ab902cda6650f5101b212822779"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/exports.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/exports.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "AssertionError: expected [ 'foo', 'Handler', 'boolean' ] to deeply equal [ 'foo' ]\n\n- Expected\n+ Received\n\n  [\n    \"foo\",\n+   \"Handler\",\n+   \"boolean\",\n  ]\n\n ❯ test/exports.test.ts:162:29\n    160|       }\n    161|       if (test.names) {\n    162|         expect(match.names).toEqual(test.names);\n       |                             ^\n    163|       }\n    164|       if (test.specifier) {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯\n\n FAIL  test/exports.test.ts > findExports > export const foo: Handler<string, number> = () => {}, bar = 1\nAssertionError: expected [ 'foo', 'number', 'bar' ] to deeply equal [ 'foo', 'bar' ]\n\n- Expected\n+ Received\n\n  [\n    \"foo\",\n+   \"number\",\n    \"bar\",\n  ]\n\n ❯ test/exports.test.ts:162:29\n    160|       }\n    161|       if (test.names) {\n    162|         expect(match.names).toEqual(test.names);\n       |                             ^\n    163|       }\n    164|       if (test.specifier) {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯\n\n Test Files  1 failed (1)\n      Tests  6 failed | 45 passed (51)",
+  "change": {
+    "files": 1,
+    "additions": 84,
+    "deletions": 8,
+    "paths": [
+      "src/analyze.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:40:21.827Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2298,
+        "tests": {
+          "total": 51,
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1056,
+        "tests": {
+          "total": 51,
+          "passed": 45,
+          "failed": 6,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1361,
+        "tests": {
+          "total": 43,
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1130,
+        "tests": {
+          "total": 51,
+          "passed": 45,
+          "failed": 6,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1408,
+        "tests": {
+          "total": 51,
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/mlly/commit/f9efe9deb2b4359d1eb4dc4a84dec970e7f52c2f",
+    "harness": null
+  },
+  "tags": [
+    "mlly",
+    "parser",
+    "esm"
+  ],
+  "created_at": "2026-12-25T00:19:03.954Z",
+  "window_until": null
+}

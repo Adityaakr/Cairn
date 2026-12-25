@@ -1,0 +1,11 @@
+
+ RUN  v5.1.2 /app
+
+ ✓ test/utils-assert.test.ts (16 tests) 156ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  00:36:19
+   Duration  521ms (import 43%, tests 35%, transform 22%, worker 1%)
+
+JSON report written to /out/report

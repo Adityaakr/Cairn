@@ -1,0 +1,82 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+codspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)
+rootdir: /app
+configfile: pyproject.toml
+plugins: codspeed-5.0.3, anyio-4.15.1
+collected 8 items
+
+tests/test_config.py ..F.....                                            [100%]
+
+=================================== FAILURES ===================================
+________________________ test_config_cast_without_name _________________________
+
+self = <starlette.config.Config object at 0x107965a90>, key = 'INVALID'
+value = 'not-hex', cast = functools.partial(<class 'int'>, base=16)
+
+    def _perform_cast(
+        self,
+        key: str,
+        value: Any,
+        cast: Callable[[Any], Any] | None = None,
+    ) -> Any:
+        if cast is None or value is None:
+            return value
+        elif cast is bool and isinstance(value, str):
+            mapping = {"true": True, "1": True, "false": False, "0": False}
+            value = value.lower()
+            if value not in mapping:
+                raise ValueError(f"Config '{key}' has value '{value}'. Not a valid bool.")
+            return mapping[value]
+        try:
+>           return cast(value)
+                   ^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 16: 'not-hex'
+
+starlette/config.py:140: ValueError
+
+During handling of the above exception, another exception occurred:
+
+    def test_config_cast_without_name() -> None:
+        config = Config(environ={"INVALID": "not-hex"})
+    
+        with pytest.raises(ValueError, match="Config 'INVALID' has value 'not-hex'. Not a valid partial."):
+>           config("INVALID", cast=partial(int, base=16))
+
+tests/test_config.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+starlette/config.py:92: in __call__
+    return self.get(key, cast, default)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+starlette/config.py:103: in get
+    return self._perform_cast(key, value, cast)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <starlette.config.Config object at 0x107965a90>, key = 'INVALID'
+value = 'not-hex', cast = functools.partial(<class 'int'>, base=16)
+
+    def _perform_cast(
+        self,
+        key: str,
+        value: Any,
+        cast: Callable[[Any], Any] | None = None,
+    ) -> Any:
+        if cast is None or value is None:
+            return value
+        elif cast is bool and isinstance(value, str):
+            mapping = {"true": True, "1": True, "false": False, "0": False}
+            value = value.lower()
+            if value not in mapping:
+                raise ValueError(f"Config '{key}' has value '{value}'. Not a valid bool.")
+            return mapping[value]
+        try:
+            return cast(value)
+        except (TypeError, ValueError):
+>           raise ValueError(f"Config '{key}' has value '{value}'. Not a valid {cast.__name__}.")
+                                                                                ^^^^^^^^^^^^^
+E           AttributeError: 'functools.partial' object has no attribute '__name__'. Did you mean: '__ne__'?
+
+starlette/config.py:142: AttributeError
+- generated xml file: /out/report -
+========================= 1 failed, 7 passed in 0.06s ==========================

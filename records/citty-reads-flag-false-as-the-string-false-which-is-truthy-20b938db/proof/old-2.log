@@ -1,0 +1,191 @@
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v4.1.0 /app
+
+ ❯ test/parser.test.ts (17 tests | 3 failed) 7ms
+     ✓ parses arguments correctly 1ms
+     ✓ handles --<arg>=<value> 0ms
+     ✓ handles -<arg>=<value> with alias (#237) 3ms
+     ✓ handles default values 0ms
+     ✓ handles aliases 0ms
+     ✓ handles boolean flags 0ms
+     ✓ handles string flags 0ms
+     ✓ handles mixed flags 0ms
+     ✓ handles string values starting with a hyphen (#171) 0ms
+     ✓ handles string value that is a single hyphen-prefixed token (#171) 0ms
+     ✓ handles empty arguments 0ms
+     ✓ handles --no- negation on main option 0ms
+     ✓ handles --no- negation on alias and propagates to main option 0ms
+     ✓ handles --no- negation on main option and propagates to aliases 0ms
+     × coerces --flag=true to boolean true for boolean args 0ms
+     × coerces --flag=false to boolean false for boolean args 0ms
+     × coerces string arg without value to empty string (not boolean true) 0ms
+ ❯ test/args.test.ts (23 tests | 4 failed) 7ms
+     ✓ should parsed correctly [] ({}) 1ms
+     ✓ should parsed correctly [ '--name', 'John' ] ({ name: { type: 'string' } }) 0ms
+     ✓ should parsed correctly [] ({ name: { type: 'string', default: 'John' } }) 0ms
+     ✓ should parsed correctly [ '--name', 'Jane' ] ({ name: { type: 'string', default: 'John' } }) 0ms
+     ✓ should parsed correctly [ '-n', 'Jane' ] ({ name: { type: 'string', alias: 'n' } }) 0ms
+     ✓ should parsed correctly [ '--force' ] ({ force: { type: 'boolean' } }) 0ms
+     ✓ should parsed correctly [ '-f' ] ({ force: { alias: 'f', type: 'boolean' } }) 0ms
+     ✓ should parsed correctly [] ({ force: { type: 'boolean', default: true } }) 0ms
+     ✓ should parsed correctly [ '--no-force' ] ({ force: { type: 'boolean', negativeDescription: 'force' } }) 0ms
+     ✓ should parsed correctly [ 'subCommand' ] ({ command: { type: 'positional' } }) 0ms
+     ✓ should parsed correctly [] ({ command: { type: 'positional', default: 'subCommand' } }) 0ms
+     ✓ should parsed correctly [] ({ command: { type: 'positional', required: false } }) 0ms
+     ✓ should parsed correctly [ '--value', 'one' ] ({ value: { type: 'enum', options: [ 'one', 'two' ] } }) 0ms
+     ✓ should parsed correctly [ '--foo-bar', 'one' ] ({ fooBar: { type: 'enum', options: [ 'one', 'two' ], default: 'two' } }) 0ms
+     ✓ should throw error with [] ({ name: { type: 'string', required: true } }) 0ms
+     ✓ should throw error with [] ({ name: { type: 'positional' } }) 0ms
+     ✓ should throw error with [ '--value', 'three' ] ({ value: { type: 'enum', options: [ 'one', 'two' ] } }) 0ms
+     ✓ should resolve camelCase argument 0ms
+     ✓ should resolve kebab-case argument 0ms
+     × should coerce --flag=true to boolean true for boolean args 2ms
+     × should coerce --flag=false to boolean false for boolean args 0ms
+     × should coerce --flag=false to false even with default true 0ms
+     × should return empty string for string arg without value 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/args.test.ts > args > should coerce --flag=true to boolean true for boolean args
+AssertionError: expected 'true' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"true"
+
+ ❯ test/args.test.ts:110:26
+    108|   it("should coerce --flag=true to boolean true for boolean args", () …
+    109|     const parsed = parseArgs(["--force=true"], { force: { type: "boole…
+    110|     expect(parsed.force).toBe(true);
+       |                          ^
+    111|     expect(typeof parsed.force).toBe("boolean");
+    112|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/args.test.ts > args > should coerce --flag=false to boolean false for boolean args
+AssertionError: expected 'false' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"false"
+
+ ❯ test/args.test.ts:116:26
+    114|   it("should coerce --flag=false to boolean false for boolean args", (…
+    115|     const parsed = parseArgs(["--force=false"], { force: { type: "bool…
+    116|     expect(parsed.force).toBe(false);
+       |                          ^
+    117|     expect(typeof parsed.force).toBe("boolean");
+    118|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/args.test.ts > args > should coerce --flag=false to false even with default true
+AssertionError: expected 'false' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"false"
+
+ ❯ test/args.test.ts:124:28
+    122|       install: { type: "boolean", default: true },
+    123|     });
+    124|     expect(parsed.install).toBe(false);
+       |                            ^
+    125|     expect(typeof parsed.install).toBe("boolean");
+    126|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/args.test.ts > args > should return empty string for string arg without value
+AssertionError: expected true to be '' // Object.is equality
+
+- Expected:
+""
+
++ Received:
+true
+
+ ❯ test/args.test.ts:130:28
+    128|   it("should return empty string for string arg without value", () => {
+    129|     const parsed = parseArgs(["--nightly"], { nightly: { type: "string…
+    130|     expect(parsed.nightly).toBe("");
+       |                            ^
+    131|     expect(typeof parsed.nightly).toBe("string");
+    132|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/parser.test.ts > parseRawArgs > coerces --flag=true to boolean true for boolean args
+AssertionError: expected 'true' to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+"true"
+
+ ❯ test/parser.test.ts:166:25
+    164|   it("coerces --flag=true to boolean true for boolean args", () => {
+    165|     const result = parseRawArgs(["--flag=true"], { boolean: ["flag"] }…
+    166|     expect(result.flag).toBe(true);
+       |                         ^
+    167|     expect(typeof result.flag).toBe("boolean");
+    168|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/parser.test.ts > parseRawArgs > coerces --flag=false to boolean false for boolean args
+AssertionError: expected 'false' to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+"false"
+
+ ❯ test/parser.test.ts:172:25
+    170|   it("coerces --flag=false to boolean false for boolean args", () => {
+    171|     const result = parseRawArgs(["--flag=false"], { boolean: ["flag"] …
+    172|     expect(result.flag).toBe(false);
+       |                         ^
+    173|     expect(typeof result.flag).toBe("boolean");
+    174|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/parser.test.ts > parseRawArgs > coerces string arg without value to empty string (not boolean true)
+AssertionError: expected true to be '' // Object.is equality
+
+- Expected:
+""
+
++ Received:
+true
+
+ ❯ test/parser.test.ts:178:28
+    176|   it("coerces string arg without value to empty string (not boolean tr…
+    177|     const result = parseRawArgs(["--nightly"], { string: ["nightly"] }…
+    178|     expect(result.nightly).toBe("");
+       |                            ^
+    179|     expect(typeof result.nightly).toBe("string");
+    180|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 32 passed | 1 expected fail (40)
+Type Errors  no errors
+   Start at  00:37:49
+   Duration  125ms (transform 47ms, setup 0ms, import 68ms, tests 14ms, environment 0ms)
+
+JSON report written to /out/report

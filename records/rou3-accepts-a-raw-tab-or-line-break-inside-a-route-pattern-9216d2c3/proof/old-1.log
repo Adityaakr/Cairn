@@ -1,0 +1,1192 @@
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v5.0.1 /app
+
+stdout | test/bench/bundle.test.ts > benchmark > bundle size
+bundle size { bytes: 13247, gzipSize: 5688 }
+
+ ✓ test/bench/bundle.test.ts (1 test) 195ms
+ ❯ test/router.test.ts (237 tests | 1 failed) 100ms
+   ✓ Router lookup (159)
+     ✓ static routes (5)
+       ✓ before 8ms
+       ✓ lookup / should be {"data":{"path":"/"}} 2ms
+       ✓ lookup /route should be {"data":{"path":"/route"}} 0ms
+       ✓ lookup /another-router should be {"data":{"path":"/another-router"}} 0ms
+       ✓ lookup /this/is/yet/another/route should be {"data":{"path":"/this/is/yet/another/route"}} 0ms
+     ✓ retrieve placeholders (19)
+       ✓ before 1ms
+       ✓ lookup /carbon/test1 should be {"data":{"path":"/carbon/:element"},"params":{"element":"test1"}} 0ms
+       ✓ lookup /carbon should be undefined 0ms
+       ✓ lookup /carbon/ should be undefined 0ms
+       ✓ lookup /carbon/test2/test/test23 should be {"data":{"path":"/carbon/:element/test/:testing"},"params":{"element":"test2","testing":"test23"}} 0ms
+       ✓ lookup /this/test/has/more/stuff should be {"data":{"path":"/this/:route/has/:cool/stuff"},"params":{"route":"test","cool":"more"}} 0ms
+       ✓ lookup /blog should be {"data":{"path":"/blog/*"},"params":{}} 0ms
+       ✓ lookup /blog/ should be {"data":{"path":"/blog/*"},"params":{"0":""}} 0ms
+       ✓ lookup /blog/123 should be {"data":{"path":"/blog/*"},"params":{"0":"123"}} 0ms
+       ✓ lookup /blog/1/2 should be {"data":{"path":"/blog/*"},"params":{"0":"1/2"}} 0ms
+       ✓ before 0ms
+       ✓ lookup / should be {"data":{"path":"/"}} 0ms
+       ✓ lookup /a should be {"data":{"path":"/:a"},"params":{"a":"a"}} 0ms
+       ✓ lookup /a/b should be {"data":{"path":"/:a/:b"},"params":{"a":"a","b":"b"}} 0ms
+       ✓ lookup /a/x/b should be {"data":{"path":"/:a/:x/:b"},"params":{"a":"a","b":"b","x":"x"}} 0ms
+       ✓ lookup /a/y/x/b should be {"data":{"path":"/:a/:y/:x/:b"},"params":{"a":"a","b":"b","x":"x","y":"y"}} 0ms
+       ✓ before 0ms
+       ✓ lookup /tinylibs/tinybench/tiny@232 should be {"data":{"path":"/:owner/:repo/:packageAndRefOrSha"},"params":{"owner":"tinylibs","repo":"tinybench","packageAndRefOrSha":"tiny@232"}} 0ms
+       ✓ lookup /tinylibs/tinybench/@tinylibs/tiny@232 should be {"data":{"path":"/:owner/:repo/:npmOrg/:packageAndRefOrSha"},"params":{"owner":"tinylibs","repo":"tinybench","npmOrg":"@tinylibs","packageAndRefOrSha":"tiny@232"}} 0ms
+     ✓ should be able to perform wildcard lookups (8)
+       ✓ before 0ms
+       ✓ lookup /polymer/another/route should be {"data":{"path":"/polymer/another/route"}} 0ms
+       ✓ lookup /polymer/anon should be {"data":{"path":"/polymer/**:id"},"params":{"id":"anon"}} 0ms
+       ✓ lookup /polymer/foo/bar/baz should be {"data":{"path":"/polymer/**:id"},"params":{"id":"foo/bar/baz"}} 0ms
+       ✓ lookup /route/param1/something/c/d should be {"data":{"path":"/route/:p1/something/**:rest"},"params":{"p1":"param1","rest":"c/d"}} 0ms
+       ✓ before 1ms
+       ✓ lookup /anything should be {"data":{"path":"/**"},"params":{"0":"anything","_":"anything"}} 0ms
+       ✓ lookup /any/deep/path should be {"data":{"path":"/**"},"params":{"0":"any/deep/path","_":"any/deep/path"}} 0ms
+     ✓ fallback to dynamic (11)
+       ✓ before 1ms
+       ✓ lookup /wildcard should be {"data":{"path":"/wildcard/**"}} 0ms
+       ✓ lookup /wildcard/ should be {"data":{"path":"/wildcard/**"}} 0ms
+       ✓ lookup /wildcard/abc should be {"data":{"path":"/wildcard/**"},"params":{"0":"abc","_":"abc"}} 0ms
+       ✓ lookup /wildcard/abc/def should be {"data":{"path":"/wildcard/**"},"params":{"0":"abc/def","_":"abc/def"}} 0ms
+       ✓ lookup /dynamic should be {"data":{"path":"/dynamic/*"},"params":{}} 0ms
+       ✓ lookup /dynamic/ should be {"data":{"path":"/dynamic/*"},"params":{"0":""}} 0ms
+       ✓ lookup /dynamic/a/b should be {"data":{"path":"/dynamic/*"},"params":{"0":"a/b"}} 0ms
+       ✓ lookup /test should be {"data":{"path":"/test"}} 0ms
+       ✓ lookup /test/ should be {"data":{"path":"/test"}} 0ms
+       ✓ lookup /test/abc should be {"data":{"path":"/test/**"},"params":{"0":"abc","_":"abc"}} 0ms
+     ✓ unnamed placeholders (6)
+       ✓ before 4ms
+       ✓ lookup /polymer/foo/bar should be {"data":{"path":"/polymer/**"},"params":{"0":"foo/bar","_":"foo/bar"}} 0ms
+       ✓ lookup /polymer/route/anon should be {"data":{"path":"/polymer/route/*"},"params":{"0":"anon"}} 0ms
+       ✓ lookup /polymer/route/a/b should be {"data":{"path":"/polymer/route/*"},"params":{"0":"a/b"}} 0ms
+       ✓ lookup /polymer/route should be {"data":{"path":"/polymer/route/*"},"params":{}} 0ms
+       ✓ lookup /polymer/constructor should be {"data":{"path":"/polymer/**"},"params":{"0":"constructor","_":"constructor"}} 0ms
+     ✓ mixed params in same segment (9)
+       ✓ before 1ms
+       ✓ lookup /files/test/123,name=foobar.txt should be {"data":{"path":"/files/:category/:id,name=:name.txt"},"params":{"category":"test","id":"123","name":"foobar"}} 1ms
+       ✓ lookup /files/test should be undefined 0ms
+       ✓ before 1ms
+       ✓ lookup /npm/@test/123 should be {"data":{"path":"/npm/@:param1/:param2"},"params":{"param1":"test","param2":"123"}} 0ms
+       ✓ lookup /npm/test/123 should be {"data":{"path":"/npm/:param1/:param2"},"params":{"param1":"test","param2":"123"}} 0ms
+       ✓ before 1ms
+       ✓ lookup /npm/@test/123 should be {"data":{"path":"/npm/@:param1/:param2"},"params":{"param1":"test","param2":"123"}} 0ms
+       ✓ lookup /npm/test/123 should be undefined 0ms
+     ✓ url pattern regex constraints (10)
+       ✓ before 0ms
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id(\\d+)"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users/abc should be undefined 0ms
+       ✓ lookup /files/png should be {"data":{"path":"/files/:ext(png|jpg|gif)"},"params":{"ext":"png"}} 0ms
+       ✓ lookup /files/jpg should be {"data":{"path":"/files/:ext(png|jpg|gif)"},"params":{"ext":"jpg"}} 0ms
+       ✓ lookup /files/pdf should be undefined 0ms
+       ✓ lookup /api/v2/users should be {"data":{"path":"/api/:version(v\\d+)/:resource"},"params":{"version":"v2","resource":"users"}} 0ms
+       ✓ lookup /api/latest/users should be undefined 0ms
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id(\\d+)"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users/abc should be {"data":{"path":"/users/:slug"},"params":{"slug":"abc"}} 0ms
+     ✓ unnamed regex groups (12)
+       ✓ lookup /path/123 should be {"data":{"path":"/path/(\\d+)"},"params":{"0":"123"}} 0ms
+       ✓ lookup /path/abc should be undefined 0ms
+       ✓ lookup /files/png should be {"data":{"path":"/files/(png|jpg|gif)"},"params":{"0":"png"}} 0ms
+       ✓ lookup /files/jpg should be {"data":{"path":"/files/(png|jpg|gif)"},"params":{"0":"jpg"}} 0ms
+       ✓ lookup /files/pdf should be undefined 0ms
+       ✓ lookup /path/123/foo should be {"data":{"path":"/path/(\\d+)/foo"},"params":{"0":"123"}} 0ms
+       ✓ lookup /path/abc/foo should be undefined 0ms
+       ✓ lookup /path/123/abc should be {"data":{"path":"/path/(\\d+)/(\\w+)"},"params":{"0":"123","1":"abc"}} 0ms
+       ✓ lookup /path/abc/abc should be undefined 0ms
+       ✓ lookup /path/123/! should be undefined 0ms
+       ✓ lookup /path/123 should be {"data":{"path":"/path/(\\d+)"},"params":{"0":"123"}} 0ms
+       ✓ lookup /path/abc should be {"data":{"path":"/path/:slug"},"params":{"slug":"abc"}} 0ms
+     ✓ wildcard segment patterns (11)
+       ✓ lookup /files/logo.png should be {"data":{"path":"/files/*.png"},"params":{"0":"logo"}} 1ms
+       ✓ lookup /files/a/logo.png should be {"data":{"path":"/files/*.png"},"params":{"0":"a/logo"}} 0ms
+       ✓ lookup /files/icon.jpg should be undefined 0ms
+       ✓ lookup /files/file-a-b.png should be {"data":{"path":"/files/file-*.png"},"params":{"0":"a-b"}} 0ms
+       ✓ lookup /files/file-a/b.png should be {"data":{"path":"/files/file-*.png"},"params":{"0":"a/b"}} 0ms
+       ✓ lookup /files/file-a should be undefined 0ms
+       ✓ lookup /files/a/file-b.png should be undefined 0ms
+       ✓ lookup /combo/logo.png/abc-v should be {"data":{"path":"/combo/:name.png/*-v"},"params":{"0":"abc","name":"logo"}} 1ms
+       ✓ lookup /combo/logo.png/a/bc-v should be {"data":{"path":"/combo/:name.png/*-v"},"params":{"0":"a/bc","name":"logo"}} 0ms
+       ✓ lookup /combo/logo.png/v should be undefined 0ms
+       ✓ throws for two `*`s in a segment 1ms
+     ✓ url pattern modifiers (13)
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id?"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users should be {"data":{"path":"/users/:id?"}} 0ms
+       ✓ lookup /api/v2/users should be {"data":{"path":"/api/:version?/users"},"params":{"version":"v2"}} 0ms
+       ✓ lookup /api/users should be {"data":{"path":"/api/:version?/users"}} 0ms
+       ✓ lookup /users/123 should be {"data":{"path":"/users/:id(\\d+)?"},"params":{"id":"123"}} 0ms
+       ✓ lookup /users should be {"data":{"path":"/users/:id(\\d+)?"}} 0ms
+       ✓ lookup /users/abc should be undefined 4ms
+       ✓ lookup /files/a/b/c should be {"data":{"path":"/files/:path+"},"params":{"path":"a/b/c"}} 0ms
+       ✓ lookup /files/a should be {"data":{"path":"/files/:path+"},"params":{"path":"a"}} 0ms
+       ✓ lookup /files should be undefined 0ms
+       ✓ lookup /files/a/b/c should be {"data":{"path":"/files/:path*"},"params":{"path":"a/b/c"}} 1ms
+       ✓ lookup /files/a should be {"data":{"path":"/files/:path*"},"params":{"path":"a"}} 0ms
+       ✓ lookup /files should be {"data":{"path":"/files/:path*"}} 0ms
+     ✓ non-capturing groups (9)
+       ✓ lookup /book should be {"data":{"path":"/book{s}?"}} 0ms
+       ✓ lookup /books should be {"data":{"path":"/book{s}?"}} 0ms
+       ✓ lookup /bookss should be undefined 0ms
+       ✓ lookup /blog/123 should be {"data":{"path":"/blog/:id(\\d+){-:title}?"},"params":{"id":"123"}} 0ms
+       ✓ lookup /blog/123-my-post should be {"data":{"path":"/blog/:id(\\d+){-:title}?"},"params":{"id":"123","title":"my-post"}} 0ms
+       ✓ lookup /blog/my-post should be undefined 0ms
+       ✓ lookup /foo should be {"data":{"path":"/foo{/bar}?"}} 0ms
+       ✓ lookup /foo/bar should be {"data":{"path":"/foo{/bar}?"}} 0ms
+       ✓ lookup /foo/baz should be undefined 0ms
+     ✓ should be able to match routes with trailing slash (5)
+       ✓ before 0ms
+       ✓ lookup /route/without/trailing/slash should be {"data":{"path":"/route/without/trailing/slash"}} 0ms
+       ✓ lookup /route/with/trailing/slash/ should be {"data":{"path":"/route/with/trailing/slash/"}} 0ms
+       ✓ lookup /route/without/trailing/slash/ should be {"data":{"path":"/route/without/trailing/slash"}} 0ms
+       ✓ lookup /route/with/trailing/slash should be {"data":{"path":"/route/with/trailing/slash/"}} 0ms
+     ✓ required params need a value (38)
+       ✓ lookup /foo// should be undefined 0ms
+       ✓ lookup /foo/a should be {"data":{"path":"/foo/:bar"},"params":{"bar":"a"}} 0ms
+       ✓ lookup /plus// should be undefined 0ms
+       ✓ lookup /plus/// should be undefined 0ms
+       ✓ lookup /plus//a should be undefined 0ms
+       ✓ lookup /plus/a//b should be undefined 0ms
+       ✓ lookup /plus/a/b should be {"data":{"path":"/plus/:bar+"},"params":{"bar":"a/b"}} 0ms
+       ✓ lookup /star// should be {"data":{"path":"/star/*"},"params":{"0":""}} 0ms
+       ✓ lookup /rep// should be undefined 0ms
+       ✓ lookup /rep/// should be undefined 0ms
+       ✓ lookup /rep//a should be undefined 0ms
+       ✓ lookup /rep/a// should be undefined 0ms
+       ✓ lookup /rep should be {"data":{"path":"/rep/:bar*"}} 0ms
+       ✓ lookup /repmid//b should be undefined 0ms
+       ✓ lookup /repmid///b should be undefined 0ms
+       ✓ lookup /repmid/a//b should be undefined 0ms
+       ✓ lookup /repmid/a/c/b should be {"data":{"path":"/repmid/:bar*/b"},"params":{"bar":"a/c"}} 0ms
+       ✓ lookup /repmid/b should be {"data":{"path":"/repmid/:bar*/b"}} 0ms
+       ✓ lookup /opt// should be undefined 0ms
+       ✓ lookup /opt/ should be {"data":{"path":"/opt/:x?"}} 0ms
+       ✓ lookup /mid//b should be undefined 0ms
+       ✓ lookup /grp// should be undefined 0ms
+       ✓ lookup /re// should be {"data":{"path":"/re/:id(\\d*)"},"params":{"id":""}} 0ms
+       ✓ lookup /pre/pre- should be undefined 0ms
+       ✓ lookup /ww// should be undefined 0ms
+       ✓ lookup /ww/// should be undefined 0ms
+       ✓ lookup /ww/a//b should be undefined 0ms
+       ✓ lookup /sfx//b should be undefined 0ms
+       ✓ lookup /sfx///b should be undefined 0ms
+       ✓ lookup /sfx/a//c/b should be undefined 0ms
+       ✓ lookup /sib// should be {"data":{"path":"/sib/*"},"params":{"0":""}} 0ms
+       ✓ lookup /sib/a should be {"data":{"path":"/sib/:x"},"params":{"x":"a"}} 0ms
+       ✓ lookup // should be undefined 0ms
+       ✓ lookup /a/ should be {"data":{"path":"/**/:file"},"params":{"file":"a"}} 0ms
+       ✓ lookup /a// should be undefined 0ms
+       ✓ lookup /x//z should be undefined 0ms
+       ✓ lookup /x/a//z should be undefined 0ms
+       ✓ lookup /x/a/b/z should be {"data":{"path":"/x/**/:y/z"},"params":{"0":"a","_":"a","y":"b"}} 0ms
+     ✓ empty segments (3)
+       ✓ before 0ms
+       ✓ lookup /test//route should be {"data":{"path":"/test//route"}} 0ms
+       ✓ lookup /test/id/route should be {"data":{"path":"/test/:param/route"}} 0ms
+   ✓ Router: `{:name}?` group after text in its segment (3)
+     ✓ keeps a group after `**` two routes 12ms
+     ✓ numbers unnamed captures after `{:x}?` like `:x?` 2ms
+     ✓ gives `{:x}?` the identity of `:x?` 7ms
+   ❯ Router: percent-encoded literal text (48)
+     ✓ "/café" on "/caf%C3%A9" 0ms
+     ✓ "/café" on "/café" 0ms
+     ✓ "/café" on "/caf%c3%a9" 0ms
+     ✓ "/caf\\é" on "/caf%C3%A9" 0ms
+     ✓ "/café/:id" on "/caf%C3%A9/1" 0ms
+     ✓ "/café-:id" on "/caf%C3%A9-1" 0ms
+     ✓ "/:id-café" on "/1-caf%C3%A9" 0ms
+     ✓ "/:caf\\é" on "/x%C3%A9" 0ms
+     ✓ "/x/:id{é}?" on "/x/1%C3%A9" 0ms
+     ✓ "/x/:id{é}?" on "/x/1" 0ms
+     ✓ "/caf{é}?" on "/caf%C3%A9" 0ms
+     ✓ "/caf{é}?" on "/caf" 0ms
+     ✓ "/a/*é" on "/a/x%C3%A9" 0ms
+     ✓ "/**:p/é" on "/a/b/%C3%A9" 0ms
+     ✓ "/😀" on "/%F0%9F%98%80" 0ms
+     ✓ "/x-:id-😀" on "/x-1-%F0%9F%98%80" 0ms
+     ✓ "/a b" on "/a%20b" 0ms
+     ✓ "/a\"b" on "/a%22b" 0ms
+     ✓ "/a#b" on "/a%23b" 0ms
+     ✓ "/a<b>" on "/a%3Cb%3E" 0ms
+     ✓ "/a\\?b" on "/a%3Fb" 0ms
+     ✓ "/a^b" on "/a%5Eb" 0ms
+     ✓ "/a`b" on "/a%60b" 0ms
+     ✓ "/a\\{b\\}" on "/a%7Bb%7D" 0ms
+     ✓ "/a\u0001b" on "/a%01%7Fb" 0ms
+     ✓ "/a%09b%0A" on "/a%09b%0A" 0ms
+     ✓ "/x/^:id" on "/x/%5E1" 0ms
+     ✓ "/x/:id\\{\\}" on "/x/1%7B%7D" 0ms
+     ✓ "/x/:id\\?" on "/x/1%3F" 0ms
+     ✓ "/x/:id #" on "/x/1%20%23" 0ms
+     ✓ "/caf%c3%a9" on "/caf%c3%a9" 0ms
+     ✓ "/caf%c3%a9" on "/caf%C3%A9" 0ms
+     ✓ "/100%" on "/100%" 0ms
+     ✓ "/a%zz/:id" on "/a%zz/1" 0ms
+     ✓ "/a\\%b" on "/a%b" 0ms
+     ✓ "/a|b[c]'!$&=@;,~+" on "/a|b[c]'!$&=@;,~+" 0ms
+     ✓ "/x/:id|[c]'!&=@;,~" on "/x/1|[c]'!&=@;,~" 0ms
+     ✓ "/a\ud800" on "/a%EF%BF%BD" 0ms
+     ✓ "/a-:x-\udc00" on "/a-1-%EF%BF%BD" 0ms
+     ✓ "/:x(é)" on "/é" 0ms
+     ✓ "/:x(é)" on "/%C3%A9" 0ms
+     ✓ "/:x(%C3%A9)" on "/%C3%A9" 0ms
+     ✓ "/:x(a\\{1\\})" on "/a{1}" 1ms
+     ✓ keys the tree with the encoded text 2ms
+     ✓ still reads syntax before encoding 0ms
+     × throws on a tab, LF or CR, which URLPattern drops 1ms
+     ✓ removes a route by any spelling of its encoded text 1ms
+     ✓ keeps routes that only look alike once encoded 1ms
+   ✓ Router insert (1)
+     ✓ should be able to insert nodes correctly into the tree 1ms
+   ✓ Router remove (26)
+     ✓ should be able to remove nodes 1ms
+     ✓ removes data but does not delete a node if it has children 1ms
+     ✓ should be able to remove placeholder routes 1ms
+     ✓ should be able to remove wildcard routes 0ms
+     ✓ remove named wildcard routes 0ms
+     ✓ remove wildcard segment patterns 0ms
+     ✓ remove optional modifier routes (:name?) 0ms
+     ✓ remove one-or-more modifier routes (:name+) 0
+[50893 characters cut]
+ddRoute + compileRouter: /a{b}?c → /ac 0ms
+     ✓ addRoute + compileRouter: /a{b}?c → /abbc 0ms
+     ✓ addRoute + compileRouter: /{:foo}{*} throws 0ms
+     ✓ addRoute + compileRouter: /{:foo}?* throws 0ms
+     ✓ addRoute + compileRouter: /:foo{}?* throws 0ms
+     ✓ addRoute + compileRouter: /{:foo}(x)? throws 0ms
+     ✓ addRoute + compileRouter: /{*}{*} throws 0ms
+     ✓ addRoute + compileRouter: /*{*} throws 0ms
+     ↓ agrees with URLPattern
+   ✓ wpt urlpattern compatibility: empty segments (82)
+     ✓ routeToRegExp: /foo/:bar → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo//baz 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo/baz 0ms
+     ✓ routeToRegExp: /foo/:bar? → /foo// 0ms
+     ✓ routeToRegExp: /foo{/:bar}? → /foo// 0ms
+     ✓ routeToRegExp: /foo/:bar/baz → /foo//baz 0ms
+     ✓ routeToRegExp: /foo/pre-:bar → /foo/pre- 0ms
+     ✓ routeToRegExp: /foo/:bar → /foo/a 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo/a/b 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo//// 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo//a 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo/a//b 0ms
+     ✓ routeToRegExp: /foo/:bar+ → /foo/a// 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo//a 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo/a// 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo/a//b 0ms
+     ✓ routeToRegExp: /foo/:bar* → /foo/a/b 0ms
+     ✓ routeToRegExp: /foo/:bar+/baz → /foo/a//b/baz 0ms
+     ✓ routeToRegExp: /foo/:bar+/baz → /foo//a/baz 0ms
+     ✓ routeToRegExp: /foo/:bar+/baz → /foo/a/b/baz 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo/a//baz 0ms
+     ✓ routeToRegExp: /foo/:bar*/baz → /foo/a/b/baz 0ms
+     ✓ routeToRegExp: /:bar+ → /a//b 0ms
+     ✓ routeToRegExp: /:bar* → //a 0ms
+     ✓ addRoute + findRoute: /foo/:bar → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo//baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar? → /foo// 0ms
+     ✓ addRoute + findRoute: /foo{/:bar}? → /foo// 0ms
+     ✓ addRoute + findRoute: /foo/:bar/baz → /foo//baz 0ms
+     ✓ addRoute + findRoute: /foo/pre-:bar → /foo/pre- 0ms
+     ✓ addRoute + findRoute: /foo/:bar → /foo/a 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo/a/b 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo//// 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo//a 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo/a//b 0ms
+     ✓ addRoute + findRoute: /foo/:bar+ → /foo/a// 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo//a 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo/a// 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo/a//b 0ms
+     ✓ addRoute + findRoute: /foo/:bar* → /foo/a/b 0ms
+     ✓ addRoute + findRoute: /foo/:bar+/baz → /foo/a//b/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar+/baz → /foo//a/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar+/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo/a//baz 0ms
+     ✓ addRoute + findRoute: /foo/:bar*/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + findRoute: /:bar+ → /a//b 0ms
+     ✓ addRoute + findRoute: /:bar* → //a 0ms
+     ✓ addRoute + compileRouter: /foo/:bar → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo// 3ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo//baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo 0ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar? → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo{/:bar}? → /foo// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar/baz → /foo//baz 0ms
+     ✓ addRoute + compileRouter: /foo/pre-:bar → /foo/pre- 0ms
+     ✓ addRoute + compileRouter: /foo/:bar → /foo/a 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo/a/b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo//// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo//a 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo/a//b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+ → /foo/a// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo//a 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo/a// 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo/a//b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar* → /foo/a/b 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+/baz → /foo/a//b/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+/baz → /foo//a/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar+/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo/a//baz 0ms
+     ✓ addRoute + compileRouter: /foo/:bar*/baz → /foo/a/b/baz 0ms
+     ✓ addRoute + compileRouter: /:bar+ → /a//b 0ms
+     ✓ addRoute + compileRouter: /:bar* → //a 0ms
+     ↓ agrees with URLPattern
+   ✓ wpt urlpattern compatibility: unnamed captures (40)
+     ✓ routeToRegExp: /:_0 → /x 0ms
+     ✓ routeToRegExp: /:_0/* → /x/y 0ms
+     ↓ routeToRegExp: /a{/(\d+)}?/** → /a/x/y
+     ↓ routeToRegExp: /a{/(\d+)}?/** → /a/1/y
+     ↓ routeToRegExp: /x{(\d+)}?/* → /x/b
+     ✓ routeToRegExp: /a{/*}?/(\d+) → /a/1 0ms
+     ✓ routeToRegExp: /(\d+)/** → /1/b/c 0ms
+     ↓ routeToRegExp: /:a{(\d+)}?/* → /x1/b
+     ↓ routeToRegExp: /:a{(\d+)}?/* → /x/b
+     ↓ routeToRegExp: /:a{(\d+)}?/** → /x/b/c
+     ✓ routeToRegExp: /:a{(\d+)}?/*.png → /x/b.png 1ms
+     ✓ routeToRegExp: /{:foo}?(\d+)/* → /a1/b 0ms
+     ✓ routeToRegExp: /{:foo}?(\d+)/* → /1/b 0ms
+     ✓ addRoute + findRoute: /:_0 → /x 0ms
+     ✓ addRoute + findRoute: /:_0/* → /x/y 0ms
+     ✓ addRoute + findRoute: /a{/(\d+)}?/** → /a/x/y 0ms
+     ✓ addRoute + findRoute: /a{/(\d+)}?/** → /a/1/y 0ms
+     ✓ addRoute + findRoute: /x{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + findRoute: /a{/*}?/(\d+) → /a/1 0ms
+     ✓ addRoute + findRoute: /(\d+)/** → /1/b/c 0ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/* → /x1/b 0ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/** → /x/b/c 1ms
+     ✓ addRoute + findRoute: /:a{(\d+)}?/*.png → /x/b.png 0ms
+     ✓ addRoute + findRoute: /{:foo}?(\d+)/* → /a1/b 0ms
+     ✓ addRoute + findRoute: /{:foo}?(\d+)/* → /1/b 0ms
+     ✓ addRoute + compileRouter: /:_0 → /x 0ms
+     ✓ addRoute + compileRouter: /:_0/* → /x/y 0ms
+     ✓ addRoute + compileRouter: /a{/(\d+)}?/** → /a/x/y 0ms
+     ✓ addRoute + compileRouter: /a{/(\d+)}?/** → /a/1/y 0ms
+     ✓ addRoute + compileRouter: /x{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + compileRouter: /a{/*}?/(\d+) → /a/1 0ms
+     ✓ addRoute + compileRouter: /(\d+)/** → /1/b/c 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/* → /x1/b 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/* → /x/b 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/** → /x/b/c 0ms
+     ✓ addRoute + compileRouter: /:a{(\d+)}?/*.png → /x/b.png 0ms
+     ✓ addRoute + compileRouter: /{:foo}?(\d+)/* → /a1/b 0ms
+     ✓ addRoute + compileRouter: /{:foo}?(\d+)/* → /1/b 0ms
+     ↓ agrees with URLPattern
+ ❯ test/regexp.test.ts (489 tests | 8 failed | 3 skipped) 2909ms
+   ✓ routeToRegExp (153)
+     ✓ should convert route "/" to regex "^\/$" 4ms
+     ✓ should convert route "/path" to regex "^\/path\/?$" 5ms
+     ✓ should convert route "/path/:param" to regex "^\/path\/(?<param>[^/]+)\/?$" 2ms
+     ✓ should convert route "/path/*" to regex "^\/path(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))?\/?$" 3ms
+     ✓ should convert route "/path/get-:file.:ext" to regex "^\/path\/get-(?<file>[^/]+?)\.(?<ext>[^/]+?)\/?$" 1ms
+     ✓ should convert route "/path/:param1/:param2" to regex "^\/path\/(?<param1>[^/]+)\/(?<param2>[^/]+)\/?$" 0ms
+     ✓ should convert route "/path/*/foo" to regex "^\/path\/(?<_0>[\s\S]*)\/foo\/?$" 1ms
+     ✓ should convert route "/path//sub" to regex "^\/path\/\/sub\/?$" 0ms
+     ✓ should convert route "/path//:id" to regex "^\/path\/\/(?<id>[^/]+)\/?$" 1ms
+     ✓ should convert route "/path/*.png" to regex "^\/path\/(?<_0>[\s\S]*)\.png\/?$" 1ms
+     ✓ should convert route "/path/file-*.png" to regex "^\/path\/file-(?<_0>[\s\S]*)\.png\/?$" 1ms
+     ✓ should convert route "/path/**" to regex "^\/path(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))??\/?$" 1ms
+     ✓ should convert route "/base/**:path" to regex "^\/base\/(?<path>[^/]+(?:\/[^/]+)*)\/?$" 1ms
+     ✓ should convert route "/static%3Apath/\*/\*\*" to regex "^\/static%3Apath\/\*\/\*\*\/?$" 0ms
+     ✓ should convert route "/foo\.bar" to regex "^\/foo\.bar\/?$" 0ms
+     ✓ should convert route "/foo\bar" to regex "^\/foobar\/?$" 0ms
+     ✓ should convert route "/a\\b/c\*d/\?" to regex "^\/a\\b\/c\*d\/%3F\/?$" 0ms
+     ✓ should convert route "/a/x\\:y" to regex "^\/a\/x\\(?<y>[^/]+?)\/?$" 0ms
+     ✓ should convert route "/a/\(:x\)-\:y" to regex "^\/a\/\((?<x>[^/]+?)\)-:y\/?$" 1ms
+     ✓ should convert route "/a/:x\.json/\*-:y" to regex "^\/a\/(?<x>[^/]+?)\.json\/\*-(?<y>[^/]+?)\/?$" 0ms
+     ✓ should convert route "/**" to regex "^(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))??\/?$" 1ms
+     ✓ should convert route "/**:path" to regex "^\/(?<path>[^/]+(?:\/[^/]+)*)\/?$" 1ms
+     ✓ should convert route "/:path+" to regex "^\/(?<path>[^/]+(?:\/[^/]+)*)\/?$" 0ms
+     ✓ should convert route "/path/:id(\d+)" to regex "^\/path\/(?<id>\d+)\/?$" 1ms
+     ✓ should convert route "/path/:ext(png|jpg|gif)" to regex "^\/path\/(?<ext>png|jpg|gif)\/?$" 0ms
+     ✓ should convert route "/path/:version(v\d+)/:resource" to regex "^\/path\/(?<version>v\d+)\/(?<resource>[^/]+)\/?$" 0ms
+     ✓ should convert route "/path/:id?" to regex "^\/path(?:\/(?<id>[^/]+))?\/?$" 0ms
+     ✓ should convert route "/path/:id(\d+)?" to regex "^\/path(?:\/(?<id>\d+))?\/?$" 0ms
+     ✓ should convert route "/a{/(\d+)}?" to regex "^\/a(?:\/(?<_0>\d+))?\/?$" 1ms
+     ✓ should convert route "/{/(\d+)}?/." to regex "^\/(?:\/(?<_0>\d+))?\/\.\/?$" 1ms
+     ✓ should convert route "/:y{/(\d+)}?" to regex "^\/(?<y>[^/]+)(?:\/(?<_0>\d+))?\/?$" 0ms
+     ✓ should convert route "/path/:rest+" to regex "^\/path\/(?<rest>[^/]+(?:\/[^/]+)*)\/?$" 0ms
+     ✓ should convert route "/path/:rest*" to regex "^\/path(?:\/(?<rest>[^/]+(?:\/[^/]+)*))?\/?$" 0ms
+     ✓ should convert route "/path/(\d+)" to regex "^\/path\/(?<_0>\d+)\/?$" 0ms
+     ✓ should convert route "/path/(.*)" to regex "^\/path(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))?\/?$" 0ms
+     ✓ should convert route "/path/:x(.*)" to regex "^\/path(?:\/(?<x>(?:[\s\S]*[^/])?\/*?))?\/?$" 0ms
+     ✓ should convert route "/path/:x(.*)/foo" to regex "^\/path\/(?<x>[\s\S]*)\/foo\/?$" 0ms
+     ✓ should convert route "/path/x-:p(.*)" to regex "^\/path\/x-(?<p>(?:[\s\S]*[^/])?\/*?)\/?$" 0ms
+     ✓ should convert route "/path/(png|jpg|gif)" to regex "^\/path\/(?<_0>png|jpg|gif)\/?$" 0ms
+     ✓ should convert route "/book{s}?" to regex "^\/book(?:s)?\/?$" 0ms
+     ✓ should convert route "/blog/:slug(\d+\.\d+)" to regex "^\/blog\/(?<slug>\d+\.\d+)\/?$" 0ms
+     ✓ should convert route "/img/:name([a-z.]+)" to regex "^\/img\/(?<name>[a-z.]+)\/?$" 0ms
+     ✓ should convert route "/blog/:id(\d+){-:title}?" to regex "^\/blog\/(?<id>\d+)(?:-(?<title>[^/]+?))?\/?$" 0ms
+     ✓ should convert route "/:a{b}?" to regex "^\/(?<a>[^/]+?)(?:b)?\/?$" 0ms
+     ✓ should convert route "/:a{b}" to regex "^\/(?<a>[^/]+?)b\/?$" 0ms
+     ✓ should convert route "{/:a}?/b" to regex "^(?:\/(?<a>[^/]+))?\/b\/?$" 0ms
+     ✓ should convert route "{/:a}/b" to regex "^\/(?<a>[^/]+)\/b\/?$" 0ms
+     ✓ should convert route "{/*}?/b" to regex "^(?:\/(?<_0>[\s\S]*))?\/b\/?$" 1ms
+     ✓ should convert route "{a}?/b" to regex "^(?:\/a)?\/b\/?$" 0ms
+     ✓ should convert route "/:foo{}bar" to regex "^\/(?<foo>[^/]+?)bar\/?$" 0ms
+     ✓ should convert route "/c/{:a}b" to regex "^\/c\/(?<a>[^/]+?)b\/?$" 1ms
+     ✓ should convert route "/{:foo}(barbaz)" to regex "^\/(?<foo>[^/]+?)(?<_0>barbaz)\/?$" 0ms
+     ✓ should convert route "/{:foo}(\d+)" to regex "^\/(?<foo>[^/]+?)(?<_0>\d+)\/?$" 0ms
+     ✓ should convert route "/:foo{}(\d+)" to regex "^\/(?<foo>[^/]+?)(?<_0>\d+)\/?$" 0ms
+     ✓ should convert route "/{:foo}{(\d+)}" to regex "^\/(?<foo>[^/]+?)(?<_0>\d+)\/?$" 0ms
+     ✓ should convert route "/x/{:foo}?(\d+)" to regex "^\/x\/(?:(?<foo>[^/]+?))?(?<_0>\d+)\/?$" 1ms
+     ✓ should convert route "{:x}?(\d+)" to regex "^\/(?:(?<x>[^/]+?))?(?<_0>\d+)\/?$" 0ms
+     ✓ should convert route "/:foo{(\d+)}?" to regex "^\/(?<foo>[^/]+?)(?:(?<_0>\d+))?\/?$" 0ms
+     ✓ should convert route "/x/:a{-:b}?" to regex "^\/x\/(?<a>[^/]+?)(?:-(?<b>[^/]+?))?\/?$" 1ms
+     ✓ should convert route "/foo{/bar}?" to regex "^\/foo(?:\/bar)?\/?$" 0ms
+     ✓ should convert route "/users{/:id}?/posts/:post" to regex "^\/users(?:\/(?<id>[^/]+))?\/posts\/(?<post>[^/]+)\/?$" 1ms
+     ✓ should convert route "/a/:x(\d+){-:y}?/b" to regex "^\/a\/(?<x>\d+)(?:-(?<y>[^/]+?))?\/b\/?$" 1ms
+     ✓ should convert route "/files/:name{.:ext}?" to regex "^\/files\/(?<name>[^/]+?)(?:\.(?<ext>[^/]+?))?\/?$" 1ms
+     ✓ should convert route "/files/:name{.:ext}?/raw" to regex "^\/files\/(?<name>[^/]+?)(?:\.(?<ext>[^/]+?))?\/raw\/?$" 1ms
+     ✓ should convert route "/:a-:b" to regex "^\/(?<a>[^/]+?)-(?<b>[^/]+?)\/?$" 1ms
+     ✓ should convert route "/:name.:ext" to regex "^\/(?<name>[^/]+?)\.(?<ext>[^/]+?)\/?$" 0ms
+     ✓ should convert route "/:a:b" to regex "^\/(?<a>[^/]+?)(?<b>[^/]+?)\/?$" 0ms
+     ✓ should convert route "/:a-*" to regex "^\/(?<a>[^/]+?)-(?<_0>(?:[\s\S]*[^/])?\/*?)\/?$" 1ms
+     ✓ should convert route "/*-:a" to regex "^\/(?<_0>[\s\S]*)-(?<a>[^/]+?)\/?$" 0ms
+     ✓ should convert route "/pre-:x?" to regex "^\/pre-(?:(?<x>[^/]+?))?\/?$" 1ms
+     ✓ should convert route "/a/pre-:x(\d+)?" to regex "^\/a\/pre-(?:(?<x>\d+))?\/?$" 0ms
+     ✓ should convert route "/a/pre-:x?/b" to regex "^\/a\/pre-(?:(?<x>[^/]+?))?\/b\/?$" 0ms
+     ✓ should convert route "/a/:x-:y?" to regex "^\/a\/(?<x>[^/]+?)-(?:(?<y>[^/]+?))?\/?$" 0ms
+     ✓ should convert route "/f/*-:x?" to regex "^\/f\/(?<_0>[\s\S]*)-(?:(?<x>[^/]+?))?\/?$" 0ms
+     ✓ should convert route "/x/:a(\d+):b?" to regex "^\/x\/(?<a>\d+)(?:(?<b>[^/]+?))?\/?$" 0ms
+     ✓ should convert route "/:a:b?" to regex "^\/(?<a>[^/]+?)(?:(?<b>[^/]+?))?\/?$" 0ms
+     ✓ should convert route "/a/:a:b?/z" to regex "^\/a\/(?<a>[^/]+?)(?:(?<b>[^/]+?))?\/z\/?$" 0ms
+     ✓ should convert route "/:a:b(\d+)?" to regex "^\/(?<a>[^/]+?)(?:(?<b>\d+))?\/?$" 0ms
+     ✓ should convert route "/:id(\d+)-x{.png}?" to regex "^\/(?<id>\d+)-x(?:\.png)?\/?$" 0ms
+     ✓ should convert route "/img/:w(\d+)x:h(\d+){.png}?" to regex "^\/img\/(?<w>\d+)x(?<h>\d+)(?:\.png)?\/?$" 0ms
+     ✓ should convert route "/:a(png|jpg)-x{.gz}?" to regex "^\/(?<a>png|jpg)-x(?:\.gz)?\/?$" 0ms
+     ✓ should convert route "/:id(\d+)-x{-x}?" to regex "^\/(?<id>\d+)-x(?:-x)?\/?$" 0ms
+     ✓ should convert route "/:a(png|jpg)-x{-x}?" to regex "^\/(?<a>png|jpg)-x(?:-x)?\/?$" 0ms
+     ✓ should convert route "/*-x{.png}?" to regex "^\/(?<_0>[\s\S]*)-x(?:\.png)?\/?$" 0ms
+     ✓ should convert route "/blog/:id(\d+)-:slug?" to regex "^\/blog\/(?<id>\d+)-(?:(?<slug>[^/]+?))?\/?$" 0ms
+     ✓ should convert route "/a/:x.a{.a}?/m" to regex "^\/a\/(?<x>[^/]+?)\.a(?:\.a)?\/m\/?$" 0ms
+     ✓ should convert route "/a/{pre-:x}?" to regex "^\/a(?:\/pre-(?<x>[^/]+?))?\/?$" 0ms
+     ✓ should convert route "/api/:test-id" to regex "^\/api\/(?<test>[^/]+?)-id\/?$" 0ms
+     ✓ should convert route "/files/:file-name.json" to regex "^\/files\/(?<file>[^/]+?)-name\.json\/?$" 0ms
+     ✓ should convert route "/mix/:a-b.:a_b" to regex "^\/mix\/(?<a>[^/]+?)-b\.(?<a_b>[^/]+?)\/?$" 0ms
+     ✓ should convert route "/api/:test\-id" to regex "^\/api\/(?<test>[^/]+?)-id\/?$" 0ms
+     ✓ should convert route "/api/:__rou3_x" to regex "^\/api\/(?<__rou3_esc_____rou3__x>[^/]+)\/?$" 0ms
+     ✓ should convert route "/api/:__rou3_x?" to regex "^\/api(?:\/(?<__rou3_esc_____rou3__x>[^/]+))?\/?$" 0ms
+     ✓ should convert route "/api/**:__rou3_x" to regex "^\/api\/(?<__rou3_esc_____rou3__x>[^/]+(?:\/[^/]+)*)\/?$" 1ms
+     ✓ should convert route "/run/:__rou3_esc_a.:__rou3_unnamed_1.*" to regex "^\/run\/(?<__rou3_esc_____rou3__esc__a>[^/]+?)\.(?<__rou3_esc_____rou3__unnamed__1>[^/]+?)\.(?<_0>(?:[\s\S]*[^/])?\/*?)\/?$" 1ms
+     ✓ should convert route "/blog/:year-:month" to regex "^\/blog\/(?<year>[^/]+?)-(?<month>[^/]+?)\/?$" 1ms
+     ✓ should convert route "/a/:x-" to regex "^\/a\/(?<x>[^/]+?)-\/?$" 1ms
+     ✓ should convert route "/a/pre-:x\-suf" to regex "^\/a\/pre-(?<x>[^/]+?)-suf\/?$" 0ms
+     ✓ should convert route "/path/:id/:tab?" to regex "^\/path\/(?<id>[^/]+)(?:\/(?<tab>[^/]+))?\/?$" 0ms
+     ✓ should convert route "/users/:org/:id/:tab?" to regex "^\/users\/(?<org>[^/]+)\/(?<id>[^/]+)(?:\/(?<tab>[^/]+))?\/?$" 0ms
+     ✓ should convert route "/users/:id/*" to regex "^\/users\/(?<id>[^/]+)(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))?\/?$" 0ms
+     ✓ should convert route "/users/:id/**" to regex "^\/users\/(?<id>[^/]+)(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))??\/?$" 0ms
+     ✓ should convert route "/docs/:lang/:page*" to regex "^\/docs\/(?<lang>[^/]+)(?:\/(?<page>[^/]+(?:\/[^/]+)*))?\/?$" 0ms
+     ✓ should convert route "/posts/:year/:month?/:day?" to regex "^\/posts\/(?<year>[^/]+)(?:\/(?<month>[^/]+)(?:\/(?<day>[^/]+))?)?\/?$" 0ms
+     ✓ should convert route "/a/:x?/:y?" to regex "^\/a(?:\/(?<x>[^/]+)(?:\/(?<y>[^/]+))?)?\/?$" 1ms
+     ✓ should convert route "/a/:x?/*" to regex "^\/a(?:\/(?<x>[^/]+))?(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))?\/?$" 1ms
+     ✓ should convert route "/a//*" to regex "^\/a\/\/(?<_0>(?:[\s\S]*[^/])?\/*?)\/?$" 0ms
+     ✓ should convert route "/path{/sub/:id}?" to regex "^\/path(?:\/sub\/(?<id>[^/]+))?\/?$" 0ms
+     ✓ should convert route "/path{/sub/:id/*}?" to regex "^\/path(?:\/sub\/(?<id>[^/]+)(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))?)?\/?$" 0ms
+     ✓ should convert route "/path/:id(\d*)" to regex "^\/path\/(?<id>\d*)(?:(?<=\/)\/|(?<!\/)\/?)$" 1ms
+     ✓ should convert route "/files/:name([^.]+)" to regex "^\/files\/(?<name>[^.]+)(?:(?<=\/)\/|(?<!\/)\/?)$" 1ms
+     ✓ should convert route "/path/:x(\S+)?" to regex "^\/path(?:\/(?<x>\S+))?(?:(?<=\/)\/|(?<!\/)\/?)$" 1ms
+     ✓ should convert route "/path/:file(.+\.zip)" to regex "^\/path\/(?<file>.+\.zip)\/?$" 0ms
+     ✓ should convert route "/:path*" to regex "^(?:\/(?<path>[^/]+(?:\/[^/]+)*))?\/?$" 0ms
+     ✓ should convert route "/path{/sub/**}?" to regex "^\/path(?:\/sub(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))??)?\/?$" 0ms
+     ✓ should convert route "/path{/sub/:rest*}?" to regex "^\/path(?:\/sub(?:\/(?<rest>[^/]+(?:\/[^/]+)*))?)?\/?$" 1ms
+     ✓ should convert route "/path{/sub/*}?" to regex "^\/path(?:\/sub(?:\/(?<_0>(?:[\s\S]*[^/])?\/*?))?)?\/?$" 1ms
+     ✓ should convert route "/path{/sub/:id?}?" to regex "^\/path(?:\/sub(?:\/(?<id>[^/]+))?)?\/?$" 0ms
+     ✓ should convert route "/path{/:rest*}?" to regex "^\/path(?:\/(?<rest>[^/]+(?:\/[^/]+)*))?\/?$" 0ms
+     ✓ should convert route "/**/_payload.json" to regex "^(?:\/(?<_0>[\s\S]*))?\/_payload\.json\/?$" 1ms
+     ✓ should convert route "/path/**/suffix" to regex "^\/path(?:\/(?<_0>[\s\S]*))?\/suffix\/?$" 1ms
+     ✓ should convert route "/base/**:path/suffix" to regex "^\/base\/(?<path>[^/]+(?:\/[^/]+)*)\/suffix\/?$" 0ms
+     ✓ should convert route "/a/**/b{.json}?" to regex "^\/a(?:\/(?<_0>[\s\S]*))?\/b(?:\.json)?\/?$" 1ms
+     ✓ should convert route "/path/:rest+/suffix" to regex "^\/path\/(?<rest>[^/]+(?:\/[^/]+)*)\/suffix\/?$" 0ms
+     ✓ should convert route "/path/:rest*/suffix" to regex "^\/path(?:\/(?<rest>[^/]+(?:\/[^/]+)*))??\/suffix\/?$" 0ms
+     ✓ should convert route "/path/:rest+/meta{.json}?" to regex "^\/path\/(?<rest>[^/]+(?:\/[^/]+)*)\/meta(?:\.json)?\/?$" 0ms
+     ✓ should convert route "/**/:name.png" to regex "^(?:\/(?<_0>[\s\S]*))?\/(?<name>[^/]+?)\.png\/?$" 1ms
+     ✓ should convert route "/:id/**/:file(\w+).json" to regex "^\/(?<id>[^/]+)(?:\/(?<_0>[\s\S]*))?\/(?<file>\w+)\.json\/?$" 0ms
+     ✓ should convert route "/**.md" to regex "^\/(?<_0>[\s\S]*)\.md\/?$" 0ms
+     ✓ should convert route "/blog/**.json" to regex "^\/blog\/(?<_0>[\s\S]*)\.json\/?$" 0ms
+     ✓ should convert route "/**/:file" to regex "^(?:\/(?<_0>[\s\S]*))?\/(?<file>[^/]+)\/?$" 0ms
+     ✓ should convert route "/a/**/:page?" to regex "^\/a(?:\/(?<_0>[\s\S]*?))??(?:\/(?<page>[^/]+))?\/?$" 0ms
+     ✓ should convert route "/a/**/:n(\d+)?" to regex "^\/a(?:\/(?<_0>[\s\S]*?))??(?:\/(?<n>\d+))?\/?$" 1ms
+     ✓ should convert route "/a/**:r/:y?" to regex "^\/a\/(?<r>[^/]+(?:\/[^/]+)*?)(?:\/(?<y>[^/]+))?\/?$" 1ms
+     ✓ should convert route "/café/:id-é" to regex "^\/caf%C3%A9\/(?<id>[^/]+?)-%C3%A9\/?$" 0ms
+     ✓ should convert route "/a\{b\} \?^/:x(é)" to regex "^\/a%7Bb%7D%20%3F%5E\/(?<x>é)\/?$" 1ms
+     ✓ should convert route "/100%/caf{é}?" to regex "^\/100%\/caf(?:%C3%A9)?\/?$" 0ms
+     ✓ matches exactly the paths findRoute matches 905ms
+     ✓ reads `{:e}?` as `:e?` past escaped braces and constraint quantifiers 23ms
+     ✓ reads escapes like findRoute 60ms
+     ✓ matches like findRoute for escaped modifiers and literal regex chars 2ms
+     ✓ over-matches only for constraints that can match `/` 8ms
+     ✓ matches what findRoute matches for a `*` after an optional param 28ms
+     ✓ matches and captures a `(.*)` / `:name(.*)` like findRoute 29ms
+     ✓ matches line terminators in catch-alls like findRoute 2ms
+     ✓ keeps the stripped trailing slash out of slash-capable constraints 5ms
+     ✓ captures what findRoute captures 1439ms
+     ✓ tokenizes JS character classes in constraints 1ms
+     ✓ keys `**` apart from a param named `_` 1ms
+     ✓ does not emit duplicate named capture groups 3ms
+     ✓ known fallback routes emit duplicate named capture groups 1ms
+     ✓ emits look-arounds only in LOOKBEHIND_ROUTES / LOOKAHEAD_ROUTES 3ms
+     ✓ pins the sweep patterns RE2 engines reject 87ms
+   ✓ regex-body scans (3)
+     ✓ treats anchors and word boundaries as zero-width 0ms
+     ✓ assumes backreferences and unparseable atoms can end in a slash 0ms
+     ✓ assumes an unparseable fragment can be empty 0ms
+   ✓ routeToRegExp: more than one `**` (21)
+     ✓ /**/** throws like addRoute 0ms
+     ✓ /*/x/* throws like addRoute 0ms
+     ✓ /*/** throws like addRoute 0ms
+     ✓ /**/* throws like addRoute 0ms
+     ✓ /*** throws like addRoute 0ms
+     ✓ /*/:p+ throws like addRoute 0ms
+     ✓ /a/:x*/* throws like addRoute 0ms
+     ✓ /file-*-*.png throws like addRoute 0ms
+     ✓ /**/*.png throws like addRoute 0ms
+     ✓ /*.png/* throws like addRoute 0ms
+     ✓ /a/**/b/**:x throws like addRoute 0ms
+     ✓ /a/:x+/b/:y+ throws like addRoute 0ms
+     ✓ /**/a/:x* throws like addRoute 0ms
+     ✓ /a/:x*/** throws like addRoute 0ms
+     ✓ /a/**/:y+ throws like addRoute 0ms
+     ✓ /**.md/** throws like addRoute 0ms
+     ✓ /x/:seg*/old/** throws like addRoute 0ms
+     ✓ /a/*/:y?/:x* throws like addRoute 0ms
+     ✓ /x/:seg+/old/** throws like addRoute 0ms
+     ✓ /x{/y}?/:seg+/old/** throws like addRoute 0ms
+     ✓ /\:x/:seg+/:rest+ throws like addRoute 0ms
+   ✓ routeToRegExp: a `(` that does not close in its segment (23)
+     ✓ /admin/:id([^/]+) throws like addRoute 0ms
+     ✓ /a/:x(b/c) throws like addRoute 0ms
+     ✓ /a/(x|/y)/z throws like addRoute 0ms
+     ✓ /a/:x([/])? throws like addRoute 0ms
+     ✓ /a/:x(\/) throws like addRoute 0ms
+     ✓ /a/:x(\d+)/:y(a/b) throws like addRoute 0ms
+     ✓ /a{/:x([^/]+)}? throws like addRoute 0ms
+     ✓ /a/:x((b|/c)) throws like addRoute 0ms
+     ✓ /files/(2024 throws like addRoute 0ms
+     ✓ /a(b throws like addRoute 0ms
+     ✓ /a/:x(\d+ throws like addRoute 0ms
+     ✓ /a/:x([a-z] throws like addRoute 0ms
+     ✓ /a/((b) throws like addRoute 0ms
+     ✓ /files/(2024/x throws like addRoute 0ms
+     ✓ /a/(b/(c) throws like addRoute 0ms
+     ✓ /a{/(b}? throws like addRoute 0ms
+     ✓ /a/:x(\d+)/b is accepted 0ms
+     ✓ /a/(\d+)/(b|c) is accepted 0ms
+     ✓ /a{/:x(\d+)}?/b is accepted 0ms
+     ✓ /a\(/b is accepted 0ms
+     ✓ /a/\(x/y\) is accepted 0ms
+     ✓ /a\(b is accepted 0ms
+     ✓ /a)b is accepted 0ms
+   ✓ a `--` / `&&` in a constraint class (3)
+     ✓ /([[a-z]--a]) throws 0ms
+     ✓ /([\d&&[0-1]]) throws 0ms
+     ✓ /a/:x([a\]--b]) throws 0ms
+   ❯ reserved pattern syntax (231)
+     ✓ {/a}?b throws 1ms
+     ✓ {/:a}?.png throws 0ms
+     ✓ {/a}?{.json}? throws 0ms
+     ✓ /a/:x(\d+)+ throws 0ms
+     ✓ /a/:x(\d+)* throws 0ms
+     ✓ /a/:x(\d+)+/b throws 0ms
+     ✓ /a/pre-:x+ throws 0ms
+     ✓ /a/pre-:x* throws 0ms
+     ✓ /a/:x.:y+ throws 7ms
+     ✓ /a/(\d+)+ throws 2ms
+     ✓ /a/(\d+)* throws 0ms
+     ✓ /a/(\d+)? throws 0ms
+     ✓ /a/x(\d+)?y throws 0ms
+     ✓ /a/(.*)? throws 2ms
+     ✓ /a/(.*)+ throws 0ms
+     ✓ /a/(.*)* throws 0ms
+     ✓ /a/:x(.*)? throws 0ms
+     ✓ /a/:x(.*)+ throws 0ms
+     ✓ /a/:x(.*)* throws 0ms
+     ✓ /a/**:x(\d+) throws 0ms
+     ✓ /a/**:x:y throws 1ms
+     ✓ /a/**:x.json throws 0ms
+     ✓ /a/: throws 2ms
+     ✓ /a/**: throws 0ms
+     ✓ /a/x: throws 0ms
+     ✓ /a/:é throws 1ms
+     ✓ /a/:(\d+) throws 0ms
+     ✓ /a/:-x throws 0ms
+     ✓ /a/**:x- throws 0ms
+     ✓ /a/:x-? throws 0ms
+     ✓ /api/:test-id? throws 0ms
+     ✓ /api/:test-id+ throws 0ms
+     ✓ /api/**:test-id throws 0ms
+     ✓ /:café throws 0ms
+     ✓ /a/:xé.png throws 1ms
+     ✓ /a/:x(\d+)/:y  throws 11ms
+     ✓ /a/**:café throws 0ms
+     ✓ /a/:x🚲 throws 0ms
+     ✓ /a/:🚲 throws 0ms
+     ✓ /a/:id$ throws 0ms
+     ✓ /a/:x$.png throws 0ms
+     ✓ /a/:x$? throws 0ms
+     ✓ /a/pre-:x$ throws 0ms
+     ✓ /:$x throws 0ms
+     ✓ /:0 throws 1ms
+     ✓ /:1st throws 1ms
+     ✓ /a/:0.txt throws 0ms
+     ✓ /a/:0? throws 2ms
+     ✓ /a/:0+ throws 0ms
+     ✓ /a/**:0 throws 0ms
+     ✓ /a/pre-:1(\d+) throws 0ms
+     ✓ /:x((a)) throws 0ms
+     ✓ /a/((b)c) throws 0ms
+     ✓ /:x((?<x>a)) throws 0ms
+     ✓ /:n/:x((?<n>a)) throws 0ms
+     ✓ /(a)/:x((?<_0>b)) throws 0ms
+     ✓ /a/:x(a(?<n>b)c) throws 0ms
+     ✓ /a/((?<n>b)c) throws 0ms
+     ✓ /a/:x((?:a)|(b)) throws 0ms
+     ✓ /a/:x((?:(a))) throws 0ms
+     ✓ /a/x((b))y throws 0ms
+     ✓ /foo? throws 1ms
+     ✓ /a/b?/c throws 0ms
+     ✓ /a/what? throws 0ms
+     ✓ /a/b?c throws 0ms
+     ✓ /a//\:x? throws 0ms
+     ✓ /a/*/\:x? throws 0ms
+     ✓ /a/\\? throws 0ms
+     ✓ /a{/b}?/c? throws 0ms
+     ✓ /**/b? throws 0ms
+     ✓ /a**b throws 0ms
+     ✓ /a/x** throws 0ms
+     ✓ /a/x**y throws 0ms
+     ✓ /a/*.** throws 0ms
+     ✓ /a/:x.** throws 0ms
+     ✓ /a/x*** throws 0ms
+     ✓ /a/**x** throws 0ms
+     ✓ /a/**? throws 0ms
+     ✓ /a/**+ throws 1ms
+     ✓ /a/*? throws 0ms
+     ✓ /a/*+ throws 0ms
+     ✓ /a/:x?? throws 0ms
+     ✓ /a/:x?+ throws 0ms
+     ✓ /a/:x+? throws 0ms
+     ✓ /a/:x.png? throws 0ms
+     ✓ /a/:x+b throws 0ms
+     ✓ /a/:x*.png throws 0ms
+     ✓ /a/:x(\d+)?.png throws 0ms
+     ✓ /p/**:i? throws 0ms
+     ✓ /p/**:i?/b throws 0ms
+     ✓ /a/{b}+ throws 0ms
+     ✓ /a/{b}* throws 0ms
+     ✓ /a{/b}+ throws 0ms
+     ✓ /a/:x{-:y}* throws 0ms
+     ✓ /a/{b throws 0ms
+     ✓ /a/b} throws 0ms
+     ✓ /a/{b}} throws 0ms
+     ✓ /a/{{b}} throws 0ms
+     ✓ /a/{{b}?}? throws 0ms
+     ✓ /a{/b{/c}?}? throws 0ms
+     ✓ /a/() throws 0ms
+     ✓ /a/:x() throws 0ms
+     ✓ /a/(?<n>x) throws 0ms
+     ✓ /a/(?:x) throws 0ms
+     ✓ /a/:x(?:a|b) throws 0ms
+     ✓ /a/x(?=y) throws 0ms
+     ✓ /foo\/bar throws 0ms
+     ✓ /a/:x\/b throws 0ms
+     ✓ /a\ throws 0ms
+     ✓ /a/\\\ throws 0ms
+     ✓ /:x(^a)/b throws 0ms
+     ✓ /:x(a$)/b throws 0ms
+     ✓ /a/(^a|b) throws 0ms
+     ✓ /a/:x((^a)) throws 0ms
+     ✓ /a/:x(a(?=b)) throws 0ms
+     ✓ /a/:x(a(?!b)) throws 0ms
+     ✓ /a/:x((?<=a)b) throws 0ms
+     ✓ /a/:x((?<!a)b) throws 0ms
+     ✓ /:a/:b(x)(\1) throws 0ms
+     ✓ /:a/((x)\2) throws 0ms
+     ✓ /a/:x((a)\1) throws 0ms
+     ✓ /([[a-z]--a]) throws 0ms
+     ✓ /([\d&&[0-1]]) throws 0ms
+     ✓ /a/:x([a-z--a]) throws 0ms
+     ✓ /a/:x([\w&&b]) throws 0ms
+     ✓ /a/x([a&&b])y throws 0ms
+     ✓ /a/:x([[a]&&[b]]) throws 0ms
+     ✓ /a/:x([^[a]--b]) throws 0ms
+     ✓ /a/:x((?:[a--b])) throws 0ms
+     ✓ /a/:x([a\]--b]) throws 0ms
+     ✓ /a/:x([\[--b]) throws 0ms
+     ✓ /a/:x([\\--]) throws 0ms
+     ✓ /a/:x(\d+)/:y([[a]--b]) throws 0ms
+     ✓ /a/{:x}{*} throws 0ms
+     ✓ /a/{:x}?* throws 0ms
+     ✓ /a/:x{}?* throws 0ms
+     ✓ /a/{:x}{?} throws 0ms
+     ✓ /a/{:x}{+} throws 0ms
+     ✓ /a/{pre-:x}{*} throws 0ms
+     ✓ /a/{:x}(y)? throws 0ms
+     ✓ /a/{:x(\d+)}{?} throws 0ms
+     ✓ /a/:x(\d+){?} throws 0ms
+     ✓ /a/{(\d+)}{+} throws 0ms
+     ✓ /a/{*}{*} throws 0ms
+     ✓ /a/*{*} throws 0ms
+     ✓ /a/b-*{*} throws 0ms
+     ✓ /a/**:￿x throws 0ms
+     ✓ /a/�0x throws 0ms
+     ✓ /a/￾x throws 0ms
+     ✓ /a/:x￿ throws 0ms
+     × /a	b throws 7ms
+     × /a/
+ throws 0ms
+     × //a throws 0ms
+     × /a/\	b throws 0ms
+     × /a/:x-
+ throws 1ms
+     × /a/{	}? throws 0ms
+     × /a/:x(a	b) throws 0ms
+     × /a/() throws 0ms
+     ✓ /a/:x(\d+)? is accepted 0ms
+     ✓ /a/:x(\d+)?/b is accepted 0ms
+     ✓ /a/:x? is accepted 0ms
+     ✓ /a/:x+ is accepted 0ms
+     ✓ /a/:x*/b is accepted 0ms
+     ✓ /a/pre-:x? is accepted 0ms
+     ✓ /a/:x((?:a|b)) is accepted 0ms
+     ✓ /a/:x(\d{2}) is accepted 0ms
+     ✓ /a/:x(a{1,2}){-:y}? is accepted 0ms
+     ✓ /a/**:x/b is accepted 0ms
+     ✓ /a{/**:x}? is accepted 0ms
+     ✓ /a/**{.md}? is accepted 0ms
+     ✓ /a/*.png is accepted 0ms
+     ✓ /a/file-*.png is accepted 0ms
+     ✓ /a/:x-* is accepted 0ms
+     ✓ /a/(\d+)/(a|b) is accepted 0ms
+     ✓ /a/*/:x is accepted 0ms
+     ✓ /v1/:id:cancel is accepted 0ms
+     ✓ /c++/* is accepted 0ms
+     ✓ /a/what\? is accepted 0ms
+     ✓ /a/:v2 is accepted 0ms
+     ✓ /a/:_0 is accepted 0ms
+     ✓ /a/:caf\é is accepted 0ms
+     ✓ /a/:x\-id is accepted 0ms
+     ✓ /a/:test-id is accepted 0ms
+     ✓ /a/:x((?:a)) is accepted 2ms
+     ✓ /a/((?:b)c) is accepted 0ms
+     ✓ /a/:x((?:a)|(?:b)) is accepted 0ms
+     ✓ /a/:x((?:(?:a))) is accepted 0ms
+     ✓ /a/:x((?:a|b)c) is accepted 0ms
+     ✓ /a/*b is accepted 0ms
+     ✓ /a\*\*b is accepted 0ms
+     ✓ /a/\** is accepted 0ms
+     ✓ /**.md is accepted 0ms
+     ✓ /a/{b}?/{c} is accepted 0ms
+     ✓ /a/{} is accepted 0ms
+     ✓ /a/\{b is accepted 0ms
+     ✓ /a/b\} is accepted 0ms
+     ✓ /a/\{\{b\}\} is accepted 0ms
+     ✓ /a/\: is accepted 0ms
+     ✓ /a/x\:/:y is accepted 0ms
+     ✓ /a/:x\? is accepted 0ms
+     ✓ /a/*\+ is accepted 0ms
+     ✓ /a)b is accepted 0ms
+     ✓ /a\\/b is accepted 0ms
+     ✓ /a/:x\\ is accepted 0ms
+     ✓ /a/:x([^a]) is accepted 0ms
+     ✓ /a/:x([$^]) is accepted 0ms
+     ✓ /a/:x(\^a\$) is accepted 0ms
+     ✓ /a/:x(a\\) is accepted 0ms
+     ✓ /a/:x(a|(?:b)) is accepted 0ms
+     ✓ /a/:x(\(?=a) is accepted 0ms
+     ✓ /a/:x(\\?=a) is accepted 0ms
+     ✓ /a/:x(\\1) is accepted 0ms
+     ✓ /a/:x([\]$]) is accepted 0ms
+     ✓ /a/:x(a--b) is accepted 0ms
+     ✓ /a/:x(a&&b) is accepted 0ms
+     ✓ /a/:x([a-z]--) is accepted 0ms
+     ✓ /a/:x([a]&&[b]) is accepted 0ms
+     ✓ /a/:x([a\-\-b]) is accepted 0ms
+     ✓ /a/:x([a\--b]) is accepted 0ms
+     ✓ /a/:x([a\&\&b]) is accepted 0ms
+     ✓ /a/:x([\[]--b) is accepted 0ms
+     ✓ /a/:x(\[a--b\]) is accepted 0ms
+     ✓ /a--b/&& is accepted 0ms
+     ✓ /a/[x--y]/:z is accepted 0ms
+     ✓ /a/[x&&y]-:z is accepted 0ms
+     ✓ /a%09b/%0A is accepted 0ms
+     ✓ /a/:x(a\tb) is accepted 0ms
+     ✓ /a/(\r\n) is accepted 0ms
+     ✓ points a misplaced modifier at `:name` and at escaping 1ms
+     ✓ names the param a `$` or non-ASCII char would extend 0ms
+     ✓ keeps escaped braces literal (percent-encoded like URLPattern) 0ms
+   ✓ routeToRegExp: duplicate param names (26)
+     ✓ rejects /files/:path/**:path 0ms
+     ✓ rejects /a/:x/:x+ 0ms
+     ✓ rejects /u/:id/:id 0ms
+     ✓ rejects /a/:id(\d+)/:id 0ms
+     ✓ rejects /a/:x/:x? 0ms
+     ✓ rejects /a/:x/:x* 0ms
+     ✓ rejects /a/:x/:x(\d+)? 0ms
+     ✓ rejects /a/:x.:x 0ms
+     ✓ rejects /a/:x(\d+).:x 0ms
+     ✓ rejects /a/:x/p.:x 0ms
+     ✓ rejects /a/:x{/b/:x}? 0ms
+     ✓ rejects /a/:x(\d+){-:x}? 0ms
+     ✓ rejects /a{/:x}?/:x 0ms
+     ✓ rejects /a/:_/** 0ms
+     ✓ rejects /a/**/:_ 0ms
+     ✓ accepts /media/*{.webp}? 0ms
+     ✓ accepts /files/*{.:ext}?/raw 0ms
+     ✓ accepts /*-x{-x}? 0ms
+     ✓ accepts /docs/{v2}?/:page? 0ms
+     ✓ accepts /media/:name{.webp}? 0ms
+     ✓ accepts /a/(\d+)/* 0ms
+     ✓ accepts /a/(\d+)/(\d+) 0ms
+     ✓ accepts /a/(\d+)/b/*.png/(\d+) 0ms
+     ✓ accepts /w/:_0/* 0ms
+     ✓ accepts /a/:_0/** 0ms
+     ✓ accepts /a/(\d+)/** 1ms
+   ✓ routeToRegExp: engines without duplicate named groups (17)
+     ✓ /media/*{.webp}? throws a rou3: error (simulated engine) 0ms
+     ✓ /a{/:x}?{/:y}? throws a rou3: error (simulated engine) 0ms
+     ✓ /files/*{.:ext}?/raw throws a rou3: error (simulated engine) 0ms
+     ✓ /media/*{.webp}? throws a rou3: error 0ms
+     ✓ /a{/:x}?{/:y}? throws a rou3: error 0ms
+     ✓ /files/*{.:ext}?/raw throws a rou3: error 0ms
+     ↓ /media/*{.webp}? compiles
+     ↓ /a{/:x}?{/:y}? compiles
+     ↓ /files/*{.:ext}?/raw compiles
+     ✓ /x-*/{b}? inlines a lazy `*` 0ms
+     ✓ /a/x-*{/b}? inlines a lazy `*` 0ms
+     ✓ /a/*{/b}? inlines a lazy `*` 0ms
+     ✓ /a/*/{b}? inlines a lazy `*` 0ms
+     ✓ /*/{b}? inlines a lazy `*` 0ms
+     ✓ /a/*{/b/c%}? inlines a lazy `*` 0ms
+     ✓ /a//*{/b}? inlines a lazy `*` 0ms
+     ✓ //*/{b}? inlines a lazy `*` 0ms
+   ✓ routeToRegExp: optional group before more of the route (#213) (12)
+     ✓ /files/:name{.:ext}? routes like findRoute 4ms
+     ✓ /users{/:id}?/posts/:post routes like findRoute 8ms
+     ✓ /a/:x(\d+){-:y}?/b routes like findRoute 9ms
+     ✓ /api/:v{/beta}?/:id routes like findRoute 11ms
+     ✓ /a/:x/{b}?/:y routes like findRoute 4ms
+     ✓ /:lang{.:region}?/:page routes like findRoute 7ms
+     ✓ /users/:id([\w.]+){.json}?/edit routes like findRoute 8ms
+     ✓ /a/:x([a-z-]+){-:y}?/b routes like findRoute 7ms
+     ✓ /a/:x(\w+){s}?/b routes like findRoute 7ms
+     ✓ /a/:x(\d+){1}?/b routes like findRoute 12ms
+     ✓ /a/:x(png|jpg){g}?/b routes like findRoute 29ms
+     ✓ /f/:x.a{.a}?/m routes like findRoute 26ms
+ ❯ test/regexp-to-route.test.ts (197 tests | 1 failed) 2956ms
+   ❯ regExpToRoute (197)
+     ✓ round-trips "/" 16ms
+     ✓ round-trips "/path" 12ms
+     ✓ round-trips "/path/:param" 17ms
+     ✓ round-trips "/path/*" 20ms
+     ✓ round-trips "/path/get-:file.:ext" 8ms
+     ✓ round-trips "/path/:param1/:param2" 5ms
+     ✓ round-trips "/path/*/foo" 7ms
+     ✓ round-trips "/path//sub" 7ms
+     ✓ round-trips "/path//:id" 6ms
+     ✓ round-trips "/path/*.png" 13ms
+     ✓ round-trips "/path/file-*.png" 15ms
+     ✓ round-trips "/path/**" 27ms
+     ✓ round-trips "/base/**:path" 5ms
+     ✓ round-trips "/static%3Apath/\*/\*\*" 13ms
+     ✓ round-trips "/foo\.bar" 4ms
+     ✓ round-trips "/foo\bar" 4ms
+     ✓ round-trips "/a\\b/c\*d/\?" 5ms
+     ✓ round-trips "/a/x\\:y" 4ms
+     ✓ round-trips "/a/\(:x\)-\:y" 5ms
+     ✓ round-trips "/a/:x\.json/\*-:y" 14ms
+     ✓ round-trips "/**" 13ms
+     ✓ round-trips "/**:path" 8ms
+     ✓ round-trips "/:path+" 4ms
+     ✓ round-trips "/path/:id(\d+)" 5ms
+     ✓ round-trips "/path/:ext(png|jpg|gif)" 5ms
+     ✓ round-trips "/path/:version(v\d+)/:resource" 5ms
+     ✓ round-trips "/path/:id?" 3ms
+     ✓ round-trips "/path/:id(\d+)?" 7ms
+     ✓ round-trips "/a{/(\d+)}?" 4ms
+     ✓ round-trips "/{/(\d+)}?/." 2ms
+     ✓ round-trips "/:y{/(\d+)}?" 2ms
+     ✓ round-trips "/path/:rest+" 8ms
+     ✓ round-trips "/path/:rest*" 5ms
+     ✓ round-trips "/path/(\d+)" 5ms
+     ✓ round-trips "/path/(.*)" 7ms
+     ✓ round-trips "/path/:x(.*)" 5ms
+     ✓ round-trips "/path/:x(.*)/foo" 3ms
+     ✓ round-trips "/path/x-:p(.*)" 6ms
+     ✓ round-trips "/path/(png|jpg|gif)" 3ms
+     ✓ round-trips "/book{s}?" 4ms
+     ✓ round-trips "/blog/:slug(\d+\.\d+)" 4ms
+     ✓ round-trips "/img/:name([a-z.]+)" 5ms
+     ✓ round-trips "/blog/:id(\d+){-:title}?" 6ms
+     ✓ round-trips "/:a{b}?" 3ms
+     ✓ round-trips "/:a{b}" 2ms
+     ✓ round-trips "{/:a}?/b" 1ms
+     ✓ round-trips "{/:a}/b" 1ms
+     ✓ round-trips "{/*}?/b" 0ms
+     ✓ round-trips "{a}?/b" 1ms
+     ✓ round-trips "/:foo{}bar" 1ms
+     ✓ round-trips "/c/{:a}b" 5ms
+     ✓ round-trips "/{:foo}(barbaz)" 1ms
+     ✓ round-trips "/{:foo}(\d+)" 1ms
+     ✓ round-trips "/:foo{}(\d+)" 1ms
+     ✓ round-trips "/{:foo}{(\d+)}" 1ms
+     ✓ round-trips "/x/{:foo}?(\d+)" 3ms
+     ✓ round-trips "{:x}?(\d+)" 1ms
+     ✓ round-trips "/:foo{(\d+)}?" 1ms
+     ✓ round-trips "/x/:a{-:b}?" 5ms
+     ✓ round-trips "/foo{/bar}?" 6ms
+     ✓ round-trips "/users{/:id}?/posts/:post" 3ms
+     ✓ round-trips "/a/:x(\d+){-:y}?/b" 4ms
+     ✓ round-trips "/files/:name{.:ext}?" 6ms
+     ✓ round-trips "/files/:name{.:ext}?/raw" 4ms
+     ✓ round-trips "/:a-:b" 1ms
+     ✓ round-trips "/:name.:ext" 1ms
+     ✓ round-trips "/:a:b" 1ms
+     ✓ round-trips "/:a-*" 2ms
+     ✓ round-trips "/*-:a" 2ms
+     ✓ round-trips "/pre-:x?" 3ms
+     ✓ round-trips "/a/pre-:x(\d+)?" 3ms
+     ✓ round-trips "/a/pre-:x?/b" 3ms
+     ✓ round-trips "/a/:x-:y?" 2ms
+     ✓ round-trips "/f/*-:x?" 5ms
+     ✓ round-trips "/x/:a(\d+):b?" 2ms
+     ✓ round-trips "/:a:b?" 1ms
+     ✓ round-trips "/a/:a:b?/z" 2ms
+     ✓ round-trips "/:a:b(\d+)?" 2ms
+     ✓ round-trips "/:id(\d+)-x{.png}?" 1ms
+     ✓ round-trips "/img/:w(\d+)x:h(\d+){.png}?" 6ms
+     ✓ round-trips "/:a(png|jpg)-x{.gz}?" 3ms
+     ✓ round-trips "/:id(\d+)-x{-x}?" 1ms
+     ✓ round-trips "/:a(png|jpg)-x{-x}?" 2ms
+     ✓ round-trips "/*-x{.png}?" 4ms
+     ✓ round-trips "/blog/:id(\d+)-:slug?" 4ms
+     ✓ round-trips "/a/:x.a{.a}?/m" 2ms
+     ✓ round-trips "/a/{pre-:x}?" 2ms
+     ✓ round-trips "/api/:test-id" 3ms
+     ✓ round-trips "/files/:file-name.json" 5ms
+     ✓ round-trips "/mix/:a-b.:a_b" 3ms
+     ✓ round-trips "/api/:test\-id" 3ms
+     ✓ round-trips "/api/:__rou3_x" 4ms
+     ✓ round-trips "/api/:__rou3_x?" 4ms
+     ✓ round-trips "/api/**:__rou3_x" 4ms
+     ✓ round-trips "/run/:__rou3_esc_a.:__rou3_unnamed_1.*" 8ms
+     ✓ round-trips "/blog/:year-:month" 3ms
+     ✓ round-trips "/a/:x-" 5ms
+     ✓ round-trips "/a/pre-:x\-suf" 5ms
+     ✓ round-trips "/path/:id/:tab?" 3ms
+     ✓ round-trips "/users/:org/:id/:tab?" 4ms
+     ✓ round-trips "/users/:id/*" 6ms
+     ✓ round-trips "/users/:id/**" 8ms
+     ✓ round-trips "/docs/:lang/:page*" 4ms
+     ✓ round-trips "/posts/:year/:month?/:day?" 4ms
+     ✓ round-trips "/a/:x?/:y?" 8ms
+     ✓ round-trips "/a/:x?/*" 5ms
+     ✓ round-trips "/a//*" 4ms
+     ✓ round-trips "/path{/sub/:id}?" 4ms
+     ✓ round-trips "/path{/sub/:id/*}?" 4ms
+     ✓ round-trips "/path/:id(\d*)" 4ms
+     ✓ round-trips "/files/:name([^.]+)" 6ms
+     ✓ round-trips "/path/:x(\S+)?" 3ms
+     ✓ round-trips "/path/:file(.+\.zip)" 2ms
+     ✓ round-trips "/:path*" 2ms
+     ✓ round-trips "/path{/sub/**}?" 5ms
+     ✓ round-trips "/path{/sub/:rest*}?" 5ms
+     ✓ round-trips "/path{/sub/*}?" 3ms
+     ✓ round-trips "/path{/sub/:id?}?" 3ms
+     ✓ round-trips "/path{/:rest*}?" 5ms
+     ✓ round-trips "/**/_payload.json" 1ms
+     ✓ round-trips "/path/**/suffix" 4ms
+     ✓ round-trips "/base/**:path/suffix" 5ms
+     ✓ round-trips "/a/**/b{.json}?" 3ms
+     ✓ round-trips "/path/:rest+/suffix" 4ms
+     ✓ round-trips "/path/:rest*/suffix" 6ms
+     ✓ round-trips "/path/:rest+/meta{.json}?" 4ms
+     ✓ round-trips "/**/:name.png" 3ms
+     ✓ round-trips "/:id/**/:file(\w+).json" 3ms
+     ✓ round-trips "/**.md" 2ms
+     ✓ round-trips "/blog/**.json" 3ms
+     ✓ round-trips "/**/:file" 33ms
+     ✓ round-trips "/a/**/:page?" 54ms
+     ✓ round-trips "/a/**/:n(\d+)?" 35ms
+     ✓ round-trips "/a/**:r/:y?" 9ms
+     ✓ round-trips "/café/:id-é" 5ms
+     ✓ round-trips "/a\{b\} \?^/:x(é)" 2ms
+     ✓ round-trips "/100%/caf{é}?" 6ms
+     ✓ reverses sweep patterns to equivalent routes 2018ms
+     ✓ reverses a named catch-all to an equivalent `:name+` 7ms
+     ✓ accepts a RegExp or a source string 0ms
+     ✓ maps the core constructs 1ms
+     ✓ maps catch-all output back to an equivalent route 1ms
+     ✓ accepts catch-all regexes emitted by older versions 0ms
+     ✓ reverses ^\/path(?:\/(?<_>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 5ms
+     ✓ reverses ^\/base\/(?<p>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 6ms
+     ✓ reverses ^\/(?<p>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 3ms
+     ✓ reverses ^\/?(?<_>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 5ms
+     ✓ reverses ^\/?(?<x>.*)(?:(?<=\/)\/|(?<!\/)\/?)$ 2ms
+     ✓ reverses ^\/a(?:\/(?<x>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 4ms
+     ✓ reverses ^\/a(?:\/b\/(?<r>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 4ms
+     ✓ reverses ^\/a(?:\/b(?:\/(?<_>.*))?)?(?:(?<=\/)\/|(?<!\/)\/?)$ 3ms
+     ✓ reverses ^\/a\/(?<y>[^/]*)(?:\/(?<_>.*))?(?:(?<=\/)\/|(?<!\/)\/?)$ 7ms
+     ✓ reverses ^\/?(?<_>.*)\/?$ 4ms
+     ✓ reverses ^\/?(?<x>.*)\/?$ 2ms
+     ✓ reverses ^\/?(?<p>.+)\/?$ 2ms
+     ✓ reverses ^\/a\/(?<x>.+)\/?$ 6ms
+     ✓ reverses ^\/a(?:\/(?<x>.*))?\/?$ 6ms
+     ✓ reverses ^\/a(?:\/b\/?(?<r>.+))?\/?$ 5ms
+     ✓ reverses ^\/a(?:\/b\/?(?<_>.*))?\/?$ 6ms
+     ✓ tells a `:x(.*)` catch-all apart from `:x+` / `:x*` 1ms
+     ✓ reverses the 0.10 ending ^\/path\/(?:(?<param>[^/]+)\/?|\/)$ 0ms
+     ✓ reverses the 0.10 ending ^\/base\/(?:\/|(?<path>(?:[\s\S]*[^/]|\/)\/*?)\/?)$ 0ms
+     ✓ reverses the 0.10 ending ^\/a(?:\/(?:(?:(?<_>[\s\S]*)\/)?(?:(?<page>[^/]+)\/?|\/))?)?$ 0ms
+     ✓ reverses the 0.10 ending ^\/path\/(?:(?<id>[^/]+)(?:\/|$)|\/)(?:(?<tab>[^/]*)\/?)??$ 0ms
+     ✓ reverses the 0.11 `:x*` form ^\/path(?:\/(?<rest>(?:[\s\S]*[^/])?\/*?))??\/?$ 0ms
+     ✓ reverses the 0.11 `:x*` form ^(?:\/?(?<path>(?:[\s\S]*[^/])?\/*?))??\/?$ 0ms
+     ✓ reverses the 0.11 `:x*` form ^\/path(?:\/(?<rest>[\s\S]*))??\/suffix\/?$ 0ms
+     ✓ reverses the 0.11 value form ^\/base\/(?:\/\/|(?<path>(?:[\s\S]*[^/]|\/\/)\/*?)\/?)$ 0ms
+     ✓ reverses the 0.11 value form ^\/path(?:\/(?:(?:\/\/|(?<rest>(?:[\s\S]*[^/]|\/\/)\/*?)\/?))?)?$ 0ms
+     ✓ reverses the 0.11 value form ^\/path\/(?<rest>[\s\S]+)\/suffix\/?$ 0ms
+     ✓ reverses the 0.11 value form ^\/a\/(?<r>[\s\S]+?)(?:\/(?<y>[^/]+))?(?:(?<=\/)\/|(?<!\/)\/?)$ 1ms
+     ✓ rejects the 0.11 `:x*` then `*` form (two catch-alls now) 0ms
+     ✓ accepts the two-trailing-slash suffix emitted by older versions (#209) 0ms
+     ✓ decodes escaped capture-group names back to the original param name 1ms
+     ✓ rejects a capturing group inside a constraint 0ms
+     ✓ rejects a `--` / `&&` in a class of a constraint 0ms
+     ✓ writes a lone optional param ending its segment as `:x?` 0ms
+     ✓ escapes a literal that would extend the param name before it 2ms
+     ✓ rejects the constrained repeat form older versions emitted 0ms
+     ✓ keeps percent-encoded literals encoded 1ms
+     × rejects a literal a route would percent-encode 36ms
+     ✓ re-escapes literal route-syntax characters 0ms
+     ✓ round-trips literal regex metacharacters inside a dynamic segment 1ms
+     ✓ reads an optional `:name(.*)` group back as itself 32ms
+     ✓ reads a `(.*)` group back as the `*` it is 1ms
+     ✓ keeps lazy quantifiers inside constraints 1ms
+     ✓ throws on the alternation fallback it cannot reverse 0ms
+     ✓ throws on inline constraints that cannot be expressed as a route 0ms
+     ✓ throws when an optional group has no preceding segment 0ms
+     ✓ throws where the route would nest a group or follow a leading one with text 0ms
+     ✓ rejects out-of-dialect constructs instead of corrupting 0ms
+     ✓ reads a top-level character class as one atom 0ms
+     ✓ rejects match-affecting regexp flags 1ms
+     ✓ rejects regexes that are not anchored at both ends 0ms
+     ✓ supports bare (unnamed) capturing groups 0ms
+     ✓ keeps an optional unnamed capture unnamed 1ms
+     ✓ reads an optional `*` group back as `**` 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/regexp-to-route.test.ts > regExpToRoute > rejects a literal a route would percent-encode
+AssertionError: 	: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/regexp-to-route.test.ts:467:64
+    465|     for (const ch of ["\t", "\n", "\r"]) {
+    466|       expect(() => regExpToRoute(`^\\/a${ch}\\/?$`), ch).toThrow(/^rou…
+    467|       expect(() => regExpToRoute(`^\\/(?<x>a${ch})\\/?$`), ch).toThrow…
+       |                                                                ^
+    468|     }
+    469|     expect(regExpToRoute(/^\/(?<x>a\t\n\r)\/?$/)).toBe("/:x(a\\t\\n\\r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+ FAIL  test/regexp.test.ts > reserved pattern syntax > /a	b throws
+ FAIL  test/regexp.test.ts > reserved pattern syntax > /a/
+ throws
+ FAIL  test/regexp.test.ts > reserved pattern syntax > //a throws
+ FAIL  test/regexp.test.ts > reserved pattern syntax > /a/\	b throws
+ FAIL  test/regexp.test.ts > reserved pattern syntax > /a/:x-
+ throws
+ FAIL  test/regexp.test.ts > reserved pattern syntax > /a/{	}? throws
+ FAIL  test/regexp.test.ts > reserved pattern syntax > /a/:x(a	b) throws
+ FAIL  test/regexp.test.ts > reserved pattern syntax > /a/() throws
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/regexp.test.ts:746:55
+    744|   it.each(RESERVED_SYNTAX_ROUTES)("%s throws", (route) => {
+    745|     const message = new RegExp(`^rou3: .*\\(${route.replace(/[$()*+.?[…
+    746|     expect(() => addRoute(createRouter(), "", route)).toThrow(message);
+       |                                                       ^
+    747|     expect(() => routeToRegExp(route)).toThrow(message);
+    748|     expect(() => routeNodeKeys(route)).toThrow(message);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  test/router.test.ts > Router: percent-encoded literal text > throws on a tab, LF or CR, which URLPattern drops
+AssertionError: "/a\tb": expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/router.test.ts:1003:85
+    1001|   it("throws on a tab, LF or CR, which URLPattern drops", () => {
+    1002|     for (const route of ["/a\tb", "/a/\n", "/a\r/:id", "/:x(a\tb)"]) {
+    1003|       expect(() => addRoute(createRouter([]), "GET", route), JSON.stri…
+       |                                                                                     ^
+    1004|         `rou3: a tab, LF, CR (use %09, %0A, %0D) or U+FFFD-U+FFFF char…
+    1005|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: "/a\tb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: "/a\nb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: "/a\rb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: "/a/\n:id" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: "/:x(a\tb)" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: "/a\tb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: "/a\nb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: "/a\rb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: "/a/\n:id" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: "/:x(a\tb)" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: "/a\tb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: "/a\nb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: "/a\rb" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: "/a/\n:id" throws
+ FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: "/:x(a\tb)" throws
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/wpt.test.ts:686:54
+    684|     for (const [pattern] of TAB_NEWLINE_PATTERNS) {
+    685|       it(`${strategy.name}: ${JSON.stringify(pattern)} throws`, () => {
+    686|         expect(() => strategy.match(pattern, "/ab")).toThrow(/^rou3: a…
+       |                                                      ^
+    687|       });
+    688|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  25 failed | 1752 passed | 107 skipped (1884)
+Type Errors  no errors
+   Start at  00:42:44
+   Duration  3.85s (tests 70%, transform 23%, import 5%, worker 1%)
+
+JSON report written to /out/report

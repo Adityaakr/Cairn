@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "pathe-s-dirname-gives-a-different-answer-than-node-for-trail-4881fb8f",
+  "title": "pathe's dirname() gives a different answer than Node for trailing slashes",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/pathe",
+    "commit": "a8b484075fed602ac68080e93f253cf0bf30e239"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/index.spec.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/index.spec.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "FAIL  test/index.spec.ts > extname > extname('trailing.dir/') should be '.dir' on Windows\nAssertionError: expected '' to equal '.dir'\n\n- Expected\n+ Received\n\n- .dir\n\n ❯ test/index.spec.ts:483:14\n    481|         expect(\n    482|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…\n    483|         ).to.equal(_r(expected));\n       |              ^\n    484|         process.cwd = cwd;\n    485|       });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯\n\n FAIL  test/index.spec.ts > parse\nAssertionError: expected { root: '', dir: '.', …(3) } to deeply equal { root: '', dir: '', …(3) }\n\n- Expected\n+ Received\n\n  {\n    \"base\": \"file.txt\",\n-   \"dir\": \"\",\n+   \"dir\": \".\",\n    \"ext\": \".txt\",\n    \"name\": \"file\",\n    \"root\": \"\",\n  }\n\n ❯ test/index.spec.ts:261:37\n    259|   });\n    260|   // No directory segment -> empty `dir` (matches node, not \".\")\n    261|   expect(parse(\"file.txt\")).to.deep.equal({\n       |                                     ^\n    262|     root: \"\",\n    263|     dir: \"\",\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯\n\n Test Files  1 failed (1)\n      Tests  19 failed | 350 passed (369)",
+  "change": {
+    "files": 1,
+    "additions": 16,
+    "deletions": 6,
+    "paths": [
+      "src/_path.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:42:03.013Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1652,
+        "tests": {
+          "total": 369,
+          "passed": 369,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1328,
+        "tests": {
+          "total": 369,
+          "passed": 350,
+          "failed": 19,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1470,
+        "tests": {
+          "total": 347,
+          "passed": 347,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1407,
+        "tests": {
+          "total": 369,
+          "passed": 350,
+          "failed": 19,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1455,
+        "tests": {
+          "total": 369,
+          "passed": 369,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/pathe/commit/14928279dca5ff27287086256c361378fc12e429",
+    "harness": null
+  },
+  "tags": [
+    "pathe",
+    "paths"
+  ],
+  "created_at": "2026-12-25T00:19:03.931Z",
+  "window_until": null
+}

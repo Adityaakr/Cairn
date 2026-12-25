@@ -1,0 +1,13 @@
+diff --git a/src/proxy/_utils.ts b/src/proxy/_utils.ts
+index 6a9a65d9287992ce74b3be4ae04fe722722f7b7e..351507bae7f74e28ba3c12fdbfe512e8f017d897 100644
+--- a/src/proxy/_utils.ts
++++ b/src/proxy/_utils.ts
+@@ -87,7 +87,7 @@ export function literalToAst(value: any, seen = new Set()): ASTNode {
+       Object.entries(value).map(([key, value]) => {
+         return b.property(
+           "init",
+-          /^[$A-Z_][\w$]*$/i.test(key) ? b.identifier(key) : b.literal(key),
++          isValidPropName(key) ? b.identifier(key) : b.stringLiteral(key),
+           literalToAst(value, seen) as any,
+         ) as any;
+       }),

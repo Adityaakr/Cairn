@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: xdist-3.8.0, hypothesis-6.163.1
+collected 47 items
+
+tests/test_annotations.py .............................................. [ 97%]
+.                                                                        [100%]
+
+- generated xml file: /out/report -
+============================== 47 passed in 0.06s ==============================

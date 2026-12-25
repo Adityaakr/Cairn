@@ -9,7 +9,7 @@
   "licence": "BSD-3-Clause",
   "environment": {
     "language": "python",
-    "install": "uv sync --frozen --no-default-groups --all-extras --group dev",
+    "install": "UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev",
     "runtime": {
       "name": "python",
       "version": "3.12"

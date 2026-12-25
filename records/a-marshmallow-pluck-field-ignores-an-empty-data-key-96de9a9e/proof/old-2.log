@@ -1,0 +1,277 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+collected 110 items
+
+tests/test_fields.py ................................................... [ 46%]
+.......................FF..................................              [100%]
+
+=================================== FAILURES ===================================
+_______________ TestPluckFiekd.test_pluck_empty_data_key[False] ________________
+
+self = <tests.test_fields.TestPluckFiekd object at 0x10ae17d40>, many = False
+
+    @pytest.mark.parametrize("many", [False, True])
+    def test_pluck_empty_data_key(self, many):
+        class ChildSchema(Schema):
+            value = fields.Integer(data_key="")
+    
+        class ParentSchema(Schema):
+            child = fields.Pluck(ChildSchema, "value", many=many)
+    
+        schema = ParentSchema()
+        serialized = {"child": [2, 3] if many else 2}
+        deserialized = {"child": [{"value": 2}, {"value": 3}] if many else {"value": 2}}
+>       assert schema.load(serialized) == deserialized
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fields.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/marshmallow/schema.py:734: in load
+    return self._do_load(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ParentSchema(many=False)>, data = {'child': 2}, many = False
+partial = None, unknown = 'raise', postprocess = True
+
+    def _do_load(
+        self,
+        data: (Mapping[str, typing.Any] | Sequence[Mapping[str, typing.Any]]),
+        *,
+        many: bool | None = None,
+        partial: bool | types.StrSequenceOrSet | None = None,
+        unknown: types.UnknownOption | None = None,
+        postprocess: bool = True,
+    ):
+        """Deserialize `data`, returning the deserialized result.
+        This method is private API.
+    
+        :param data: The data to deserialize.
+        :param many: Whether to deserialize `data` as a collection. If `None`, the
+            value for `self.many` is used.
+        :param partial: Whether to validate required fields. If its
+            value is an iterable, only fields listed in that iterable
+            will be allowed missing. If `True`, all fields will be allowed missing.
+            If `None`, the value for `self.partial` is used.
+        :param unknown: Whether to exclude, include, or raise an error for unknown
+            fields in the data. Use `EXCLUDE`, `INCLUDE` or `RAISE`.
+            If `None`, the value for `self.unknown` is used.
+        :param postprocess: Whether to run post_load methods.
+        :return: Deserialized data
+        """
+        error_store = ErrorStore()
+        errors: dict[str, list[str]] = {}
+        many = self.many if many is None else bool(many)
+        unknown = self.unknown if unknown is None else unknown
+        if partial is None:
+            partial = self.partial
+        # Run preprocessors
+        if self._hooks[PRE_LOAD]:
+            try:
+                processed_data = self._invoke_load_processors(
+                    PRE_LOAD,
+                    data,
+                    many=many,
+                    original_data=data,
+                    partial=partial,
+                    unknown=unknown,
+                )
+            except ValidationError as err:
+                errors = err.normalized_messages()
+                result: list | dict | None = None
+        else:
+            processed_data = data
+        if not errors:
+            # Deserialize data
+            result = self._deserialize(
+                processed_data,
+                error_store=error_store,
+                many=many,
+                partial=partial,
+                unknown=unknown,
+            )
+            # Run field-level validation
+            self._invoke_field_validators(
+                error_store=error_store, data=result, many=many
+            )
+            # Run schema-level validation
+            if self._hooks[VALIDATES_SCHEMA]:
+                field_errors = bool(error_store.errors)
+                self._invoke_schema_validators(
+                    error_store=error_store,
+                    pass_collection=True,
+                    data=result,
+                    original_data=data,
+                    many=many,
+                    partial=partial,
+                    unknown=unknown,
+                    field_errors=field_errors,
+                )
+                self._invoke_schema_validators(
+                    error_store=error_store,
+                    pass_collection=False,
+                    data=result,
+                    original_data=data,
+                    many=many,
+                    partial=partial,
+                    unknown=unknown,
+                    field_errors=field_errors,
+                )
+            errors = error_store.errors
+            # Run post processors
+            if not errors and postprocess and self._hooks[POST_LOAD]:
+                try:
+                    result = self._invoke_load_processors(
+                        POST_LOAD,
+                        result,
+                        many=many,
+                        original_data=data,
+                        partial=partial,
+                        unknown=unknown,
+                    )
+                except ValidationError as err:
+                    errors = err.normalized_messages()
+        if errors:
+            exc = ValidationError(errors, data=data, valid_data=result)
+            self.handle_error(exc, data, many=many, partial=partial)
+>           raise exc
+E           marshmallow.exceptions.ValidationError: {'child': {'value': ['Unknown field.']}}
+
+src/marshmallow/schema.py:942: ValidationError
+________________ TestPluckFiekd.test_pluck_empty_data_key[True] ________________
+
+self = <tests.test_fields.TestPluckFiekd object at 0x10ae17a40>, many = True
+
+    @pytest.mark.parametrize("many", [False, True])
+    def test_pluck_empty_data_key(self, many):
+        class ChildSchema(Schema):
+            value = fields.Integer(data_key="")
+    
+        class ParentSchema(Schema):
+            child = fields.Pluck(ChildSchema, "value", many=many)
+    
+        schema = ParentSchema()
+        serialized = {"child": [2, 3] if many else 2}
+        deserialized = {"child": [{"value": 2}, {"value": 3}] if many else {"value": 2}}
+>       assert schema.load(serialized) == deserialized
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_fields.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/marshmallow/schema.py:734: in load
+    return self._do_load(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ParentSchema(many=False)>, data = {'child': [2, 3]}, many = False
+partial = None, unknown = 'raise', postprocess = True
+
+    def _do_load(
+        self,
+        data: (Mapping[str, typing.Any] | Sequence[Mapping[str, typing.Any]]),
+        *,
+        many: bool | None = None,
+        partial: bool | types.StrSequenceOrSet | None = None,
+        unknown: types.UnknownOption | None = None,
+        postprocess: bool = True,
+    ):
+        """Deserialize `data`, returning the deserialized result.
+        This method is private API.
+    
+        :param data: The data to deserialize.
+        :param many: Whether to deserialize `data` as a collection. If `None`, the
+            value for `self.many` is used.
+        :param partial: Whether to validate required fields. If its
+            value is an iterable, only fields listed in that iterable
+            will be allowed missing. If `True`, all fields will be allowed missing.
+            If `None`, the value for `self.partial` is used.
+        :param unknown: Whether to exclude, include, or raise an error for unknown
+            fields in the data. Use `EXCLUDE`, `INCLUDE` or `RAISE`.
+            If `None`, the value for `self.unknown` is used.
+        :param postprocess: Whether to run post_load methods.
+        :return: Deserialized data
+        """
+        error_store = ErrorStore()
+        errors: dict[str, list[str]] = {}
+        many = self.many if many is None else bool(many)
+        unknown = self.unknown if unknown is None else unknown
+        if partial is None:
+            partial = self.partial
+        # Run preprocessors
+        if self._hooks[PRE_LOAD]:
+            try:
+                processed_data = self._invoke_load_processors(
+                    PRE_LOAD,
+                    data,
+                    many=many,
+                    original_data=data,
+                    partial=partial,
+                    unknown=unknown,
+                )
+            except ValidationError as err:
+                errors = err.normalized_messages()
+                result: list | dict | None = None
+        else:
+            processed_data = data
+        if not errors:
+            # Deserialize data
+            result = self._deserialize(
+                processed_data,
+                error_store=error_store,
+                many=many,
+                partial=partial,
+                unknown=unknown,
+            )
+            # Run field-level validation
+            self._invoke_field_validators(
+                error_store=error_store, data=result, many=many
+            )
+            # Run schema-level validation
+            if self._hooks[VALIDATES_SCHEMA]:
+                field_errors = bool(error_store.errors)
+                self._invoke_schema_validators(
+                    error_store=error_store,
+                    pass_collection=True,
+                    data=result,
+                    original_data=data,
+                    many=many,
+                    partial=partial,
+                    unknown=unknown,
+                    field_errors=field_errors,
+                )
+                self._invoke_schema_validators(
+                    error_store=error_store,
+                    pass_collection=False,
+                    data=result,
+                    original_data=data,
+                    many=many,
+                    partial=partial,
+                    unknown=unknown,
+                    field_errors=field_errors,
+                )
+            errors = error_store.errors
+            # Run post processors
+            if not errors and postprocess and self._hooks[POST_LOAD]:
+                try:
+                    result = self._invoke_load_processors(
+                        POST_LOAD,
+                        result,
+                        many=many,
+                        original_data=data,
+                        partial=partial,
+                        unknown=unknown,
+                    )
+                except ValidationError as err:
+                    errors = err.normalized_messages()
+        if errors:
+            exc = ValidationError(errors, data=data, valid_data=result)
+            self.handle_error(exc, data, many=many, partial=partial)
+>           raise exc
+E           marshmallow.exceptions.ValidationError: {'child': {0: {'value': ['Unknown field.']}, 1: {'value': ['Unknown field.']}}}
+
+src/marshmallow/schema.py:942: ValidationError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_fields.py::TestPluckFiekd::test_pluck_empty_data_key[False] - marshmallow.exceptions.ValidationError: {'child': {'value': ['Unknown field.']}}
+FAILED tests/test_fields.py::TestPluckFiekd::test_pluck_empty_data_key[True] - marshmallow.exceptions.ValidationError: {'child': {0: {'value': ['Unknown field.']}, 1: {'value': ['Unknown field.']}}}
+======================== 2 failed, 108 passed in 0.20s =========================

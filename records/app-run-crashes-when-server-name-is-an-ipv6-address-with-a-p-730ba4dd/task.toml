@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/app-run-crashes-when-server-name-is-an-ipv6-address-with-a-p-730ba4dd"
+description = "app.run() crashes when SERVER_NAME is an IPv6 address with a port"
+keywords = [ "python", "test", "flask", "ipv6" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "app-run-crashes-when-server-name-is-an-ipv6-address-with-a-p-730ba4dd"
+status = "verified"
+repo = "https://github.com/pallets/flask"
+commit = "de8429ffda8cfb54db175529e2bae72a24e1fa7e"
+licence = "BSD-3-Clause"
+check = "python -m pytest tests/test_basic.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

@@ -1,0 +1,523 @@
+
+ RUN  v4.1.9 /app
+
+ ❯ test/index.spec.ts (379 tests | 10 failed) 26ms
+     ✓ normalizeWindowsPath('/foo/bar') should be '/foo/bar' 1ms
+     ✓ normalizeWindowsPath('/foo/bar') should be '/foo/bar' on Windows 0ms
+     ✓ normalizeWindowsPath('c:\\foo\\bar') should be 'C:/foo/bar' 0ms
+     ✓ normalizeWindowsPath('c:\\foo\\bar') should be 'C:/foo/bar' on Windows 0ms
+     ✓ normalizeWindowsPath('c:/foo/bar') should be 'C:/foo/bar' 0ms
+     ✓ normalizeWindowsPath('c:/foo/bar') should be 'C:/foo/bar' on Windows 0ms
+     ✓ normalizeWindowsPath('C:/foo/bar') should be 'C:/foo/bar' 0ms
+     ✓ normalizeWindowsPath('C:/foo/bar') should be 'C:/foo/bar' on Windows 0ms
+     ✓ normalizeWindowsPath('\\foo\\bar') should be '/foo/bar' 0ms
+     ✓ normalizeWindowsPath('\\foo\\bar') should be '/foo/bar' on Windows 0ms
+     ✓ normalizeWindowsPath('.\\foo\\bar') should be './foo/bar' 0ms
+     ✓ normalizeWindowsPath('.\\foo\\bar') should be './foo/bar' on Windows 0ms
+     ✓ isAbsolute('/foo/bar') should be true 0ms
+     ✓ isAbsolute('/foo/bar') should be true on Windows 0ms
+     ✓ isAbsolute('/baz/..') should be true 0ms
+     ✓ isAbsolute('/baz/..') should be true on Windows 0ms
+     ✓ isAbsolute('quax/') should be false 0ms
+     ✓ isAbsolute('quax/') should be false on Windows 0ms
+     ✓ isAbsolute('.') should be false 0ms
+     ✓ isAbsolute('.') should be false on Windows 0ms
+     ✓ isAbsolute('C:') should be false 0ms
+     ✓ isAbsolute('C:') should be false on Windows 0ms
+     ✓ isAbsolute('C:.') should be false 0ms
+     ✓ isAbsolute('C:.') should be false on Windows 0ms
+     ✓ isAbsolute('C:/') should be true 0ms
+     ✓ isAbsolute('C:/') should be true on Windows 0ms
+     ✓ isAbsolute('C:.\\temp\\') should be false 0ms
+     ✓ isAbsolute('C:.\\temp\\') should be false on Windows 0ms
+     ✓ isAbsolute('//server') should be true 0ms
+     ✓ isAbsolute('//server') should be true on Windows 0ms
+     ✓ isAbsolute('\\\\server') should be true 0ms
+     ✓ isAbsolute('\\\\server') should be true on Windows 0ms
+     ✓ isAbsolute('C:/foo/..') should be true 0ms
+     ✓ isAbsolute('C:/foo/..') should be true on Windows 0ms
+     ✓ isAbsolute('bar\\baz') should be false 0ms
+     ✓ isAbsolute('bar\\baz') should be false on Windows 0ms
+     ✓ isAbsolute('bar/baz') should be false 0ms
+     ✓ isAbsolute('bar/baz') should be false on Windows 0ms
+     ✓ normalizeString('/foo/bar') should be 'foo/bar' 0ms
+     ✓ normalizeString('/foo/bar') should be 'foo/bar' on Windows 0ms
+     ✓ normalizeString('/foo/bar/.././baz') should be 'foo/baz' 0ms
+     ✓ normalizeString('/foo/bar/.././baz') should be 'foo/baz' on Windows 0ms
+     ✓ normalizeString('/foo/bar/../.well-known/baz') should be 'foo/.well-known/baz' 0ms
+     ✓ normalizeString('/foo/bar/../.well-known/baz') should be 'foo/.well-known/baz' on Windows 0ms
+     ✓ normalizeString('/foo/bar/../..well-known/baz') should be 'foo/..well-known/baz' 0ms
+     ✓ normalizeString('/foo/bar/../..well-known/baz') should be 'foo/..well-known/baz' on Windows 0ms
+     ✓ normalizeString('/a/../') should be '' 0ms
+     ✓ normalizeString('/a/../') should be '' on Windows 0ms
+     ✓ normalizeString('/a/./') should be 'a' 0ms
+     ✓ normalizeString('/a/./') should be 'a' on Windows 0ms
+     ✓ normalizeString('./foobar/../a') should be 'a' 0ms
+     ✓ normalizeString('./foobar/../a') should be 'a' on Windows 0ms
+     ✓ normalizeString('./foo/be/bar/../ab/test') should be 'foo/be/ab/test' 0ms
+     ✓ normalizeString('./foo/be/bar/../ab/test') should be 'foo/be/ab/test' on Windows 0ms
+     ✓ normalizeString('C:/temp/..') should be 'C:' 0ms
+     ✓ normalizeString('C:/temp/..') should be 'C:' on Windows 0ms
+     ✓ normalizeString('C:/temp/.././Users') should be 'C:/Users' 0ms
+     ✓ normalizeString('C:/temp/.././Users') should be 'C:/Users' on Windows 0ms
+     ✓ normalizeString('C:/temp/../.well-known/Users') should be 'C:/.well-known/Users' 0ms
+     ✓ normalizeString('C:/temp/../.well-known/Users') should be 'C:/.well-known/Users' on Windows 0ms
+     ✓ normalizeString('C:/temp/../..well-known/Users') should be 'C:/..well-known/Users' 0ms
+     ✓ normalizeString('C:/temp/../..well-known/Users') should be 'C:/..well-known/Users' on Windows 0ms
+     ✓ normalizeString('C:/a/../') should be 'C:' 0ms
+     ✓ normalizeString('C:/a/../') should be 'C:' on Windows 0ms
+     ✓ normalizeString('C:/temp/myfile.html') should be 'C:/temp/myfile.html' 0ms
+     ✓ normalizeString('C:/temp/myfile.html') should be 'C:/temp/myfile.html' on Windows 0ms
+     ✓ normalizeString('/temp/myfile.html') should be 'temp/myfile.html' 0ms
+     ✓ normalizeString('/temp/myfile.html') should be 'temp/myfile.html' on Windows 0ms
+     ✓ normalizeString('./myfile.html') should be 'myfile.html' 0ms
+     ✓ normalizeString('./myfile.html') should be 'myfile.html' on Windows 0ms
+     ✓ basename('/temp/myfile.html') should be 'myfile.html' 0ms
+     ✓ basename('/temp/myfile.html') should be 'myfile.html' on Windows 0ms
+     ✓ basename('./myfile.html') should be 'myfile.html' 0ms
+     ✓ basename('./myfile.html') should be 'myfile.html' on Windows 0ms
+     ✓ basename('./myfile.html','.html') should be 'myfile' 0ms
+     ✓ basename('./myfile.html','.html') should be 'myfile' on Windows 0ms
+     ✓ basename('./undefined',undefined) should be 'undefined' 0ms
+     ✓ basename('./undefined',undefined) should be 'undefined' on Windows 0ms
+     ✓ basename('/foo/bar/') should be 'bar' 0ms
+     ✓ basename('/foo/bar/') should be 'bar' on Windows 0ms
+     ✓ basename('/foo/bar///') should be 'bar' 0ms
+     ✓ basename('/foo/bar///') should be 'bar' on Windows 0ms
+     ✓ basename('./foo/bar/') should be 'bar' 0ms
+     ✓ basename('./foo/bar/') should be 'bar' on Windows 0ms
+     ✓ basename('./foo/bar///') should be 'bar' 0ms
+     ✓ basename('./foo/bar///') should be 'bar' on Windows 0ms
+     ✓ basename('C:\\foo\\bar\\') should be 'bar' 0ms
+     ✓ basename('C:\\foo\\bar\\') should be 'bar' on Windows 0ms
+     ✓ basename('C:\\foo\\bar\\\\\\') should be 'bar' 0ms
+     ✓ basename('C:\\foo\\bar\\\\\\') should be 'bar' on Windows 0ms
+     ✓ basename('.\\foo\\bar\\') should be 'bar' 0ms
+     ✓ basename('.\\foo\\bar\\') should be 'bar' on Windows 0ms
+     ✓ basename('.\\foo\\bar\\\\\\') should be 'bar' 0ms
+     ✓ basename('.\\foo\\bar\\\\\\') should be 'bar' on Windows 0ms
+     ✓ basename('') should be '' 0ms
+     ✓ basename('') should be '' on Windows 0ms
+     ✓ basename('C:\\temp\\myfile.html') should be 'myfile.html' 0ms
+     ✓ basename('C:\\temp\\myfile.html') should be 'myfile.html' on Windows 0ms
+     ✓ basename('\\temp\\myfile.html') should be 'myfile.html' 0ms
+     ✓ basename('\\temp\\myfile.html') should be 'myfile.html' on Windows 0ms
+     ✓ basename('.\\myfile.html') should be 'myfile.html' 0ms
+     ✓ basename('.\\myfile.html') should be 'myfile.html' on Windows 0ms
+     ✓ basename('.\\myfile.html','.html') should be 'myfile' 0ms
+     ✓ basename('.\\myfile.html','.html') should be 'myfile' on Windows 0ms
+     ✓ basename('.\\undefined',undefined) should be 'undefined' 0ms
+     ✓ basename('.\\undefined',undefined) should be 'undefined' on Windows 0ms
+     ✓ dirname('test.html') should be '.' 0ms
+     ✓ dirname('test.html') should be '.' on Windows 0ms
+     ✓ dirname('/temp/') should be '/' 0ms
+     ✓ dirname('/temp/') should be '/' on Windows 0ms
+     ✓ dirname('/temp/myfile.html') should be '/temp' 0ms
+     ✓ dirname('/temp/myfile.html') should be '/temp' on Windows 0ms
+     ✓ dirname('./myfile.html') should be '.' 0ms
+     ✓ dirname('./myfile.html') should be '.' on Windows 0ms
+     ✓ dirname('aa//') should be '.' 0ms
+     ✓ dirname('aa//') should be '.' on Windows 0ms
+     ✓ dirname('x///') should be '.' 0ms
+     ✓ dirname('x///') should be '.' on Windows 0ms
+     ✓ dirname('a/b//') should be 'a' 0ms
+     ✓ dirname('a/b//') should be 'a' on Windows 0ms
+     ✓ dirname('a//b') should be 'a/' 0ms
+     ✓ dirname('a//b') should be 'a/' on Windows 0ms
+     ✓ dirname('/foo//bar//') should be '/foo/' 0ms
+     ✓ dirname('/foo//bar//') should be '/foo/' on Windows 0ms
+     ✓ dirname('C:\\temp\\') should be 'C:/' 0ms
+     ✓ dirname('C:\\temp\\') should be 'C:/' on Windows 0ms
+     ✓ dirname('C:.\\temp\\') should be 'C:.' 0ms
+     ✓ dirname('C:.\\temp\\') should be 'C:.' on Windows 0ms
+     ✓ dirname('C:.\\temp\\bar\\') should be 'C:./temp' 0ms
+     ✓ dirname('C:.\\temp\\bar\\') should be 'C:./temp' on Windows 0ms
+     ✓ dirname('C:\\temp\\myfile.html') should be 'C:/temp' 0ms
+     ✓ dirname('C:\\temp\\myfile.html') should be 'C:/temp' on Windows 0ms
+     ✓ dirname('\\temp\\myfile.html') should be '/temp' 0ms
+     ✓ dirname('\\temp\\myfile.html') should be '/temp' on Windows 0ms
+     ✓ dirname('.\\myfile.html') should be '.' 0ms
+     ✓ dirname('.\\myfile.html') should be '.' on Windows 0ms
+     ✓ extname('/temp/myfile.html') should be '.html' 0ms
+     ✓ extname('/temp/myfile.html') should be '.html' on Windows 0ms
+     ✓ extname('./myfile.html') should be '.html' 0ms
+     ✓ extname('./myfile.html') should be '.html' on Windows 0ms
+     ✓ extname('./myfile.tar.gz') should be '.gz' 0ms
+     ✓ extname('./myfile.tar.gz') should be '.gz' on Windows 0ms
+     ✓ extname('./myfile.tar.gz.br') should be '.br' 0ms
+     ✓ extname('./myfile.tar.gz.br') should be '.br' on Windows 0ms
+     ✓ extname('.foo') should be '' 0ms
+     ✓ extname('.foo') should be '' on Windows 0ms
+     ✓ extname('..foo') should be '.foo' 0ms
+     ✓ extname('..foo') should be '.foo' on Windows 0ms
+     ✓ extname('foo.123') should be '.123' 0ms
+     ✓ extname('foo.123') should be '.123' on Windows 0ms
+     ✓ extname('..') should be '' 0ms
+     ✓ extname('..') should be '' on Windows 0ms
+     ✓ extname('.') should be '' 0ms
+     ✓ extname('.') should be '' on Windows 0ms
+     ✓ extname('./') should be '' 0ms
+     ✓ extname('./') should be '' on Windows 0ms
+     ✓ extname('foo.') should be '.' 0ms
+     ✓ extname('foo.') should be '.' on Windows 0ms
+     ✓ extname('...') should be '.' 0ms
+     ✓ extname('...') should be '.' on Windows 0ms
+     ✓ extname('dir/.bashrc') should be '' 0ms
+     ✓ extname('dir/.bashrc') should be '' on Windows 0ms
+     ✓ extname('foo/bar.tar.gz') should be '.gz' 0ms
+     ✓ extname('foo/bar.tar.gz') should be '.gz' on Windows 0ms
+     ✓ extname('a/..') should be '' 0ms
+     ✓ extname('a/..') should be '' on Windows 0ms
+     ✓ extname('/foo/..') should be '' 0ms
+     ✓ extname('/foo/..') should be '' on Windows 0ms
+     ✓ extname('a/.') should be '' 0ms
+     ✓ extname('a/.') should be '' on Windows 0ms
+     ✓ extname('trailing.dir/') should be '.dir' 0ms
+     ✓ extname('trailing.dir/') should be '.dir' on Windows 0ms
+     ✓ extname('C:\\temp\\myfile.html') should be '.html' 0ms
+     ✓ extname('C:\\temp\\myfile.html') should be '.html' on Windows 0ms
+     ✓ extname('\\temp\\myfile.html') should be '.html' 0ms
+     ✓ extname('\\temp\\myfile.html') should be '.html' on Windows 0ms
+     ✓ extname('.\\myfile.html') should be '.html' 0ms
+     ✓ extname('.\\myfile.html') should be '.html' on Windows 0ms
+     ✓ format({'root':'/ignored','dir':'~/dir','base':'file.txt'}) should be '~/dir/file.txt' 0ms
+     ✓ format({'root':'/ignored','dir':'~/dir','base':'file.txt'}) should be '~/dir/file.txt' on Windows 0ms
+     ✓ format({'root':'/','base':'file.txt','ext':'ignored'}) should be '/file.txt' 0ms
+     ✓ format({'root':'/','base':'file.txt','ext':'ignored'}) should be '/file.txt' on Windows 0ms
+     ✓ format({'root':'/','name':'file','ext':'.txt'}) should be '/file.txt' 0ms
+     ✓ format({'root':'/','name':'file','ext':'.txt'}) should be '/file.txt' on Windows 0ms
+     ✓ format({'name':'file','ext':'.txt'}) should be 'file.txt' 0ms
+     ✓ format({'name':'file','ext':'.txt'}) should be 'file.txt' on Windows 0ms
+     ✓ format({'name':'file'}) should be 'file' 0ms
+     ✓ format({'name':'file'}) should be 'file' on Windows 0ms
+     ✓ format({'ext':'ext'}) should be '.ext' 0ms
+     ✓ format({'ext':'ext'}) should be '.ext' on Windows 0ms
+     ✓ format({'ext':'.ext'}) should be '.ext' 0ms
+     ✓ format({'ext':'.ext'}) should be '.ext' on Windows 0ms
+     ✓ format({'dir':'/foo','name':'file'}) should be '/foo/file' 0ms
+     ✓ format({'dir':'/foo','name':'file'}) should be '/foo/file' on Windows 0ms
+     ✓ format({'name':'file','base':'file.txt'}) should be 'file.txt' 0ms
+     ✓ format({'name':'file','base':'file.txt'}) should be 'file.txt' on Windows 0ms
+     ✓ format({'dir':'C:\\path\\dir','base':'file.txt'}) should be 'C:/path/dir/file.txt' 0ms
+     ✓ format({'dir':'C:\\path\\dir','base':'file.txt'}) should be 'C:/path/dir/file.txt' on Windows 0ms
+     ✓ join() should be '.' 0ms
+     ✓ join() should be '.' on Windows 0ms
+     ✓ join(undefined) should be '.' 0ms
+     ✓ join(undefined) should be '.' on Windows 0ms
+     ✓ join('') should be '.' 0ms
+     ✓ join('') should be '.' on Windows 0ms
+     ✓ join('./') should be './' 0ms
+     ✓ join('./') should be './' on Windows 0ms
+     ✓ join('','/foo') should be '/foo' 0ms
+     ✓ join('','/foo') should be '/foo' on Windows 0ms
+     ✓ join('/foo','//bar') should be '/foo/bar' 0ms
+     ✓ join('/foo','//bar') should be '/foo/bar' on Windows 0ms
+     ✓ join('/','/path') should be '/path' 0ms
+     ✓ join('/','/path') should be '/path' on Windows 0ms
+     ✓ join('/test//','//path') should be '/test/path' 0ms
+     ✓ join('/test//','//path') should be '/test/path' on Windows 0ms
+     ✓ join('some/nodejs/deep','../path') should be 'some/nodejs/path' 0ms
+     ✓ join('some/nodejs/deep','../path') should be 'some/nodejs/path' on Windows 0ms
+     ✓ join('./some/local/unix/','../path') should be 'some/local/path' 0ms
+     ✓ join('./some/local/unix/','../path') should be 'some/local/path' on Windows 0ms
+     ✓ join('./some\\current\\mixed','..\\path') should be 'some/current/path' 0ms
+     ✓ join('./some\\current\\mixed','..\\path') should be 'some/current/path' on Windows 0ms
+     ✓ join('../some/relative/destination','..\\path') should be '../some/relative/path' 0ms
+     ✓ join('../some/relative/destination','..\\path') should be '../some/relative/path' on Windows 0ms
+     ✓ join('some/nodejs/deep','../path') should be 'some/nodejs/path' 0ms
+     ✓ join('some/nodejs/deep','../path') should be 'some/nodejs/path' on Windows 0ms
+     ✓ join('/foo','bar','baz/asdf','quux','..') should be '/foo/bar/baz/asdf' 0ms
+     ✓ join('/foo','bar','baz/asdf','quux','..') should be '/foo/bar/baz/asdf' on Windows 0ms
+     ✓ join('C:\\foo','bar','baz\\asdf','quux','..') should be 'C:/foo/bar/baz/asdf' 0ms
+     ✓ join('C:\\foo','bar','baz\\asdf','quux','..') should be 'C:/foo/bar/baz/asdf' on Windows 0ms
+     ✓ join('some/nodejs\\windows','../path') should be 'some/nodejs/path' 0ms
+     ✓ join('some/nodejs\\windows','../path') should be 'some/nodejs/path' on Windows 0ms
+     ✓ join('some\\windows\\only','..\\path') should be 'some/windows/path' 0ms
+     ✓ join('some\\windows\\only','..\\path') should be 'some/windows/path' on Windows 0ms
+     ✓ join('\\\\server\\share\\file','..\\path') should be '//server/share/path' 0ms
+     ✓ join('\\\\server\\share\\file','..\\path') should be '//server/share/path' on Windows 0ms
+     ✓ join('\\\\.\\c:\\temp\\file','..\\path') should be '//./c:/temp/path' 0ms
+     ✓ join('\\\\.\\c:\\temp\\file','..\\path') should be '//./c:/temp/path' on Windows 0ms
+     ✓ join('\\\\server/share/file','../path') should be '//server/share/path' 0ms
+     ✓ join('\\\\server/share/file','../path') should be '//server/share/path' on Windows 0ms
+     ✓ join('//server/share/file','../path') should be '//server/share/path' 0ms
+     ✓ join('//server/share/file','../path') should be '//server/share/path' on Windows 0ms
+     ✓ normalize('') should be '.' 0ms
+     ✓ normalize('') should be '.' on Windows 0ms
+     ✓ normalize('/') should be '/' 0ms
+     ✓ normalize('/') should be '/' on Windows 0ms
+     ✓ normalize('/a/..') should be '/' 0ms
+     ✓ normalize('/a/..') should be '/' on Windows 0ms
+     ✓ normalize('./a/../') should be './' 0ms
+     ✓ normalize('./a/../') should be './' on Windows 0ms
+     ✓ normalize('./a/..') should be '.' 0ms
+     ✓ normalize('./a/..') should be '.' on Windows 0ms
+     ✓ normalize('./') should be './' 0ms
+     ✓ normalize('./') should be './' on Windows 0ms
+     ✓ normalize('./../') should be '../' 0ms
+     ✓ normalize('./../') should be '../' on Windows 0ms
+     ✓ normalize('happiness/ab/../') should be 'happiness/' 0ms
+     ✓ normalize('happiness/ab/../') should be 'happiness/' on Windows 0ms
+     ✓ normalize('happiness/a./../') should be 'happiness/' 0ms
+     ✓ normalize('happiness/a./../') should be 'happiness/' on Windows 0ms
+     ✓ normalize('./../dep/') should be '../dep/' 0ms
+     ✓ normalize('./../dep/') should be '../dep/' on Windows 0ms
+     ✓ normalize('path//dep\\') should be 'path/dep/' 0ms
+     ✓ normalize('path//dep\\') should be 'path/dep/' on Windows 0ms
+     ✓ normalize('/foo/bar//baz/asdf/quux/..') should be '/foo/bar/baz/asdf' 0ms
+     ✓ normalize('/foo/bar//baz/asdf/quux/..') should be '/foo/bar/baz/asdf' on Windows 0ms
+     ✓ normalize('C:\\') should be 'C:/' 0ms
+     ✓ normalize('C:\\') should be 'C:/' on Windows 0ms
+     ✓ normalize('C:\\temp\\..') should be 'C:/' 0ms
+     ✓ normalize('C:\\temp\\..') should be 'C:/' on Windows 0ms
+     ✓ normalize('C:\\temp\\\\foo\\bar\\..\\') should be 'C:/temp/foo/' 0ms
+     ✓ normalize('C:\\temp\\\\foo\\bar\\..\\') should be 'C:/temp/foo/' on Windows 0ms
+     ✓ normalize('C:////temp\\\\/\\/\\/foo/bar') should be 'C:/temp/foo/bar' 0ms
+     ✓ normalize('C:////temp\\\\/\\/\\/foo/bar') should be 'C:/temp/foo/bar' on Windows 0ms
+     ✓ normalize('c:/windows/nodejs/path') should be 'C:/windows/nodejs/path' 0ms
+     ✓ normalize('c:/windows/nodejs/path') should be 'C:/windows/nodejs/path' on Windows 0ms
+     ✓ normalize('c:/windows/../nodejs/path') should be 'C:/nodejs/path' 0ms
+     ✓ normalize('c:/windows/../nodejs/path') should be 'C:/nodejs/path' on Windows 0ms
+     ✓ normalize('c:\\windows\\nodejs\\path') should be 'C:/windows/nodejs/path' 1ms
+     ✓ normalize('c:\\windows\\nodejs\\path') should be 'C:/windows/nodejs/path' on Windows 0ms
+     ✓ normalize('c:\\windows\\..\\nodejs\\path') should be 'C:/nodejs/path' 0ms
+     ✓ normalize('c:\\windows\\..\\nodejs\\path') should be 'C:/nodejs/path' on Windows 0ms
+     ✓ normalize('/windows\\unix/mixed') should be '/windows/unix/mixed' 0ms
+     ✓ normalize('/windows\\unix/mixed') should be '/windows/unix/mixed' on Windows 0ms
+     ✓ normalize('\\windows//unix/mixed') should be '/windows/unix/mixed' 0ms
+     ✓ normalize('\\windows//unix/mixed') should be '/windows/unix/mixed' on Windows 0ms
+     ✓ normalize('\\windows\\..\\unix/mixed/') should be '/unix/mixed/' 0ms
+     ✓ normalize('\\windows\\..\\unix/mixed/') should be '/unix/mixed/' on Windows 0ms
+     ✓ normalize('.//windows\\unix/mixed/') should be 'windows/unix/mixed/' 0ms
+     ✓ normalize('.//windows\\unix/mixed/') should be 'windows/unix/mixed/' on Windows 0ms
+     ✓ normalize('\\\\server\\share\\file\\..\\path') should be '//server/share/path' 0ms
+     ✓ normalize('\\\\server\\share\\file\\..\\path') should be '//server/share/path' on Windows 0ms
+     ✓ normalize('\\\\.\\c:\\temp\\file\\..\\path') should be '//./c:/temp/path' 0ms
+     ✓ normalize('\\\\.\\c:\\temp\\file\\..\\path') should be '//./c:/temp/path' on Windows 0ms
+     ✓ normalize('\\\\server/share/file/../path') should be '//server/share/path' 0ms
+     ✓ normalize('\\\\server/share/file/../path') should be '//server/share/path' on Windows 0ms
+     ✓ normalize('\\\\C:\\foo\\bar') should be '//C:/foo/bar' 0ms
+     ✓ normalize('\\\\C:\\foo\\bar') should be '//C:/foo/bar' on Windows 0ms
+     ✓ normalize('\\\\.\\foo\\bar') should be '//./foo/bar' 0ms
+     ✓ normalize('\\\\.\\foo\\bar') should be '//./foo/bar' on Windows 0ms
+   ✓ parse 1ms
+     ✓ relative('/data/orandea/test/aaa','/data/orandea/impl/bbb') should be '../../impl/bbb' 0ms
+     ✓ relative('/data/orandea/test/aaa','/data/orandea/impl/bbb') should be '../../impl/bbb' on Windows 0ms
+     ✓ relative('/','/foo/bar') should be 'foo/bar' 0ms
+     ✓ relative('/','/foo/bar') should be 'foo/bar' on Windows 0ms
+     ✓ relative('/foo','/') should be '..' 0ms
+     ✓ relative('/foo','/') should be '..' on Windows 0ms
+     ✓ relative('/app','./dist/client/b-scroll.d.ts') should be 'dist/client/b-scroll.d.ts' 0ms
+     ✓ relative('/app','./dist/client/b-scroll.d.ts') should be 'dist/client/b-scroll.d.ts' on Windows 0ms
+     ✓ relative('C:\\orandea\\test\\aaa','C:\\orandea\\impl\\bbb') should be '../../impl/bbb' 0ms
+     ✓ relative('C:\\orandea\\test\\aaa','C:\\orandea\\impl\\bbb') should be '../../impl/bbb' on Windows 0ms
+     ✓ relative('C:\\orandea\\test\\aaa','c:\\orandea\\impl\\bbb') should be '../../impl/bbb' 0ms
+     ✓ relative('C:\\orandea\\test\\aaa','c:\\orandea\\impl\\bbb') should be '../../impl/bbb' on Windows 0ms
+     ✓ relative('C:\\','C:\\foo\\bar') should be 'foo/bar' 0ms
+     ✓ relative('C:\\','C:\\foo\\bar') should be 'foo/bar' on Windows 0ms
+     ✓ relative('C:\\foo','C:\\') should be '..' 0ms
+     ✓ relative('C:\\foo','C:\\') should be '..' on Windows 0ms
+     ✓ relative('C:\\foo','d:\\bar') should be 'D:/bar' 0ms
+     ✓ relative('C:\\foo','d:\\bar') should be 'D:/bar' on Windows 0ms
+     ✓ relative('/app','./dist/client/b-scroll.d.ts') should be 'dist/client/b-scroll.d.ts' 0ms
+     ✓ relative('/app','./dist/client/b-scroll.d.ts') should be 'dist/client/b-scroll.d.ts' on Windows 0ms
+     ✓ relative('/app','./dist/client/b-scroll.d.ts') should be 'dist/client/b-scroll.d.ts' 0ms
+     ✓ relative('/app','./dist/client/b-scroll.d.ts') should be 'dist/client/b-scroll.d.ts' on Windows 0ms
+     ✓ resolve('/','/path') should be '/path' 0ms
+     ✓ resolve('/','/path') should be '/path' on Windows 0ms
+     ✓ resolve('/','',undefined,null,'','/path') should be '/path' 0ms
+     ✓ resolve('/','',undefined,null,'','/path') should be '/path' on Windows 0ms
+     ✓ resolve('/foo/bar','./baz') should be '/foo/bar/baz' 0ms
+     ✓ resolve('/foo/bar','./baz') should be '/foo/bar/baz' on Windows 0ms
+     ✓ resolve('/foo/bar','./baz',undefined,null,'') should be '/foo/bar/baz' 0ms
+     ✓ resolve('/foo/bar','./baz',undefined,null,'') should be '/foo/bar/baz' on Windows 0ms
+     ✓ resolve('/foo/bar','..','.','./baz') should be '/foo/baz' 0ms
+     ✓ resolve('/foo/bar','..','.','./baz') should be '/foo/baz' on Windows 0ms
+     ✓ resolve('/foo/bar','/tmp/file/') should be '/tmp/file' 0ms
+     ✓ resolve('/foo/bar','/tmp/file/') should be '/tmp/file' on Windows 0ms
+     ✓ resolve('wwwroot','static_files/png/','../gif/image.gif') should be '/app/wwwroot/static_files/gif/image.gif' 0ms
+     ✓ resolve('wwwroot','static_files/png/','../gif/image.gif') should be '/app/wwwroot/static_files/gif/image.gif' on Windows 0ms
+     ✓ resolve('C:\\foo\\bar','.\\baz') should be 'C:/foo/bar/baz' 0ms
+     ✓ resolve('C:\\foo\\bar','.\\baz') should be 'C:/foo/bar/baz' on Windows 0ms
+     ✓ resolve('\\foo\\bar','.\\baz') should be '/foo/bar/baz' 0ms
+     ✓ resolve('\\foo\\bar','.\\baz') should be '/foo/bar/baz' on Windows 0ms
+     ✓ resolve('\\foo\\bar','..','.','.\\baz') should be '/foo/baz' 0ms
+     ✓ resolve('\\foo\\bar','..','.','.\\baz') should be '/foo/baz' on Windows 0ms
+     ✓ resolve('\\foo\\bar','\\tmp\\file\\') should be '/tmp/file' 0ms
+     ✓ resolve('\\foo\\bar','\\tmp\\file\\') should be '/tmp/file' on Windows 0ms
+     ✓ resolve('\\foo\\bar',undefined,null,'','\\tmp\\file\\') should be '/tmp/file' 0ms
+     ✓ resolve('\\foo\\bar',undefined,null,'','\\tmp\\file\\') should be '/tmp/file' on Windows 0ms
+     ✓ resolve('\\foo\\bar',undefined,null,'','\\tmp\\file\\',undefined,null,'') should be '/tmp/file' 0ms
+     ✓ resolve('\\foo\\bar',undefined,null,'','\\tmp\\file\\',undefined,null,'') should be '/tmp/file' on Windows 0ms
+     ✓ resolve('wwwroot','static_files\\png\\','..\\gif\\image.gif') should be '/app/wwwroot/static_files/gif/image.gif' 0ms
+     ✓ resolve('wwwroot','static_files\\png\\','..\\gif\\image.gif') should be '/app/wwwroot/static_files/gif/image.gif' on Windows 0ms
+     ✓ resolve('C:\\Windows\\path\\only','../../reports') should be 'C:/Windows/reports' 0ms
+     ✓ resolve('C:\\Windows\\path\\only','../../reports') should be 'C:/Windows/reports' on Windows 0ms
+     ✓ resolve('C:\\Windows\\long\\path\\mixed/with/unix','../..','..\\../reports') should be 'C:/Windows/long/reports' 0ms
+     ✓ resolve('C:\\Windows\\long\\path\\mixed/with/unix','../..','..\\../reports') should be 'C:/Windows/long/reports' on Windows 0ms
+     × resolve('\\\\server\\share\\file') should be '//server/share/file' 5ms
+     × resolve('\\\\server\\share\\file') should be '//server/share/file' on Windows 1ms
+     × resolve('\\\\unc-server-name\\unc-path') should be '//unc-server-name/unc-path' 0ms
+     × resolve('\\\\unc-server-name\\unc-path') should be '//unc-server-name/unc-path' on Windows 0ms
+     × resolve('\\\\server\\share\\file','..\\path') should be '//server/share/path' 0ms
+     × resolve('\\\\server\\share\\file','..\\path') should be '//server/share/path' on Windows 0ms
+     × resolve('\\\\server\\share\\file','sub') should be '//server/share/file/sub' 0ms
+     × resolve('\\\\server\\share\\file','sub') should be '//server/share/file/sub' on Windows 0ms
+     × resolve('//server/share/file','../path') should be '//server/share/path' 0ms
+     × resolve('//server/share/file','../path') should be '//server/share/path' on Windows 0ms
+     ✓ still works 0ms
+     ✓ toNamespacedPath('/foo/bar') should be '/foo/bar' 0ms
+     ✓ toNamespacedPath('/foo/bar') should be '/foo/bar' on Windows 0ms
+     ✓ toNamespacedPath('\\foo\\bar') should be '/foo/bar' 0ms
+     ✓ toNamespacedPath('\\foo\\bar') should be '/foo/bar' on Windows 0ms
+     ✓ toNamespacedPath('C:\\foo\\bar') should be 'C:/foo/bar' 0ms
+     ✓ toNamespacedPath('C:\\foo\\bar') should be 'C:/foo/bar' on Windows 0ms
+     ✓ delimiter 0ms
+     ✓ sep should equal / 0ms
+     ✓ nested namespaces work 0ms
+     ✓ matchesGlob('/foo/bar','/foo/**') should be true 0ms
+     ✓ matchesGlob('/foo/bar','/foo/**') should be true on Windows 0ms
+     ✓ matchesGlob('\\foo\\bar','/foo/**') should be true 0ms
+     ✓ matchesGlob('\\foo\\bar','/foo/**') should be true on Windows 0ms
+     ✓ matchesGlob('/foo/bar','/{bar,foo}/**') should be true 0ms
+     ✓ matchesGlob('/foo/bar','/{bar,foo}/**') should be true on Windows 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\server\\share\\file') should be '//server/share/file'
+AssertionError: expected '/server/share/file' to equal '//server/share/file'
+
+Expected: "//server/share/file"
+Received: "/server/share/file"
+
+ ❯ test/index.spec.ts:481:14
+    479|         expect(
+    480|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    481|         ).to.equal(_r(expected));
+       |              ^
+    482|       });
+    483|       it(`${name}(${arguments_.map((i) => _s(i)).join(",")}) should be…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\server\\share\\file') should be '//server/share/file' on Windows
+AssertionError: expected '/server/share/file' to equal '//server/share/file'
+
+Expected: "//server/share/file"
+Received: "/server/share/file"
+
+ ❯ test/index.spec.ts:490:14
+    488|         expect(
+    489|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    490|         ).to.equal(_r(expected));
+       |              ^
+    491|         process.cwd = cwd;
+    492|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\unc-server-name\\unc-path') should be '//unc-server-name/unc-path'
+AssertionError: expected '/unc-server-name/unc-path' to equal '//unc-server-name/unc-path'
+
+Expected: "//unc-server-name/unc-path"
+Received: "/unc-server-name/unc-path"
+
+ ❯ test/index.spec.ts:481:14
+    479|         expect(
+    480|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    481|         ).to.equal(_r(expected));
+       |              ^
+    482|       });
+    483|       it(`${name}(${arguments_.map((i) => _s(i)).join(",")}) should be…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\unc-server-name\\unc-path') should be '//unc-server-name/unc-path' on Windows
+AssertionError: expected '/unc-server-name/unc-path' to equal '//unc-server-name/unc-path'
+
+Expected: "//unc-server-name/unc-path"
+Received: "/unc-server-name/unc-path"
+
+ ❯ test/index.spec.ts:490:14
+    488|         expect(
+    489|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    490|         ).to.equal(_r(expected));
+       |              ^
+    491|         process.cwd = cwd;
+    492|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\server\\share\\file','..\\path') should be '//server/share/path'
+ FAIL  test/index.spec.ts > resolve > resolve('//server/share/file','../path') should be '//server/share/path'
+AssertionError: expected '/server/share/path' to equal '//server/share/path'
+
+Expected: "//server/share/path"
+Received: "/server/share/path"
+
+ ❯ test/index.spec.ts:481:14
+    479|         expect(
+    480|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    481|         ).to.equal(_r(expected));
+       |              ^
+    482|       });
+    483|       it(`${name}(${arguments_.map((i) => _s(i)).join(",")}) should be…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\server\\share\\file','..\\path') should be '//server/share/path' on Windows
+ FAIL  test/index.spec.ts > resolve > resolve('//server/share/file','../path') should be '//server/share/path' on Windows
+AssertionError: expected '/server/share/path' to equal '//server/share/path'
+
+Expected: "//server/share/path"
+Received: "/server/share/path"
+
+ ❯ test/index.spec.ts:490:14
+    488|         expect(
+    489|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    490|         ).to.equal(_r(expected));
+       |              ^
+    491|         process.cwd = cwd;
+    492|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\server\\share\\file','sub') should be '//server/share/file/sub'
+AssertionError: expected '/server/share/file/sub' to equal '//server/share/file/sub'
+
+Expected: "//server/share/file/sub"
+Received: "/server/share/file/sub"
+
+ ❯ test/index.spec.ts:481:14
+    479|         expect(
+    480|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    481|         ).to.equal(_r(expected));
+       |              ^
+    482|       });
+    483|       it(`${name}(${arguments_.map((i) => _s(i)).join(",")}) should be…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  test/index.spec.ts > resolve > resolve('\\\\server\\share\\file','sub') should be '//server/share/file/sub' on Windows
+AssertionError: expected '/server/share/file/sub' to equal '//server/share/file/sub'
+
+Expected: "//server/share/file/sub"
+Received: "/server/share/file/sub"
+
+ ❯ test/index.spec.ts:490:14
+    488|         expect(
+    489|           (function_ as unknown as AnyFunction<unknown[]>)(...argument…
+    490|         ).to.equal(_r(expected));
+       |              ^
+    491|         process.cwd = cwd;
+    492|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 369 passed (379)
+   Start at  00:42:06
+   Duration  239ms (transform 64ms, setup 0ms, import 84ms, tests 26ms, environment 0ms)
+
+JSON report written to /out/report

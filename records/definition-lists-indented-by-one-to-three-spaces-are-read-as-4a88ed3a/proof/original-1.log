@@ -1,0 +1,11 @@
+ERROR: file or directory not found: tests/test_def_list.py
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: cov-7.1.0
+collected 0 items
+
+- generated xml file: /out/report -
+============================ no tests ran in 0.01s =============================

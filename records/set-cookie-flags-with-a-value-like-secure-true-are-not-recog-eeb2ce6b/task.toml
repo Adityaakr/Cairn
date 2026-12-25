@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/set-cookie-flags-with-a-value-like-secure-true-are-not-recog-eeb2ce6b"
+description = "Set-Cookie flags with a value, like Secure=true, are not recognised"
+keywords = [ "typescript", "test", "cookie", "http-headers" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "set-cookie-flags-with-a-value-like-secure-true-are-not-recog-eeb2ce6b"
+status = "verified"
+repo = "https://github.com/jshttp/cookie"
+commit = "9e41cf10c88b45893141f2ee2dc98b23bdb57f24"
+licence = "MIT"
+check = "npx vitest run src/parse-set-cookie.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

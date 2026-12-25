@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "click-help-shows-an-empty-env-var-when-envvar-is-an-empty-va-25ffaee3",
+  "title": "Click help shows an empty [env var: ] when envvar is an empty value",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/pallets/click",
+    "commit": "bb695aaecdef95832d167fc1d508921745aa824e"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_options.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_options.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "FAILED tests/test_options.py::test_show_envvar_empty[None-  --units TEXT\\n-] - AssertionError: assert '  --units TEXT\\n' in 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --units TEXT  [env var: ]\\n  --help        Show this message and exit.\\n'\n +  where 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --units TEXT  [env var: ]\\n  --help        Show this message and exit.\\n' = <Result okay>.output\nFAILED tests/test_options.py::test_show_envvar_empty[WEATHER-  --units TEXT  [env var: WEATHER_UNITS]\\n-envvar1] - AssertionError: assert '  --units TEXT  [env var: WEATHER_UNITS]\\n' in 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --units TEXT  [env var: ]\\n  --help        Show this message and exit.\\n'\n +  where 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --units TEXT  [env var: ]\\n  --help        Show this message and exit.\\n' = <Result okay>.output\nFAILED tests/test_options.py::test_show_envvar_empty[WEATHER-  --units TEXT  [env var: WEATHER_UNITS]\\n-] - AssertionError: assert '  --units TEXT  [env var: WEATHER_UNITS]\\n' in 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --units TEXT  [env var: ]\\n  --help        Show this message and exit.\\n'\n +  where 'Usage: cli [OPTIONS]\\n\\nOptions:\\n  --units TEXT  [env var: ]\\n  --help        Show this message and exit.\\n' = <Result okay>.output\nFAILED tests/test_options.py::test_missing_envvar_sequence[envvar1-'--units' (env var: 'UNITS')] - assert \"Error: Missing option '--units' (env var: 'UNITS').\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '['UNITS']').\\n\"\n +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '['UNITS']').\\n\" = <Result SystemExit(2)>.output\nFAILED tests/test_options.py::test_missing_envvar_sequence[envvar2-'--units' (env var: 'WEATHER_UNITS', 'UNITS')] - assert \"Error: Missing option '--units' (env var: 'WEATHER_UNITS', 'UNITS').\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '['WEATHER_UNITS', 'UNITS']').\\n\"\n +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '['WEATHER_UNITS', 'UNITS']').\\n\" = <Result SystemExit(2)>.output\nFAILED tests/test_options.py::test_missing_envvar_sequence[envvar3-'--units' (env var: 'WEATHER_UNITS', 'UNITS')] - assert \"Error: Missing option '--units' (env var: 'WEATHER_UNITS', 'UNITS').\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '('WEATHER_UNITS', 'UNITS')').\\n\"\n +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '('WEATHER_UNITS', 'UNITS')').\\n\" = <Result SystemExit(2)>.output\nFAILED tests/test_options.py::test_missing_envvar_sequence[envvar4-'--units'] - assert \"Error: Missing option '--units'.\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '[]').\\n\"\n +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '[]').\\n\" = <Result SystemExit(2)>.output\nFAILED tests/test_options.py::test_missing_envvar_sequence[-'--units'] - assert \"Error: Missing option '--units'.\" in \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '').\\n\"\n +  where \"Usage: cli [OPTIONS]\\nTry 'cli --help' for help.\\n\\nError: Missing option '--units' (env var: '').\\n\" = <Result SystemExit(2)>.output\n======================== 9 failed, 667 passed in 0.82s =========================",
+  "change": {
+    "files": 2,
+    "additions": 18,
+    "deletions": 10,
+    "paths": [
+      "CHANGES.md",
+      "src/click/core.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:39.992Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1056,
+        "tests": {
+          "total": 676,
+          "passed": 676,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1398,
+        "tests": {
+          "total": 676,
+          "passed": 667,
+          "failed": 9,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1434,
+        "tests": {
+          "total": 664,
+          "passed": 664,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1540,
+        "tests": {
+          "total": 676,
+          "passed": 667,
+          "failed": 9,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1477,
+        "tests": {
+          "total": 676,
+          "passed": 676,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/click/commit/c53d3732b98c764932e146c007146ad402acb229",
+    "harness": null
+  },
+  "tags": [
+    "click",
+    "cli",
+    "help"
+  ],
+  "created_at": "2026-12-25T00:19:04.299Z",
+  "window_until": null
+}

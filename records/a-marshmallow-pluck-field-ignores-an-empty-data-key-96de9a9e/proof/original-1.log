@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+collected 108 items
+
+tests/test_fields.py ................................................... [ 47%]
+.........................................................                [100%]
+
+- generated xml file: /out/report -
+============================= 108 passed in 0.06s ==============================

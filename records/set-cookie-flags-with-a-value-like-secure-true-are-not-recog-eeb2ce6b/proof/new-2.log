@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /app
+
+ ✓ src/parse-set-cookie.spec.ts (34 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  00:32:53
+   Duration  850ms (transform 424ms, setup 0ms, collect 443ms, tests 5ms, environment 0ms, prepare 118ms)
+
+JSON report written to /out/report

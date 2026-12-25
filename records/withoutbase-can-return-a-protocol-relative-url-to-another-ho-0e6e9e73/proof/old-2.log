@@ -1,0 +1,99 @@
+
+ RUN  v4.1.5 /app
+
+ ❯ test/base.test.ts (36 tests | 4 failed) 13ms
+     ✓ "/" + "/" 1ms
+     ✓ "/foo" + "" 1ms
+     ✓ "/foo/" + "/" 0ms
+     ✓ "/foo" + "/bar" 0ms
+     ✓ "/base/" + "/base" 0ms
+     ✓ "/base" + "/base/" 0ms
+     ✓ "/base" + "/base/a" 0ms
+     ✓ "/base/" + "/base/a" 0ms
+     ✓ "/base/" + "https://test.com" 0ms
+     ✓ "/" + "https://test.com" 0ms
+     ✓ "/admin/" + "/admin-dashboard" 0ms
+     ✓ "/admin/" + "/admin/admin-dashboard" 0ms
+     ✓ "/admin" + "/admin-dashboard" 0ms
+     ✓ "/admin/" + "/admin/dashboard" 0ms
+     ✓ "/"-"/" 1ms
+     ✓ "/"-"/foo" 0ms
+     ✓ "/"-"/foo/" 0ms
+     ✓ "/bar"-"/foo" 0ms
+     ✓ "/base"-"/base/" 0ms
+     ✓ "/base/"-"/base" 0ms
+     ✓ "/base/a"-"/base" 0ms
+     ✓ "/base/a"-"/base/" 0ms
+     ✓ "/base/a"-"/base/a/" 0ms
+     ✓ "/test/"-"/" 0ms
+     ✓ "/?test"-"/" 0ms
+     ✓ "/api?test"-"/api" 0ms
+     ✓ "https://test.com"-"/base/" 0ms
+     ✓ "https://test.com"-"/" 0ms
+     ✓ "/admin-dashboard"-"/admin/" 0ms
+     ✓ "/admin/admin-dashboard"-"/admin/" 0ms
+     ✓ "/admin-dashboard"-"/admin" 0ms
+     ✓ "/admin/dashboard"-"/admin/" 0ms
+     × "/legacy//evil.com"-"/legacy" 3ms
+     × "/legacy//evil.com"-"/legacy/" 1ms
+     × "/legacy///evil.com"-"/legacy" 1ms
+     × "/legacy//"-"/legacy" 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/base.test.ts > withoutBase > "/legacy//evil.com"-"/legacy"
+ FAIL  test/base.test.ts > withoutBase > "/legacy//evil.com"-"/legacy/"
+AssertionError: expected '//evil.com' to be '/evil.com' // Object.is equality
+
+Expected: "/evil.com"
+Received: "//evil.com"
+
+ ❯ test/base.test.ts:74:44
+     72|   for (const t of tests) {
+     73|     test(JSON.stringify(t.input) + "-" + JSON.stringify(t.base), () =>…
+     74|       expect(withoutBase(t.input, t.base)).toBe(t.out);
+       |                                            ^
+     75|     });
+     76|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/base.test.ts > withoutBase > "/legacy///evil.com"-"/legacy"
+AssertionError: expected '///evil.com' to be '/evil.com' // Object.is equality
+
+Expected: "/evil.com"
+Received: "///evil.com"
+
+ ❯ test/base.test.ts:74:44
+     72|   for (const t of tests) {
+     73|     test(JSON.stringify(t.input) + "-" + JSON.stringify(t.base), () =>…
+     74|       expect(withoutBase(t.input, t.base)).toBe(t.out);
+       |                                            ^
+     75|     });
+     76|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/base.test.ts > withoutBase > "/legacy//"-"/legacy"
+AssertionError: expected '//' to be '/' // Object.is equality
+
+Expected: "/"
+Received: "//"
+
+ ❯ test/base.test.ts:74:44
+     72|   for (const t of tests) {
+     73|     test(JSON.stringify(t.input) + "-" + JSON.stringify(t.base), () =>…
+     74|       expect(withoutBase(t.input, t.base)).toBe(t.out);
+       |                                            ^
+     75|     });
+     76|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 32 passed (36)
+   Start at  00:42:43
+   Duration  281ms (transform 131ms, setup 0ms, import 156ms, tests 13ms, environment 0ms)
+
+JSON report written to /out/report

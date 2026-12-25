@@ -1,0 +1,11 @@
+
+ RUN  v4.1.2 /app
+
+ ✓ test/defu.test.ts (21 tests) 7ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  00:39:28
+   Duration  212ms (transform 69ms, setup 0ms, import 86ms, tests 7ms, environment 0ms)
+
+JSON report written to /out/report

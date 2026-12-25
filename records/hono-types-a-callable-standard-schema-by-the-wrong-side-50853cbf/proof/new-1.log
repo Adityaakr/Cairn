@@ -1,0 +1,107 @@
+
+ RUN  v5.0.1 /app
+      Coverage enabled with v8
+
+stderr | src/helper/handler/define-handler.test.ts > defineHandler > middleware > errors > Should run it when a middleware after it throws
+Error: deny
+    at /app/src/helper/handler/define-handler.test.ts:722:17
+    at dispatch (/app/src/compose.ts:54:23)
+    at /app/src/compose.ts:56:20
+    at /app/src/helper/handler/define-handler.test.ts:680:15
+    at dispatch (/app/src/compose.ts:54:23)
+    at /app/src/compose.ts:26:12
+    at /app/src/hono-base.ts:394:31
+    at Hono.#dispatch (/app/src/hono-base.ts:405:6)
+    at Hono.fetch (/app/src/hono-base.ts:424:17)
+    at Hono.request (/app/src/hono-base.ts:449:17)
+
+ ✓ |main| src/helper/handler/define-handler.test.ts (57 tests) 46ms
+
+ Test Files  1 passed (1)
+      Tests  57 passed (57)
+   Start at  00:33:34
+   Duration  647ms (transform 68%, import 17%, tests 11%, worker 4%)
+
+JSON report written to /out/report
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   29.77 |     15.9 |   27.15 |   30.11 |                   
+ src               |   72.18 |    62.56 |    68.8 |   72.86 |                   
+  compose.ts       |   87.09 |    54.16 |     100 |   86.66 | 37,65-70          
+  context.ts       |   62.83 |    66.19 |   65.11 |   64.81 | ...10,808,876-878 
+  hono-base.ts     |   79.13 |    58.97 |   79.31 |   78.76 | ...77,396,403,446 
+  hono.ts          |     100 |      100 |     100 |     100 |                   
+  ...-exception.ts |     100 |      100 |     100 |     100 |                   
+  request.ts       |   63.63 |    58.97 |   53.57 |   64.06 | ...99-403,439-472 
+  router.ts        |     100 |      100 |     100 |     100 |                   
+ src/client        |    8.37 |     2.14 |    12.5 |    8.46 |                   
+  client.ts        |    6.83 |     3.26 |      25 |    6.89 | ...34-141,156-248 
+  ...ult-please.ts |    7.69 |        0 |       0 |    7.69 | 15-78,86-99       
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  utils.ts         |    12.5 |        0 |       0 |   12.76 | ...5,59-63,68-129 
+ src/helper/cookie |    12.5 |        0 |       0 |    12.5 |                   
+  index.ts         |    12.5 |        0 |       0 |    12.5 | ...37-138,142-144 
+ ...helper/factory |   52.94 |        0 |      50 |   56.25 |                   
+  index.ts         |   52.94 |        0 |      50 |   56.25 | 344-353,372-374   
+ ...helper/handler |      92 |     89.7 |     100 |   91.83 |                   
+  ...e-handlers.ts |   73.68 |     62.5 |     100 |   72.22 | 72,78-82          
+  ...ne-handler.ts |    96.2 |    93.33 |     100 |   96.15 | 388,407,429       
+  ...middleware.ts |     100 |      100 |     100 |     100 |                   
+ src/helper/html   |   48.38 |    14.81 |     100 |   40.74 |                   
+  index.ts         |   48.38 |    14.81 |     100 |   40.74 | 29-49             
+ src/jsx           |   25.89 |     9.77 |   13.49 |   26.56 |                   
+  base.ts          |    33.8 |    12.12 |   21.05 |   34.15 | ...36,546,555-561 
+  children.ts      |      20 |        0 |       0 |      20 | 4,7-17            
+  components.ts    |    4.16 |        0 |       0 |    4.62 | ...5,31-39,58-261 
+  constants.ts     |     100 |      100 |     100 |     100 |                   
+  context.ts       |   34.45 |    18.51 |   19.23 |   35.34 | ...99,216-265,286 
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  streaming.ts     |    8.23 |        0 |       0 |    8.33 | 37,55-151,166-235 
+  utils.ts         |   33.04 |    13.08 |      50 |   33.33 | ...23-166,173-200 
+ src/jsx/dom       |    9.91 |        0 |    2.56 |   10.38 |                   
+  components.ts    |    12.5 |        0 |       0 |    12.5 | 14-22,29-38       
+  context.ts       |   39.13 |        0 |   33.33 |   39.13 | 10-42             
+  ...ev-runtime.ts |   33.33 |        0 |       0 |      40 | 11-14             
+  jsx-runtime.ts   |       0 |        0 |       0 |       0 |                   
+  render.ts        |    8.12 |        0 |       0 |    8.53 | ...73,977-987,991 
+  utils.ts         |   33.33 |      100 |       0 |   33.33 | 5-6               
+ src/jsx/dom/hooks |      15 |        0 |       0 |   16.21 |                   
+  index.ts         |      15 |        0 |       0 |   16.21 | ...6,60-74,91-115 
+ ...rinsic-element |    8.37 |        0 |       0 |    8.55 |                   
+  components.ts    |    8.37 |        0 |       0 |    8.55 | ...03-419,429,432 
+ src/jsx/hooks     |   15.41 |        0 |       0 |   16.12 |                   
+  index.ts         |   15.41 |        0 |       0 |   16.12 | ...93-396,406-436 
+ ...rinsic-element |   17.27 |        0 |       0 |   17.92 |                   
+  common.ts        |   55.55 |        0 |       0 |   55.55 | 16,19-22          
+  components.ts    |   13.86 |        0 |       0 |   14.43 | ...00-204,208,210 
+ src/request       |     100 |      100 |     100 |     100 |                   
+  constants.ts     |     100 |      100 |     100 |     100 |                   
+ src/router        |   26.92 |    11.11 |      60 |   21.73 |                   
+  utils.ts         |   26.92 |    11.11 |      60 |   21.73 | 20-47             
+ ...reg-exp-router |   58.09 |    41.45 |   56.09 |   57.62 |                   
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  matcher.ts       |   92.85 |    66.66 |     100 |   92.85 | 24                
+  node.ts          |   67.12 |    47.36 |     100 |   66.19 | ...13-121,141,152 
+  ...red-router.ts |    2.53 |        0 |       0 |    2.66 | ...98-154,161-165 
+  router.ts        |   92.75 |     64.7 |     100 |   92.06 | 30-32,55,62,65    
+  trie.ts          |   75.51 |    64.28 |      75 |   76.08 | 30-34,48-52,81    
+ ...r/smart-router |      80 |       50 |     100 |   78.78 |                   
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  router.ts        |      80 |       50 |     100 |   78.78 | 15,23,40-43,54,65 
+ ...er/trie-router |    6.45 |        0 |       0 |    6.95 |                   
+  index.ts         |       0 |        0 |       0 |       0 |                   
+  node.ts          |    5.12 |        0 |       0 |    5.55 | 30-225            
+  router.ts        |   28.57 |        0 |       0 |   28.57 | 11-20             
+ src/utils         |   25.47 |    12.72 |   17.24 |   26.02 |                   
+  body.ts          |   11.29 |        0 |       0 |   11.47 | ...13,232-257,263 
+  buffer.ts        |   19.51 |        0 |   33.33 |      20 | ...39,49-62,66-70 
+  constants.ts     |     100 |      100 |     100 |     100 |                   
+  cookie.ts        |   11.47 |        0 |       0 |   11.66 | ...80-281,290-293 
+  crypto.ts        |   16.66 |        0 |       0 |   16.66 | ...24,28-30,36-57 
+  html.ts          |   38.37 |    26.08 |      30 |   39.75 | ...47,162,170-188 
+  url.ts           |    38.4 |    27.52 |   29.41 |   39.25 | ...66,271,275,285 
+ src/validator     |    64.7 |    57.57 |   77.77 |    64.7 |                   
+  validator.ts     |    64.7 |    57.57 |   77.77 |    64.7 | ...15,117,168-179 
+-------------------|---------|----------|---------|---------|-------------------

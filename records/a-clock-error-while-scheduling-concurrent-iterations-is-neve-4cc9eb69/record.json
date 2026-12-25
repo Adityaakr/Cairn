@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "a-clock-error-while-scheduling-concurrent-iterations-is-neve-4cc9eb69",
+  "title": "A clock error while scheduling concurrent iterations is never reported",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/tinylibs/tinybench",
+    "commit": "4b200863c82e60ba03f26f5214db99b5e8b46d28"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts",
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/concurrency.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/concurrency.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "-   },\n-   \"state\": \"errored\",\n+   \"state\": \"completed\",\n  }\n\n ❯ test/concurrency.test.ts:31:43\n     29|     else await bench.run()\n     30|\n     31|     expect(bench.getTask('task')?.result).toMatchObject({\n       |                                           ^\n     32|       error,\n     33|       state: 'errored',\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  test/concurrency.test.ts > reports a clock error while scheduling the next iteration (throws: true)\nAssertionError: promise resolved \"[ Task {} ]\" instead of rejecting\n\n- Expected:\nError {\n  \"message\": \"rejected promise\",\n}\n\n+ Received:\n[\n  Task {\n    Symbol(kEvents): Map {},\n    Symbol(events.maxEventTargetListeners): 10,\n    Symbol(events.maxEventTargetListenersWarned): false,\n    Symbol(kHandlers): Map {},\n  },\n]\n\n ❯ test/concurrency.test.ts:28:42\n     26|     })\n     27|\n     28|     if (throws) await expect(bench.run()).rejects.toBe(error)\n       |                                          ^\n     29|     else await bench.run()\n     30|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n Test Files  1 failed (1)\n      Tests  2 failed | 3 passed (5)",
+  "change": {
+    "files": 1,
+    "additions": 5,
+    "deletions": 6,
+    "paths": [
+      "src/concurrency.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:37:44.790Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1178,
+        "tests": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 797,
+        "tests": {
+          "total": 5,
+          "passed": 3,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1068,
+        "tests": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 975,
+        "tests": {
+          "total": 5,
+          "passed": 3,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 898,
+        "tests": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/tinylibs/tinybench/commit/6b79b610c31f5ffebf478681f5981974e4453a59",
+    "harness": null
+  },
+  "tags": [
+    "tinybench",
+    "async"
+  ],
+  "created_at": "2026-12-25T00:15:40.406Z",
+  "window_until": null
+}

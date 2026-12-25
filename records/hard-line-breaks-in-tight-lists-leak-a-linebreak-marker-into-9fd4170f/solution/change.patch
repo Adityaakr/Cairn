@@ -1,0 +1,17 @@
+diff --git a/src/mistune/renderers/rst.py b/src/mistune/renderers/rst.py
+index 6c3953e23f5c138bf05d5b58105d3794728a66b9..2d58b4e5690e6e6b013b368c2f7b852a53da1782 100644
+--- a/src/mistune/renderers/rst.py
++++ b/src/mistune/renderers/rst.py
+@@ -113,7 +113,11 @@ class RSTRenderer(BaseRenderer):
+         return "--------------\n\n"
+ 
+     def block_text(self, token: Dict[str, Any], state: BlockState) -> str:
+-        return self.render_children(token, state) + "\n"
++        text = self.render_children(token, state)
++        lines = text.split("<linebreak>")
++        if len(lines) > 1:
++            text = "\n".join("| " + line for line in lines)
++        return text + "\n"
+ 
+     def block_code(self, token: Dict[str, Any], state: BlockState) -> str:
+         attrs = token.get("attrs", {})

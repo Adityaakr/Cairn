@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/withbase-treats-admin-dashboard-as-if-it-were-already-under-056ae3cc"
+description = "withBase treats /admin-dashboard as if it were already under /admin"
+keywords = [ "typescript", "test", "ufo", "url" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "withbase-treats-admin-dashboard-as-if-it-were-already-under-056ae3cc"
+status = "verified"
+repo = "https://github.com/unjs/ufo"
+commit = "5fb179d51384301ffb66b48e213863a27cadd1ff"
+licence = "MIT"
+check = "npx vitest run test/base.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

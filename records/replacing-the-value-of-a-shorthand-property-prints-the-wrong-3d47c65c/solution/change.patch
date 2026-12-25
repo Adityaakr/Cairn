@@ -1,0 +1,16 @@
+diff --git a/src/proxy/object.ts b/src/proxy/object.ts
+index 2fa21c2ddc560a7ad27abec71e81a1f6798c7135..a9d4de834868d450a9ae27cc9db709f9bc97e05d 100644
+--- a/src/proxy/object.ts
++++ b/src/proxy/object.ts
+@@ -82,6 +82,11 @@ export function proxifyObject<T extends object>(
+     if (prop) {
+       const propType = (prop as any).type;
+       if (propType === "Property" || propType === "ObjectProperty") {
++        // A shorthand `{ foo }` shares one source span between key and
++        // value; replacing only the value would print it in place of the key.
++        if ((prop as any).shorthand) {
++          (prop as any).shorthand = false;
++        }
+         (prop as any).value = value;
+       }
+       else if (prop.type === "ObjectMethod") {

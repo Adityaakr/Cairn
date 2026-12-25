@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/url-for-builds-an-absolute-url-when-a-relative-one-was-asked-4ac5f0d6"
+description = "url_for builds an absolute URL when a relative one was asked for"
+keywords = [ "python", "test", "werkzeug", "routing", "url" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "url-for-builds-an-absolute-url-when-a-relative-one-was-asked-4ac5f0d6"
+status = "verified"
+repo = "https://github.com/pallets/werkzeug"
+commit = "1b00618e787f40dfb21eba29caf8f8be7c8e1d93"
+licence = "BSD-3-Clause"
+check = "python -m pytest tests/test_routing.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

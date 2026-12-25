@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/rou3-accepts-a-raw-tab-or-line-break-inside-a-route-pattern-9216d2c3"
+description = "rou3 accepts a raw tab or line break inside a route pattern"
+keywords = [ "typescript", "test", "rou3", "routing" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "rou3-accepts-a-raw-tab-or-line-break-inside-a-route-pattern-9216d2c3"
+status = "rejected"
+repo = "https://github.com/unjs/rou3"
+commit = "de5beadd26d1bbf39ca3e829495975a6b5295f44"
+licence = "MIT"
+check = "npx vitest run test/_regexp-cases.ts test/bench/bundle.test.ts test/regexp-to-route.test.ts test/regexp.test.ts test/router.test.ts test/wpt.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

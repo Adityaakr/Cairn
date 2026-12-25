@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "url-for-builds-an-absolute-url-when-a-relative-one-was-asked-4ac5f0d6",
+  "title": "url_for builds an absolute URL when a relative one was asked for",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/pallets/werkzeug",
+    "commit": "1b00618e787f40dfb21eba29caf8f8be7c8e1d93"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_routing.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.0.3, pluggy-1.6.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: timeout-2.4.0\ncollected 150 items\n\ntests/test_routing.py .................................................. [ 33%]\n.....................................................................F.. [ 81%]\n............................                                             [100%]\n\n=================================== FAILURES ===================================\n___________________ TestNoDomainMatching.test_build_relative ___________________\n\nself = <test_routing.TestNoDomainMatching object at 0x10b81a900>\n\n    def test_build_relative(self) -> None:\n>       assert self._build(\"index\") == \"/\"\nE       AssertionError: assert 'http://app.test/' == '/'\nE\nE         - /\nE         + http://app.test/\n\ntests/test_routing.py:1437: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_routing.py::TestNoDomainMatching::test_build_relative - AssertionError: assert 'http://app.test/' == '/'\n\n  - /\n  + http://app.test/\n======================== 1 failed, 149 passed in 1.63s =========================",
+  "change": {
+    "files": 1,
+    "additions": 4,
+    "deletions": 7,
+    "paths": [
+      "src/werkzeug/routing/map.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:53.307Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1962,
+        "tests": {
+          "total": 150,
+          "passed": 150,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2044,
+        "tests": {
+          "total": 150,
+          "passed": 149,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1946,
+        "tests": {
+          "total": 148,
+          "passed": 148,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1861,
+        "tests": {
+          "total": 150,
+          "passed": 149,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1784,
+        "tests": {
+          "total": 150,
+          "passed": 150,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/werkzeug/commit/884437aef93e543ebaff3b9cdbe857ee47e7e00c",
+    "harness": null
+  },
+  "tags": [
+    "werkzeug",
+    "routing",
+    "url"
+  ],
+  "created_at": "2026-12-25T00:17:23.008Z",
+  "window_until": null
+}

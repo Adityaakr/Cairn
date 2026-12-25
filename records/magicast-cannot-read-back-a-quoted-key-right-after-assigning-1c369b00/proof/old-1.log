@@ -1,0 +1,80 @@
+
+ RUN  v5.0.0 /app
+
+ ❯ |src| test/object.test.ts (15 tests | 2 failed) 66ms
+   ❯ object (15)
+     ✓ object property 33ms
+     ✓ recursively create objects 4ms
+     ✓ recursively merge objects 3ms
+     ✓ object keys camelCase style 3ms
+     ✓ object keys kebab-case style 3ms
+     × reads back quoted keys of an assigned object 1ms
+     × deep merges into quoted keys added by a previous merge 2ms
+     ✓ binary expressions inside functions and arrow functions inside object array 8ms
+     ✓ object property with RegExp 2ms
+     ✓ object property with null literal 1ms
+     ✓ proxified array should be an array 1ms
+     ✓ object destructuring 0ms
+     ✓ object introspection with Object.keys and in operator 0ms
+     ✓ preserves inner comment when adding a property to an empty object 2ms
+     ✓ preserves inner line comment when adding a property to an empty object 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |src| test/object.test.ts > object > reads back quoted keys of an assigned object
+AssertionError: expected undefined to be './src' // Object.is equality
+
+- Expected:
+"./src"
+
++ Received:
+undefined
+
+ ❯ test/object.test.ts:257:24
+    255|     const alias = mod.exports.default.alias;
+    256|
+    257|     expect(alias["@"]).toBe("./src");
+       |                        ^
+    258|     expect(Object.keys(alias)).toEqual(["@"]);
+    259|     expect("@" in alias).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |src| test/object.test.ts > object > deep merges into quoted keys added by a previous merge
+Error: Snapshot `object > deep merges into quoted keys added by a previous merge 1` mismatched
+
+- Expected
++ Received
+
+  "export default {
+    server: {
+      proxy: {
+        "/api": {
+          target: "http://localhost:3000",
++       },
++
++       "/api": {
+          changeOrigin: true,
+        },
+      },
+    },
+  };"
+
+ ❯ test/object.test.ts:285:33
+    283|     });
+    284|
+    285|     expect(await generate(mod)).toMatchInlineSnapshot(`
+       |                                 ^
+    286|       "export default {
+    287|         server: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+  Snapshots  1 failed
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  00:41:12
+   Duration  408ms (transform 60%, import 20%, tests 20%, worker 1%)
+
+JSON report written to /out/report

@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/a-bad-config-value-raises-attributeerror-when-the-cast-is-a-9328148f"
+description = "A bad config value raises AttributeError when the cast is a partial"
+keywords = [ "python", "test", "starlette", "config" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "a-bad-config-value-raises-attributeerror-when-the-cast-is-a-9328148f"
+status = "verified"
+repo = "https://github.com/Kludex/starlette"
+commit = "9b403a0c33f0e2eebba099e9e6aa1c1e9535daec"
+licence = "BSD-3-Clause"
+check = "python -m pytest tests/test_config.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

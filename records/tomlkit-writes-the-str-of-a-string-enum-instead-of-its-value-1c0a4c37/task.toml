@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/tomlkit-writes-the-str-of-a-string-enum-instead-of-its-value-1c0a4c37"
+description = "tomlkit writes the __str__ of a string enum instead of its value"
+keywords = [ "python", "test", "tomlkit", "toml", "enum" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "tomlkit-writes-the-str-of-a-string-enum-instead-of-its-value-1c0a4c37"
+status = "verified"
+repo = "https://github.com/python-poetry/tomlkit"
+commit = "ce90030aad6f76495469a308547111dd3e5c770e"
+licence = "MIT"
+check = "python -m pytest tests/test_utils.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

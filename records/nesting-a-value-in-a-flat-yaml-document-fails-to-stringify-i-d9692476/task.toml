@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/nesting-a-value-in-a-flat-yaml-document-fails-to-stringify-i-d9692476"
+description = "Nesting a value in a flat YAML document fails to stringify in confbox"
+keywords = [ "typescript", "test", "confbox", "yaml" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "nesting-a-value-in-a-flat-yaml-document-fails-to-stringify-i-d9692476"
+status = "verified"
+repo = "https://github.com/unjs/confbox"
+commit = "bdd384091f43903e19ec69af5b865936515c15d0"
+licence = "MIT"
+check = "npx vitest run test/index.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

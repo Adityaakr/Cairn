@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/resolve-strips-the-double-slash-from-windows-network-paths-b14cd629"
+description = "resolve() strips the double slash from Windows network paths"
+keywords = [ "typescript", "test", "pathe", "windows", "paths" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "resolve-strips-the-double-slash-from-windows-network-paths-b14cd629"
+status = "verified"
+repo = "https://github.com/unjs/pathe"
+commit = "55a21be8a14b70ec67098d3f68f54a34f3796fd4"
+licence = "MIT"
+check = "npx vitest run test/index.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

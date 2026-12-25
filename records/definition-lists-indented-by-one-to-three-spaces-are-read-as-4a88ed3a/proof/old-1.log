@@ -1,0 +1,1307 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: cov-7.1.0
+collected 42 items
+
+tests/test_def_list.py .FFF.FFF.FFF.FFF.FFF.FFF.FFF.FFFFFFF....FF        [100%]
+
+=================================== FAILURES ===================================
+___________ test_definition_marker_indentation[plain-tight-space-1] ____________
+
+md = <mistune.markdown.Markdown object at 0x106edc200>, indent = 1
+separator = ' ', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + : definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[plain-tight-space-2] ____________
+
+md = <mistune.markdown.Markdown object at 0x106e77230>, indent = 2
+separator = ' ', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + : definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[plain-tight-space-3] ____________
+
+md = <mistune.markdown.Markdown object at 0x1065dad80>, indent = 3
+separator = ' ', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + : definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+____________ test_definition_marker_indentation[plain-tight-tab-1] _____________
+
+md = <mistune.markdown.Markdown object at 0x106edaba0>, indent = 1
+separator = '\t', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + :	definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+____________ test_definition_marker_indentation[plain-tight-tab-2] _____________
+
+md = <mistune.markdown.Markdown object at 0x106edaa80>, indent = 2
+separator = '\t', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + :	definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+____________ test_definition_marker_indentation[plain-tight-tab-3] _____________
+
+md = <mistune.markdown.Markdown object at 0x106edb230>, indent = 3
+separator = '\t', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + :	definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[plain-loose-space-1] ____________
+
+md = <mistune.markdown.Markdown object at 0x106d55070>, indent = 1
+separator = ' ', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>: definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[plain-loose-space-2] ____________
+
+md = <mistune.markdown.Markdown object at 0x10670d580>, indent = 2
+separator = ' ', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>: definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[plain-loose-space-3] ____________
+
+md = <mistune.markdown.Markdown object at 0x106f46ba0>, indent = 3
+separator = ' ', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>: definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+____________ test_definition_marker_indentation[plain-loose-tab-1] _____________
+
+md = <mistune.markdown.Markdown object at 0x106f4d100>, indent = 1
+separator = '\t', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>:	definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+____________ test_definition_marker_indentation[plain-loose-tab-2] _____________
+
+md = <mistune.markdown.Markdown object at 0x106f4df40>, indent = 2
+separator = '\t', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>:	definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+____________ test_definition_marker_indentation[plain-loose-tab-3] _____________
+
+md = <mistune.markdown.Markdown object at 0x106f4fbc0>, indent = 3
+separator = '\t', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>:	definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+__________ test_definition_marker_indentation[speedup-tight-space-1] ___________
+
+md = <mistune.markdown.Markdown object at 0x106f50740>, indent = 1
+separator = ' ', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + : definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+__________ test_definition_marker_indentation[speedup-tight-space-2] ___________
+
+md = <mistune.markdown.Markdown object at 0x106f51c10>, indent = 2
+separator = ' ', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + : definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+__________ test_definition_marker_indentation[speedup-tight-space-3] ___________
+
+md = <mistune.markdown.Markdown object at 0x106f53650>, indent = 3
+separator = ' ', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + : definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[speedup-tight-tab-1] ____________
+
+md = <mistune.markdown.Markdown object at 0x106f541a0>, indent = 1
+separator = '\t', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + :	definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[speedup-tight-tab-2] ____________
+
+md = <mistune.markdown.Markdown object at 0x106f503b0>, indent = 2
+separator = '\t', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + :	definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[speedup-tight-tab-3] ____________
+
+md = <mistune.markdown.Markdown object at 0x106f502f0>, indent = 3
+separator = '\t', loose = False
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         + <p>Term
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd>definition</dd>
+E         ? ^^^^            ^^
+E         + :	definition</p>
+E         ? ^^            ^
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+__________ test_definition_marker_indentation[speedup-loose-space-1] ___________
+
+md = <mistune.markdown.Markdown object at 0x106f4e360>, indent = 1
+separator = ' ', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>: definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+__________ test_definition_marker_indentation[speedup-loose-space-2] ___________
+
+md = <mistune.markdown.Markdown object at 0x106f4f740>, indent = 2
+separator = ' ', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>: definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+__________ test_definition_marker_indentation[speedup-loose-space-3] ___________
+
+md = <mistune.markdown.Markdown object at 0x106dfcd40>, indent = 3
+separator = ' ', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>: definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[speedup-loose-tab-1] ____________
+
+md = <mistune.markdown.Markdown object at 0x106f47ad0>, indent = 1
+separator = '\t', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>:	definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[speedup-loose-tab-2] ____________
+
+md = <mistune.markdown.Markdown object at 0x106edb140>, indent = 2
+separator = '\t', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>:	definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+___________ test_definition_marker_indentation[speedup-loose-tab-3] ____________
+
+md = <mistune.markdown.Markdown object at 0x106e74d70>, indent = 3
+separator = '\t', loose = True
+
+    @pytest.mark.parametrize("indent", range(4))
+    @pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
+    @pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
+    def test_definition_marker_indentation(md, indent, separator, loose):
+        source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
+        definition = "<p>definition</p>\n" if loose else "definition"
+>       assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
+E       AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E         - <dl>
+E         - <dt>Term</dt>
+E         ?  ^^       ^^
+E         + <p>Term</p>
+E         ?  ^       ^
+E         - <dd><p>definition</p>
+E         ? ----
+E         + <p>:	definition</p>
+E         ?    ++
+E         - </dd>
+E         - </dl>
+
+tests/test_def_list.py:18: AssertionError
+_____ test_successive_definition_markers_with_different_indentation[plain] _____
+
+md = <mistune.markdown.Markdown object at 0x106f54440>
+
+    def test_successive_definition_markers_with_different_indentation(md):
+        source = "Term\n: first\n : second\n  : third\n   : fourth\n"
+>       assert md(source) == (
+            "<dl>\n<dt>Term</dt>\n<dd>first</dd>\n<dd>second</dd>\n<dd>third</dd>\n<dd>fourth</dd>\n</dl>\n"
+        )
+E       AssertionError: assert '<dl>\n<dt>Te.../dd>\n</dl>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E           <dl>
+E           <dt>Term</dt>
+E         - <dd>first</dd>
+E         ?          -----
+E         + <dd>first
+E         - <dd>second</dd>
+E         - <dd>third</dd>
+E         + : second
+E         + : third
+E         - <dd>fourth</dd>
+E         ? ^^^^
+E         + : fourth</dd>
+E         ? ^^
+E           </dl>
+
+tests/test_def_list.py:23: AssertionError
+____ test_successive_definition_markers_with_different_indentation[speedup] ____
+
+md = <mistune.markdown.Markdown object at 0x106f55610>
+
+    def test_successive_definition_markers_with_different_indentation(md):
+        source = "Term\n: first\n : second\n  : third\n   : fourth\n"
+>       assert md(source) == (
+            "<dl>\n<dt>Term</dt>\n<dd>first</dd>\n<dd>second</dd>\n<dd>third</dd>\n<dd>fourth</dd>\n</dl>\n"
+        )
+E       AssertionError: assert '<dl>\n<dt>Te.../dd>\n</dl>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+E         
+E           <dl>
+E           <dt>Term</dt>
+E         - <dd>first</dd>
+E         ?          -----
+E         + <dd>first
+E         - <dd>second</dd>
+E         - <dd>third</dd>
+E         + : second
+E         + : third
+E         - <dd>fourth</dd>
+E         ? ^^^^
+E         + : fourth</dd>
+E         ? ^^
+E           </dl>
+
+tests/test_def_list.py:23: AssertionError
+________ test_indented_definition_preserves_continuation_blocks[plain] _________
+
+md = <mistune.markdown.Markdown object at 0x106f55040>
+
+    def test_indented_definition_preserves_continuation_blocks(md):
+        source = "Term\n   : definition\n    continuation\n\n        code\n\nparagraph\n"
+>       assert md(source) == (
+            "<dl>\n<dt>Term</dt>\n<dd><p>definition\ncontinuation</p>\n"
+            "<pre><code>code</code></pre>\n</dd>\n</dl>\n<p>paragraph</p>\n"
+        )
+E       AssertionError: assert '<p>Term\n: d...ragraph</p>\n' == '<dl>\n<dt>Te...ragraph</p>\n'
+E         
+E         + <p>Term
+E         + : definition
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd><p>definition
+E           continuation</p>
+E         - <pre><code>code</code></pre>
+E         + <pre><code>    code</code></pre>
+E         ?            ++++
+E         - </dd>
+E         - </dl>
+E           <p>paragraph</p>
+
+tests/test_def_list.py:30: AssertionError
+_______ test_indented_definition_preserves_continuation_blocks[speedup] ________
+
+md = <mistune.markdown.Markdown object at 0x106ea2150>
+
+    def test_indented_definition_preserves_continuation_blocks(md):
+        source = "Term\n   : definition\n    continuation\n\n        code\n\nparagraph\n"
+>       assert md(source) == (
+            "<dl>\n<dt>Term</dt>\n<dd><p>definition\ncontinuation</p>\n"
+            "<pre><code>code</code></pre>\n</dd>\n</dl>\n<p>paragraph</p>\n"
+        )
+E       AssertionError: assert '<p>Term\n: d...ragraph</p>\n' == '<dl>\n<dt>Te...ragraph</p>\n'
+E         
+E         + <p>Term
+E         + : definition
+E         - <dl>
+E         - <dt>Term</dt>
+E         - <dd><p>definition
+E           continuation</p>
+E         - <pre><code>code</code></pre>
+E         + <pre><code>    code</code></pre>
+E         ?            ++++
+E         - </dd>
+E         - </dl>
+E           <p>paragraph</p>
+
+tests/test_def_list.py:30: AssertionError
+_____________________ test_indented_definition_ast[False] ______________________
+
+speedup = False
+
+    @pytest.mark.parametrize("speedup", [False, True])
+    def test_indented_definition_ast(speedup):
+        plugins = ["def_list", "speedup"] if speedup else ["def_list"]
+        md = create_markdown(renderer=None, plugins=plugins)
+>       assert md("Term\n   : definition\n") == [
+            {
+                "type": "def_list",
+                "children": [
+                    {"type": "def_list_head", "children": [{"type": "text", "raw": "Term"}]},
+                    {
+                        "type": "def_list_item",
+                        "children": [{"type": "block_text", "children": [{"type": "text", "raw": "definition"}]}],
+                    },
+                ],
+            }
+        ]
+E       AssertionError: assert [{'type': 'pa...efinition'}]}] == [{'type': 'de...': [...]}]}]}]
+E         
+E         At index 0 diff: {'type': 'paragraph', 'children': [{'type': 'text', 'raw': 'Term'}, {'type': 'softbreak'}, {'type': 'text', 'raw': ': definition'}]} != {'type': 'def_list', 'children': [{'type': 'def_list_head', 'children': [{'type': 'text', 'raw': 'Term'}]}, {'type': 'def_list_item', 'children': [{'type': 'block_text', 'children': [{'type': 'text', 'raw': 'definition'}]}]}]}
+E         
+E         Full diff:
+E           [
+E               {
+E         -         'type': 'def_list',
+E         +         'type': 'paragraph',
+E                   'children': [
+E                       {
+E         -                 'type': 'def_list_head',
+E         -                 'children': [
+E         -                     {
+E         -                         'type': 'text',
+E         ? --------
+E         +                 'type': 'text',
+E         -                         'raw': 'Term',
+E         ? --------
+E         +                 'raw': 'Term',
+E         -                     },
+E         -                 ],
+E                       },
+E                       {
+E         +                 'type': 'softbreak',
+E         +             },
+E         +             {
+E         -                 'type': 'def_list_item',
+E         ?                          ----------  ^
+E         +                 'type': 'text',
+E         ?                            ^^
+E         -                 'children': [
+E         -                     {
+E         -                         'type': 'block_text',
+E         -                         'children': [
+E         -                             {
+E         -                                 'type': 'text',
+E         -                                 'raw': 'definition',
+E         ? ----------------
+E         +                 'raw': ': definition',
+E         ?                         ++
+E         -                             },
+E         -                         ],
+E         -                     },
+E         -                 ],
+E                       },
+E                   ],
+E               },
+E           ]
+
+tests/test_def_list.py:48: AssertionError
+______________________ test_indented_definition_ast[True] ______________________
+
+speedup = True
+
+    @pytest.mark.parametrize("speedup", [False, True])
+    def test_indented_definition_ast(speedup):
+        plugins = ["def_list", "speedup"] if speedup else ["def_list"]
+        md = create_markdown(renderer=None, plugins=plugins)
+>       assert md("Term\n   : definition\n") == [
+            {
+                "type": "def_list",
+                "children": [
+                    {"type": "def_list_head", "children": [{"type": "text", "raw": "Term"}]},
+                    {
+                        "type": "def_list_item",
+                        "children": [{"type": "block_text", "children": [{"type": "text", "raw": "definition"}]}],
+                    },
+                ],
+            }
+        ]
+E       AssertionError: assert [{'type': 'pa...efinition'}]}] == [{'type': 'de...': [...]}]}]}]
+E         
+E         At index 0 diff: {'type': 'paragraph', 'children': [{'type': 'text', 'raw': 'Term'}, {'type': 'softbreak'}, {'type': 'text', 'raw': ': definition'}]} != {'type': 'def_list', 'children': [{'type': 'def_list_head', 'children': [{'type': 'text', 'raw': 'Term'}]}, {'type': 'def_list_item', 'children': [{'type': 'block_text', 'children': [{'type': 'text', 'raw': 'definition'}]}]}]}
+E         
+E         Full diff:
+E           [
+E               {
+E         -         'type': 'def_list',
+E         +         'type': 'paragraph',
+E                   'children': [
+E                       {
+E         -                 'type': 'def_list_head',
+E         -                 'children': [
+E         -                     {
+E         -                         'type': 'text',
+E         ? --------
+E         +                 'type': 'text',
+E         -                         'raw': 'Term',
+E         ? --------
+E         +                 'raw': 'Term',
+E         -                     },
+E         -                 ],
+E                       },
+E                       {
+E         +                 'type': 'softbreak',
+E         +             },
+E         +             {
+E         -                 'type': 'def_list_item',
+E         ?                          ----------  ^
+E         +                 'type': 'text',
+E         ?                            ^^
+E         -                 'children': [
+E         -                     {
+E         -                         'type': 'block_text',
+E         -                         'children': [
+E         -                             {
+E         -                                 'type': 'text',
+E         -                                 'raw': 'definition',
+E         ? ----------------
+E         +                 'raw': ': definition',
+E         ?                         ++
+E         -                             },
+E         -                         ],
+E         -                     },
+E         -                 ],
+E                       },
+E                   ],
+E               },
+E           ]
+
+tests/test_def_list.py:48: AssertionError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-tight-space-1] - AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + : definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-tight-space-2] - AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + : definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-tight-space-3] - AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + : definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-tight-tab-1] - AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + :	definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-tight-tab-2] - AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + :	definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-tight-tab-3] - AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + :	definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-loose-space-1] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>: definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-loose-space-2] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>: definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-loose-space-3] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>: definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-loose-tab-1] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>:	definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-loose-tab-2] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>:	definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[plain-loose-tab-3] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>:	definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-tight-space-1] - AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + : definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-tight-space-2] - AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + : definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-tight-space-3] - AssertionError: assert '<p>Term\n: definition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + : definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-tight-tab-1] - AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + :	definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-tight-tab-2] - AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + :	definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-tight-tab-3] - AssertionError: assert '<p>Term\n:\tdefinition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  + <p>Term
+  - <dl>
+  - <dt>Term</dt>
+  - <dd>definition</dd>
+  ? ^^^^            ^^
+  + :	definition</p>
+  ? ^^            ^
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-loose-space-1] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>: definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-loose-space-2] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>: definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-loose-space-3] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>: definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-loose-tab-1] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>:	definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-loose-tab-2] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>:	definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_definition_marker_indentation[speedup-loose-tab-3] - AssertionError: assert '<p>Term</p>\...inition</p>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+  - <dl>
+  - <dt>Term</dt>
+  ?  ^^       ^^
+  + <p>Term</p>
+  ?  ^       ^
+  - <dd><p>definition</p>
+  ? ----
+  + <p>:	definition</p>
+  ?    ++
+  - </dd>
+  - </dl>
+FAILED tests/test_def_list.py::test_successive_definition_markers_with_different_indentation[plain] - AssertionError: assert '<dl>\n<dt>Te.../dd>\n</dl>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+    <dl>
+    <dt>Term</dt>
+  - <dd>first</dd>
+  ?          -----
+  + <dd>first
+  - <dd>second</dd>
+  - <dd>third</dd>
+  + : second
+  + : third
+  - <dd>fourth</dd>
+  ? ^^^^
+  + : fourth</dd>
+  ? ^^
+    </dl>
+FAILED tests/test_def_list.py::test_successive_definition_markers_with_different_indentation[speedup] - AssertionError: assert '<dl>\n<dt>Te.../dd>\n</dl>\n' == '<dl>\n<dt>Te.../dd>\n</dl>\n'
+  
+    <dl>
+    <dt>Term</dt>
+  - <dd>first</dd>
+  ?          -----
+  + <dd>first
+  - <dd>second</dd>
+  - <dd>third</dd>
+  + : second
+  + : third
+  - <dd>fourth</dd>
+  ? ^^^^
+  + : fourth</dd>
+  ? ^^
+    </dl>
+FAILED tests/test_def_list.py::test_indented_definition_preserves_continuation_blocks[plain] - AssertionError: assert '<p>Term\n: d...ragraph</p>\n' == '<dl>\n<dt>Te...ragraph</p>\n'
+  
+  + <p>Term
+  + : definition
+  - <dl>
+  - <dt>Term</dt>
+  - <dd><p>definition
+    continuation</p>
+  - <pre><code>code</code></pre>
+  + <pre><code>    code</code></pre>
+  ?            ++++
+  - </dd>
+  - </dl>
+    <p>paragraph</p>
+FAILED tests/test_def_list.py::test_indented_definition_preserves_continuation_blocks[speedup] - AssertionError: assert '<p>Term\n: d...ragraph</p>\n' == '<dl>\n<dt>Te...ragraph</p>\n'
+  
+  + <p>Term
+  + : definition
+  - <dl>
+  - <dt>Term</dt>
+  - <dd><p>definition
+    continuation</p>
+  - <pre><code>code</code></pre>
+  + <pre><code>    code</code></pre>
+  ?            ++++
+  - </dd>
+  - </dl>
+    <p>paragraph</p>
+FAILED tests/test_def_list.py::test_indented_definition_ast[False] - AssertionError: assert [{'type': 'pa...efinition'}]}] == [{'type': 'de...': [...]}]}]}]
+  
+  At index 0 diff: {'type': 'paragraph', 'children': [{'type': 'text', 'raw': 'Term'}, {'type': 'softbreak'}, {'type': 'text', 'raw': ': definition'}]} != {'type': 'def_list', 'children': [{'type': 'def_list_head', 'children': [{'type': 'text', 'raw': 'Term'}]}, {'type': 'def_list_item', 'children': [{'type': 'block_text', 'children': [{'type': 'text', 'raw': 'definition'}]}]}]}
+  
+  Full diff:
+    [
+        {
+  -         'type': 'def_list',
+  +         'type': 'paragraph',
+            'children': [
+                {
+  -                 'type': 'def_list_head',
+  -                 'children': [
+  -                     {
+  -                         'type': 'text',
+  ? --------
+  +                 'type': 'text',
+  -                         'raw': 'Term',
+  ? --------
+  +                 'raw': 'Term',
+  -                     },
+  -                 ],
+                },
+                {
+  +                 'type': 'softbreak',
+  +             },
+  +             {
+  -                 'type': 'def_list_item',
+  ?                          ----------  ^
+  +                 'type': 'text',
+  ?                            ^^
+  -                 'children': [
+  -                     {
+  -                         'type': 'block_text',
+  -                         'children': [
+  -                             {
+  -                                 'type': 'text',
+  -                                 'raw': 'definition',
+  ? ----------------
+  +                 'raw': ': definition',
+  ?                         ++
+  -                             },
+  -                         ],
+  -                     },
+  -                 ],
+                },
+            ],
+        },
+    ]
+FAILED tests/test_def_list.py::test_indented_definition_ast[True] - AssertionError: assert [{'type': 'pa...efinition'}]}] == [{'type': 'de...': [...]}]}]}]
+  
+  At index 0 diff: {'type': 'paragraph', 'children': [{'type': 'text', 'raw': 'Term'}, {'type': 'softbreak'}, {'type': 'text', 'raw': ': definition'}]} != {'type': 'def_list', 'children': [{'type': 'def_list_head', 'children': [{'type': 'text', 'raw': 'Term'}]}, {'type': 'def_list_item', 'children': [{'type': 'block_text', 'children': [{'type': 'text', 'raw': 'definition'}]}]}]}
+  
+  Full diff:
+    [
+        {
+  -         'type': 'def_list',
+  +         'type': 'paragraph',
+            'children': [
+                {
+  -                 'type': 'def_list_head',
+  -                 'children': [
+  -                     {
+  -                         'type': 'text',
+  ? --------
+  +                 'type': 'text',
+  -                         'raw': 'Term',
+  ? --------
+  +                 'raw': 'Term',
+  -                     },
+  -                 ],
+                },
+                {
+  +                 'type': 'softbreak',
+  +             },
+  +             {
+  -                 'type': 'def_list_item',
+  ?                          ----------  ^
+  +                 'type': 'text',
+  ?                            ^^
+  -                 'children': [
+  -                     {
+  -                         'type': 'block_text',
+  -                         'children': [
+  -                             {
+  -                                 'type': 'text',
+  -                                 'raw': 'definition',
+  ? ----------------
+  +                 'raw': ': definition',
+  ?                         ++
+  -                             },
+  -                         ],
+  -                     },
+  -                 ],
+                },
+            ],
+        },
+    ]
+======================== 30 failed, 12 passed in 0.13s =========================

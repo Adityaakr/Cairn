@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/uploading-a-file-without-a-filename-crashes-when-names-are-k-debd9e14"
+description = "Uploading a file without a filename crashes when names are kept"
+keywords = [ "python", "test", "python-multipart", "file-upload" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "uploading-a-file-without-a-filename-crashes-when-names-are-k-debd9e14"
+status = "verified"
+repo = "https://github.com/Kludex/python-multipart"
+commit = "b21ea593d7b9d4797325530250cc501b46d1c908"
+licence = "Apache-2.0"
+check = "python -m pytest tests/test_file.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "confbox-ignores-indent-0-when-it-writes-a-parsed-config-back-c60052e0",
+  "title": "confbox ignores indent: 0 when it writes a parsed config back",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/confbox",
+    "commit": "dafb56a67d45d8e06c088f588bf03a43ebb5cf3c"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/index.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/index.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "- {\"a\":1,\"b\":{\"c\":2}}\n+ {\n+     \"a\": 1,\n+     \"b\": {\n+         \"c\": 2\n+     }\n+ }\n\n ❯ test/index.test.ts:159:58\n    157|       for (const indent of [0, \"\"] as const) {\n    158|         it(`${format} honors indent: ${JSON.stringify(indent)} on a pa…\n    159|           expect(stringify(parse(indented), { indent })).toBe(minified…\n       |                                                          ^\n    160|         });\n    161|       }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯\n\n FAIL  test/index.test.ts > confbox > indent > json5 honors indent: 0 on a parsed value\n FAIL  test/index.test.ts > confbox > indent > json5 honors indent: \"\" on a parsed value\nAssertionError: expected '{\\n    a: 1,\\n    b: {\\n        c: 2,…' to be '{a:1,b:{c:2}}' // Object.is equality\n\n- Expected\n+ Received\n\n- {a:1,b:{c:2}}\n+ {\n+     a: 1,\n+     b: {\n+         c: 2,\n+     },\n+ }\n\n ❯ test/index.test.ts:159:58\n    157|       for (const indent of [0, \"\"] as const) {\n    158|         it(`${format} honors indent: ${JSON.stringify(indent)} on a pa…\n    159|           expect(stringify(parse(indented), { indent })).toBe(minified…\n       |                                                          ^\n    160|         });\n    161|       }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯\n\n Test Files  1 failed (1)\n      Tests  6 failed | 34 passed | 1 skipped (41)",
+  "change": {
+    "files": 1,
+    "additions": 3,
+    "deletions": 1,
+    "paths": [
+      "src/_format.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:39:33.454Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1183,
+        "tests": {
+          "total": 41,
+          "passed": 40,
+          "failed": 0,
+          "skipped": 1
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 987,
+        "tests": {
+          "total": 41,
+          "passed": 34,
+          "failed": 6,
+          "skipped": 1
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1295,
+        "tests": {
+          "total": 32,
+          "passed": 31,
+          "failed": 0,
+          "skipped": 1
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 823,
+        "tests": {
+          "total": 41,
+          "passed": 34,
+          "failed": 6,
+          "skipped": 1
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1326,
+        "tests": {
+          "total": 41,
+          "passed": 40,
+          "failed": 0,
+          "skipped": 1
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/confbox/commit/ac337f1d016b76d7f470d70278686a62bde8b561",
+    "harness": null
+  },
+  "tags": [
+    "confbox",
+    "json",
+    "formatting"
+  ],
+  "created_at": "2026-12-25T00:15:40.420Z",
+  "window_until": null
+}

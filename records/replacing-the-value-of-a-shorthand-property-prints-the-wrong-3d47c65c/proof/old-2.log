@@ -1,0 +1,47 @@
+
+ RUN  v5.0.0 /app
+
+ ❯ |src| test/object.test.ts (16 tests | 1 failed) 85ms
+   ❯ object (16)
+     ✓ object property 44ms
+     ✓ recursively create objects 4ms
+     ✓ recursively merge objects 5ms
+     ✓ object keys camelCase style 4ms
+     ✓ object keys kebab-case style 3ms
+     ✓ reads back quoted keys of an assigned object 2ms
+     ✓ deep merges into quoted keys added by a previous merge 3ms
+     ✓ binary expressions inside functions and arrow functions inside object array 8ms
+     ✓ object property with RegExp 2ms
+     ✓ object property with null literal 1ms
+     ✓ proxified array should be an array 2ms
+     ✓ object destructuring 1ms
+     ✓ object introspection with Object.keys and in operator 0ms
+     × expands a shorthand property when its value is replaced 1ms
+     ✓ preserves inner comment when adding a property to an empty object 2ms
+     ✓ preserves inner line comment when adding a property to an empty object 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |src| test/object.test.ts > object > expands a shorthand property when its value is replaced
+AssertionError: expected 'export default defineConfig({ ["@nuxt…' to be 'export default defineConfig({ modules…' // Object.is equality
+
+Expected: "export default defineConfig({ modules: ["@nuxt/ui"], ssr: true })"
+Received: "export default defineConfig({ ["@nuxt/ui"], ssr: true })"
+
+ ❯ test/object.test.ts:410:36
+    408|     mod.exports.default.$args[0].modules = ["@nuxt/ui"];
+    409|
+    410|     expect(generateCode(mod).code).toBe(
+       |                                    ^
+    411|       `export default defineConfig({ modules: ["@nuxt/ui"], ssr: true …
+    412|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  00:41:31
+   Duration  1.11s (transform 73%, import 18%, tests 9%)
+
+JSON report written to /out/report

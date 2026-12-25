@@ -1,0 +1,147 @@
+{
+  "format": "cairn.record/1",
+  "id": "withoutbase-can-return-a-protocol-relative-url-to-another-ho-0e6e9e73",
+  "title": "withoutBase() can return a protocol-relative URL to another host",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/ufo",
+    "commit": "a7b94e69ff6159de8ddfd4940c90db4708c0d67e"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/base.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/base.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "❯ test/base.test.ts:74:44\n     72|   for (const t of tests) {\n     73|     test(JSON.stringify(t.input) + \"-\" + JSON.stringify(t.base), () =>…\n     74|       expect(withoutBase(t.input, t.base)).toBe(t.out);\n       |                                            ^\n     75|     });\n     76|   }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯\n\n FAIL  test/base.test.ts > withoutBase > \"/legacy///evil.com\"-\"/legacy\"\nAssertionError: expected '///evil.com' to be '/evil.com' // Object.is equality\n\nExpected: \"/evil.com\"\nReceived: \"///evil.com\"\n\n ❯ test/base.test.ts:74:44\n     72|   for (const t of tests) {\n     73|     test(JSON.stringify(t.input) + \"-\" + JSON.stringify(t.base), () =>…\n     74|       expect(withoutBase(t.input, t.base)).toBe(t.out);\n       |                                            ^\n     75|     });\n     76|   }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯\n\n FAIL  test/base.test.ts > withoutBase > \"/legacy//\"-\"/legacy\"\nAssertionError: expected '//' to be '/' // Object.is equality\n\nExpected: \"/\"\nReceived: \"//\"\n\n ❯ test/base.test.ts:74:44\n     72|   for (const t of tests) {\n     73|     test(JSON.stringify(t.input) + \"-\" + JSON.stringify(t.base), () =>…\n     74|       expect(withoutBase(t.input, t.base)).toBe(t.out);\n       |                                            ^\n     75|     });\n     76|   }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯\n\n Test Files  1 failed (1)\n      Tests  4 failed | 32 passed (36)",
+  "change": {
+    "files": 1,
+    "additions": 4,
+    "deletions": 2,
+    "paths": [
+      "src/utils.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:42:50.752Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2036,
+        "tests": {
+          "total": 36,
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1192,
+        "tests": {
+          "total": 36,
+          "passed": 32,
+          "failed": 4,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1334,
+        "tests": {
+          "total": 32,
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1182,
+        "tests": {
+          "total": 36,
+          "passed": 32,
+          "failed": 4,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1863,
+        "tests": {
+          "total": 36,
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": [
+      "Some packages could not run their install scripts without a network."
+    ]
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/ufo/commit/5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f",
+    "harness": null
+  },
+  "tags": [
+    "ufo",
+    "url",
+    "open-redirect"
+  ],
+  "created_at": "2026-12-25T00:17:22.110Z",
+  "window_until": null
+}

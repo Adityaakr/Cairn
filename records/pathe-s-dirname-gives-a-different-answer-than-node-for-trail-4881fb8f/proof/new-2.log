@@ -1,0 +1,11 @@
+
+ RUN  v4.1.9 /app
+
+ ✓ test/index.spec.ts (369 tests) 18ms
+
+ Test Files  1 passed (1)
+      Tests  369 passed (369)
+   Start at  00:42:02
+   Duration  230ms (transform 58ms, setup 0ms, import 86ms, tests 18ms, environment 0ms)
+
+JSON report written to /out/report

@@ -1,0 +1,13 @@
+diff --git a/src/utils/diff.ts b/src/utils/diff.ts
+index d68876cf84803b0a93154b827d7f5c86750d7893..803908a9a2383bd33b2a9db484993c27a1311b93 100644
+--- a/src/utils/diff.ts
++++ b/src/utils/diff.ts
+@@ -43,7 +43,7 @@ function _diff(h1: DiffHashedObject, h2: DiffHashedObject): DiffEntry[] {
+ }
+ 
+ function _toHashedObject(obj: any, key = ""): DiffHashedObject {
+-  if (obj && typeof obj !== "object") {
++  if (obj === null || typeof obj !== "object") {
+     return new DiffHashedObject(key, obj, serialize(obj));
+   }
+   const props: Record<string, DiffHashedObject> = {};

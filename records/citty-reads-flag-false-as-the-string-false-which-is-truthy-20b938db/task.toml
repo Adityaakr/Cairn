@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/citty-reads-flag-false-as-the-string-false-which-is-truthy-20b938db"
+description = "citty reads --flag=false as the string \"false\", which is truthy"
+keywords = [ "typescript", "test", "citty", "cli" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "citty-reads-flag-false-as-the-string-false-which-is-truthy-20b938db"
+status = "verified"
+repo = "https://github.com/unjs/citty"
+commit = "ea428c76e46eb959a17cd62089fa28604fe22e0a"
+licence = "MIT"
+check = "npx vitest run test/args.test.ts test/parser.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

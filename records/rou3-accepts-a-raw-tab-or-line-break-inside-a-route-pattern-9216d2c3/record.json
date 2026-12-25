@@ -1,0 +1,132 @@
+{
+  "format": "cairn.record/1",
+  "id": "rou3-accepts-a-raw-tab-or-line-break-inside-a-route-pattern-9216d2c3",
+  "title": "rou3 accepts a raw tab or line break inside a route pattern",
+  "status": "rejected",
+  "rejection": {
+    "code": "test_case_removed",
+    "message": "The old code with its own tests ran tests that the fixed code did not.",
+    "details": [
+      "Router: percent-encoded literal text \"/a\\tb\" on \"/a%09b\""
+    ]
+  },
+  "repo": {
+    "url": "https://github.com/unjs/rou3",
+    "commit": "de5beadd26d1bbf39ca3e829495975a6b5295f44"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/_regexp-cases.ts test/bench/bundle.test.ts test/regexp-to-route.test.ts test/regexp.test.ts test/router.test.ts test/wpt.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/_regexp-cases.ts",
+      "test/bench/bundle.test.ts",
+      "test/regexp-to-route.test.ts",
+      "test/regexp.test.ts",
+      "test/router.test.ts",
+      "test/scenarios/encoding.json",
+      "test/wpt.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "1001|   it(\"throws on a tab, LF or CR, which URLPattern drops\", () => {\n    1002|     for (const route of [\"/a\\tb\", \"/a/\\n\", \"/a\\r/:id\", \"/:x(a\\tb)\"]) {\n    1003|       expect(() => addRoute(createRouter([]), \"GET\", route), JSON.stri…\n       |                                                                                     ^\n    1004|         `rou3: a tab, LF, CR (use %09, %0A, %0D) or U+FFFD-U+FFFF char…\n    1005|       );\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯\n\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: \"/a\\tb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: \"/a\\nb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: \"/a\\rb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: \"/a/\\n:id\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > routeToRegExp: \"/:x(a\\tb)\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: \"/a\\tb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: \"/a\\nb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: \"/a\\rb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: \"/a/\\n:id\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + findRoute: \"/:x(a\\tb)\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: \"/a\\tb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: \"/a\\nb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: \"/a\\rb\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: \"/a/\\n:id\" throws\n FAIL  test/wpt.test.ts > wpt urlpattern compatibility: tab / LF / CR > addRoute + compileRouter: \"/:x(a\\tb)\" throws\nAssertionError: expected [Function] to throw an error\n\n- Expected:\nnull\n\n+ Received:\nundefined\n\n ❯ test/wpt.test.ts:686:54\n    684|     for (const [pattern] of TAB_NEWLINE_PATTERNS) {\n    685|       it(`${strategy.name}: ${JSON.stringify(pattern)} throws`, () => {\n    686|         expect(() => strategy.match(pattern, \"/ab\")).toThrow(/^rou3: a…\n       |                                                      ^\n    687|       });\n    688|     }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯\n\n Test Files  4 failed | 1 passed (5)\n      Tests  25 failed | 1752 passed | 107 skipped (1884)\nType Errors  no errors",
+  "change": {
+    "files": 5,
+    "additions": 27,
+    "deletions": 15,
+    "paths": [
+      ".agents/syntax.md",
+      "README.md",
+      "src/operations/_utils.ts",
+      "src/operations/add.ts",
+      "src/regexp-to-route.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:42:59.160Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3240,
+        "tests": {
+          "total": 1884,
+          "passed": 1777,
+          "failed": 0,
+          "skipped": 107
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 5009,
+        "tests": {
+          "total": 1884,
+          "passed": 1752,
+          "failed": 25,
+          "skipped": 107
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2748,
+        "tests": {
+          "total": 1856,
+          "passed": 1750,
+          "failed": 0,
+          "skipped": 106
+        },
+        "log": "proof/original-1.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/rou3/commit/0215ea48790939830454660162a09da88d6b4389",
+    "harness": null
+  },
+  "tags": [
+    "rou3",
+    "routing"
+  ],
+  "created_at": "2026-12-25T00:19:04.087Z",
+  "window_until": null
+}

@@ -1,0 +1,179 @@
+
+ RUN  v3.2.4 /app
+
+ ❯ test/exports.test.ts (51 tests | 6 failed) 18ms
+   ✓ findExports > export function useA () { return 'a' } 2ms
+   ✓ findExports > export const useD = () => { return 'd' } 0ms
+   ✓ findExports > export { useB, _useC as useC } 0ms
+   ✓ findExports > export default foo 0ms
+   ✓ findExports > export { default } from "./other" 0ms
+   ✓ findExports > export { default , } from "./other" 0ms
+   ✓ findExports > export { useA , } from "./path" 0ms
+   ✓ findExports > export { useA , useB  , } from "./path" 0ms
+   ✓ findExports > export async function foo () 0ms
+   ✓ findExports > export async function* foo () 0ms
+   ✓ findExports > export async function *foo () 0ms
+   ✓ findExports > export const $foo = () => {} 0ms
+   ✓ findExports > export default something 0ms
+   ✓ findExports > export { foo as default } 0ms
+   ✓ findExports > export * from "./other" 0ms
+   ✓ findExports > export * as foo from "./other" 0ms
+   ✓ findExports > const a = `<div${JSON.stringify({ class: 42 })}>`;\nexport default true; 0ms
+   ✓ findExports > export const enum foo { a = 'xx' } 0ms
+   ✓ findExports > export enum bar { a = 'xx' } 0ms
+   ✓ findExports > export const { a, b } = foo 0ms
+   ✓ findExports > export const [ a, b ] = foo 0ms
+   ✓ findExports > export const [\na\n, b ] = foo 0ms
+   ✓ findExports > export const [ a:b,\nc = 1] = foo 0ms
+   ✓ findExports > export const foo = 1, bar,baz=3; 0ms
+   ✓ findExports > export const foo = [ 1, bar, baz ]; 0ms
+   ✓ findExports > export const foo = [ 1, bar ], baz = 2; 0ms
+   ✓ findExports > export const foo = { bar, bar1: [ qux , qux1 ] }, baz = 2; 0ms
+   ✓ findExports > export function foo(a, b, c) 0ms
+   ✓ findExports > export async function foo(a, b, c) 0ms
+   × findExports > export const useSleep = () => useAsyncData('sleep', async () => { return null }) 3ms
+     → expected [ 'useSleep', 'async' ] to deeply equal [ 'useSleep' ]
+   × findExports > export const handler = async (req, res) => { } 0ms
+     → expected [ 'handler', 'res' ] to deeply equal [ 'handler' ]
+   ✓ findExports > export const middleware = (cb) => async () => { } 0ms
+   ✓ findExports > export const a = "x\\\\", b = 1 0ms
+   × findExports > export const foo: Handler<string, number> = function foo(){} 0ms
+     → expected [ 'foo', 'number' ] to deeply equal [ 'foo' ]
+   × findExports > export const foo: Map<string, Handler<number, boolean>> = {} 0ms
+     → expected [ 'foo', 'Handler', 'boolean' ] to deeply equal [ 'foo' ]
+   × findExports > export const foo: Handler<string, number> = () => {}, bar = 1 0ms
+     → expected [ 'foo', 'number', 'bar' ] to deeply equal [ 'foo', 'bar' ]
+   × findExports > export const foo: (x: string) => Handler<string, number> = () => null 0ms
+     → expected [ 'foo', 'number' ] to deeply equal [ 'foo' ]
+   ✓ findExports > handles multiple exports 0ms
+   ✓ findExports > works with multiple named exports 0ms
+   ✓ findExports > the commented out export should be filtered out 0ms
+   ✓ findExports > export in string 0ms
+   ✓ findExports > works with line feed named exports 0ms
+   ✓ findExports > works the same with or without comment 0ms
+   ✓ findExports > ignore export type 0ms
+   ✓ findExports > export default class 2ms
+   ✓ findExportNames > findExportNames 0ms
+   ✓ resolveModuleExportNames > direct exports 3ms
+   ✓ resolveModuleExportNames > star exports 1ms
+   ✓ resolveModuleExportNames > star exports with package 1ms
+   ✓ resolveModuleExportNames > multiple inline 0ms
+   ✓ findTypeExports > finds type exports 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/exports.test.ts > findExports > export const useSleep = () => useAsyncData('sleep', async () => { return null })
+AssertionError: expected [ 'useSleep', 'async' ] to deeply equal [ 'useSleep' ]
+
+- Expected
++ Received
+
+  [
+    "useSleep",
++   "async",
+  ]
+
+ ❯ test/exports.test.ts:162:29
+    160|       }
+    161|       if (test.names) {
+    162|         expect(match.names).toEqual(test.names);
+       |                             ^
+    163|       }
+    164|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const handler = async (req, res) => { }
+AssertionError: expected [ 'handler', 'res' ] to deeply equal [ 'handler' ]
+
+- Expected
++ Received
+
+  [
+    "handler",
++   "res",
+  ]
+
+ ❯ test/exports.test.ts:162:29
+    160|       }
+    161|       if (test.names) {
+    162|         expect(match.names).toEqual(test.names);
+       |                             ^
+    163|       }
+    164|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const foo: Handler<string, number> = function foo(){}
+ FAIL  test/exports.test.ts > findExports > export const foo: (x: string) => Handler<string, number> = () => null
+AssertionError: expected [ 'foo', 'number' ] to deeply equal [ 'foo' ]
+
+- Expected
++ Received
+
+  [
+    "foo",
++   "number",
+  ]
+
+ ❯ test/exports.test.ts:162:29
+    160|       }
+    161|       if (test.names) {
+    162|         expect(match.names).toEqual(test.names);
+       |                             ^
+    163|       }
+    164|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const foo: Map<string, Handler<number, boolean>> = {}
+AssertionError: expected [ 'foo', 'Handler', 'boolean' ] to deeply equal [ 'foo' ]
+
+- Expected
++ Received
+
+  [
+    "foo",
++   "Handler",
++   "boolean",
+  ]
+
+ ❯ test/exports.test.ts:162:29
+    160|       }
+    161|       if (test.names) {
+    162|         expect(match.names).toEqual(test.names);
+       |                             ^
+    163|       }
+    164|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const foo: Handler<string, number> = () => {}, bar = 1
+AssertionError: expected [ 'foo', 'number', 'bar' ] to deeply equal [ 'foo', 'bar' ]
+
+- Expected
++ Received
+
+  [
+    "foo",
++   "number",
+    "bar",
+  ]
+
+ ❯ test/exports.test.ts:162:29
+    160|       }
+    161|       if (test.names) {
+    162|         expect(match.names).toEqual(test.names);
+       |                             ^
+    163|       }
+    164|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 45 passed (51)
+   Start at  00:40:17
+   Duration  364ms (transform 163ms, setup 0ms, collect 186ms, tests 18ms, environment 0ms, prepare 31ms)
+
+JSON report written to /out/report

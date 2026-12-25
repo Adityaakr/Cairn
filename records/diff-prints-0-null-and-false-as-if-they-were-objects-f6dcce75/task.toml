@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/diff-prints-0-null-and-false-as-if-they-were-objects-f6dcce75"
+description = "diff() prints 0, null and false as if they were objects"
+keywords = [ "typescript", "test", "ohash", "diff" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "diff-prints-0-null-and-false-as-if-they-were-objects-f6dcce75"
+status = "verified"
+repo = "https://github.com/unjs/ohash"
+commit = "1d9402ecaa40b2e20ab1fd58bd67de9b2d5a46b9"
+licence = "MIT"
+check = "npx vitest run test/utils.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

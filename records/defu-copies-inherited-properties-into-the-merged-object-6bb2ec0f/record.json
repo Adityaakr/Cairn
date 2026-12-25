@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "defu-copies-inherited-properties-into-the-merged-object-6bb2ec0f",
+  "title": "defu copies inherited properties into the merged object",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/defu",
+    "commit": "3942bfbbcaa72084bd4284846c83bd61ed7c8b29"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/defu.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/defu.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "✓ should avoid merging objects with custom constructor 0ms\n     ✓ should assign date properly 0ms\n     ✓ should correctly merge different object types 0ms\n     ✓ should handle non object first param 0ms\n     ✓ should handle non object second param 0ms\n     ✓ multi defaults 0ms\n     ✓ should not override Object prototype 0ms\n     × should ignore inherited enumerable properties 3ms\n     ✓ should ignore non-object arguments 0ms\n     ✓ should merge types of more than two objects 0ms\n     ✓ should allow partials within merge chain 0ms\n     ✓ custom merger 0ms\n     ✓ defuFn() 0ms\n     ✓ defuArrayFn() 0ms\n     ✓ custom merger with namespace 0ms\n     ✓ works with asterisk-import 0ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  test/defu.test.ts > defu > should ignore inherited enumerable properties\nAssertionError: expected { nested: { pollutedEnum: 123 }, …(1) } to deeply equal { nested: {} }\n\n- Expected\n+ Received\n\n  {\n-   \"nested\": {},\n+   \"nested\": {\n+     \"pollutedEnum\": 123,\n+   },\n+   \"pollutedEnum\": 123,\n  }\n\n ❯ test/defu.test.ts:130:22\n    128|       const result = defu({ nested: {} }, { nested: {} });\n    129|\n    130|       expect(result).toEqual({ nested: {} });\n       |                      ^\n    131|       expect(Object.keys(result)).toEqual([\"nested\"]);\n    132|       expect(Object.keys(result.nested)).toEqual([]);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n Test Files  1 failed (1)\n      Tests  1 failed | 20 passed (21)",
+  "change": {
+    "files": 1,
+    "additions": 2,
+    "deletions": 2,
+    "paths": [
+      "src/defu.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:39:50.685Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1383,
+        "tests": {
+          "total": 21,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1226,
+        "tests": {
+          "total": 21,
+          "passed": 20,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 974,
+        "tests": {
+          "total": 20,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1364,
+        "tests": {
+          "total": 21,
+          "passed": 20,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1011,
+        "tests": {
+          "total": 21,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": [
+      "Some packages could not run their install scripts without a network."
+    ]
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/defu/commit/11ba02213d4b1c6b02dd686041f75edc479c98e9",
+    "harness": null
+  },
+  "tags": [
+    "defu",
+    "objects"
+  ],
+  "created_at": "2026-12-25T00:19:03.858Z",
+  "window_until": null
+}

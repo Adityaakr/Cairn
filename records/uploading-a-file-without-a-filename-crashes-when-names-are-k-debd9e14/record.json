@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "uploading-a-file-without-a-filename-crashes-when-names-are-k-debd9e14",
+  "title": "Uploading a file without a filename crashes when names are kept",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/Kludex/python-multipart",
+    "commit": "b21ea593d7b9d4797325530250cc501b46d1c908"
+  },
+  "licence": "Apache-2.0",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_file.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_file.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "\"UPLOAD_DELETE_TMP\": False,\n                \"MAX_MEMORY_FILE_SIZE\": 10,\n            },\n        )\n>       file.write(b\"123456789012\")\n\ntests/test_file.py:68:\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\npython_multipart/multipart.py:591: in write\n    return self.on_data(data)\n           ^^^^^^^^^^^^^^^^^^\npython_multipart/multipart.py:617: in on_data\n    self.flush_to_disk()\npython_multipart/multipart.py:508: in flush_to_disk\n    new_file = self._get_disk_file()\n               ^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = File(file_name=None, field_name=None)\n\n    def _get_disk_file(self) -> BufferedRandom:\n        \"\"\"This function is responsible for getting a file object on-disk for us.\"\"\"\n        self.logger.info(\"Opening a file on disk\")\n\n        file_dir = self._config.get(\"UPLOAD_DIR\")\n        keep_filename = self._config.get(\"UPLOAD_KEEP_FILENAME\", False)\n        keep_extensions = self._config.get(\"UPLOAD_KEEP_EXTENSIONS\", False)\n        delete_tmp = self._config.get(\"UPLOAD_DELETE_TMP\", True)\n        tmp_file: None | BufferedRandom = None\n\n        # If we have a directory and are to keep the filename...\n        if file_dir is not None and keep_filename:\n            self.logger.info(\"Saving with filename in: %r\", file_dir)\n\n            # Build our filename.\n            # TODO: what happens if we don't have a filename?\n>           fname = self._file_base + self._ext if keep_extensions else self._file_base\n                    ^^^^^^^^^^^^^^^\nE           AttributeError: 'File' object has no attribute '_file_base'. Did you mean: '_file_name'?\n\npython_multipart/multipart.py:542: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_file.py::test_keep_extensions_without_filename - AttributeError: 'File' object has no attribute '_ext'\nFAILED tests/test_file.py::test_keep_filename_without_filename - AttributeError: 'File' object has no attribute '_file_base'. Did you mean: '_file_name'?\n========================= 2 failed, 2 passed in 0.13s ==========================",
+  "change": {
+    "files": 1,
+    "additions": 5,
+    "deletions": 4,
+    "paths": [
+      "python_multipart/multipart.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:33:52.314Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 768,
+        "tests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1144,
+        "tests": {
+          "total": 4,
+          "passed": 2,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 937,
+        "tests": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1137,
+        "tests": {
+          "total": 4,
+          "passed": 2,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1061,
+        "tests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/python-multipart/commit/44871df489367d7922ae5454e25848a62a49d827",
+    "harness": null
+  },
+  "tags": [
+    "python-multipart",
+    "file-upload"
+  ],
+  "created_at": "2026-12-25T00:19:03.991Z",
+  "window_until": null
+}

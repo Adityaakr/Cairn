@@ -1,0 +1,147 @@
+{
+  "format": "cairn.record/1",
+  "id": "html-comments-with-two-hyphens-inside-are-escaped-as-text-by-c50e374e",
+  "title": "HTML comments with two hyphens inside are escaped as text by mistune",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/lepture/mistune",
+    "commit": "95923f1fec6ca4bc5bcc7bb8a14fc2221c491556"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group test",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_commonmark.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/__init__.py",
+      "tests/fixtures/commonmark.json",
+      "tests/test_commonmark.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "self = <tests.test_commonmark.TestCommonMark testMethod=test_raw_html_626>\n\n    def method(self: \"BaseTestCase\") -> None:\n>       self.assert_case(n, text, html)\n\ntests/__init__.py:13:\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntests/test_commonmark.py:12: in assert_case\n    self.assertEqual(normalize_html(result), normalize_html(html))\nE   AssertionError: '<p>foo &lt;!--&gt; foo --&gt;</p><p>foo &lt;!-- foo---&gt;</p>' != '<p>foo <!--> foo --&gt;</p><p>foo <!-- foo---></p>'\nE   - <p>foo &lt;!--&gt; foo --&gt;</p><p>foo &lt;!-- foo---&gt;</p>\nE   ?        ^^^^   ^^^^                      ^^^^          ^^^^\nE   + <p>foo <!--> foo --&gt;</p><p>foo <!-- foo---></p>\nE   ?        ^   ^                      ^          ^\n=========================== short test summary info ============================\nSUBFAILED(text='foo <!-- this is a --\\ncomment - with hyphens -->\\n') tests/test_commonmark.py::TestCommonMark::test_commonmark_0312_inline_html_comments - AssertionError: '<p>foo &lt;!-- this is a --\\ncomment - with hyphens --&gt;</p>\\n' != '<p>foo <!-- this is a --\\ncomment - with hyphens --></p>\\n'\n- <p>foo &lt;!-- this is a --\n?        ^^^^\n+ <p>foo <!-- this is a --\n?        ^\n- comment - with hyphens --&gt;</p>\n?                          ^^^^\n+ comment - with hyphens --></p>\n?                          ^\nSUBFAILED(text='foo <!--> foo -->\\n\\nfoo <!---> foo -->\\n') tests/test_commonmark.py::TestCommonMark::test_commonmark_0312_inline_html_comments - AssertionError: '<p>foo &lt;!--&gt; foo --&gt;</p>\\n<p>foo &lt;!---&gt; foo --&gt;</p>\\n' != '<p>foo <!--> foo --&gt;</p>\\n<p>foo <!---> foo --&gt;</p>\\n'\n- <p>foo &lt;!--&gt; foo --&gt;</p>\n?        ^^^^   ^^^^\n+ <p>foo <!--> foo --&gt;</p>\n?        ^   ^\n- <p>foo &lt;!---&gt; foo --&gt;</p>\n?        ^^^^    ^^^^\n+ <p>foo <!---> foo --&gt;</p>\n?        ^    ^\nFAILED tests/test_commonmark.py::TestCommonMark::test_raw_html_625 - AssertionError: '<p>foo &lt;!-- not a comment -- two hyphens --&gt;</p>' != '<p>foo <!-- not a comment -- two hyphens --></p>'\n- <p>foo &lt;!-- not a comment -- two hyphens --&gt;</p>\n?        ^^^^                                   ^^^^\n+ <p>foo <!-- not a comment -- two hyphens --></p>\n?        ^                                   ^\nFAILED tests/test_commonmark.py::TestCommonMark::test_raw_html_626 - AssertionError: '<p>foo &lt;!--&gt; foo --&gt;</p><p>foo &lt;!-- foo---&gt;</p>' != '<p>foo <!--> foo --&gt;</p><p>foo <!-- foo---></p>'\n- <p>foo &lt;!--&gt; foo --&gt;</p><p>foo &lt;!-- foo---&gt;</p>\n?        ^^^^   ^^^^                      ^^^^          ^^^^\n+ <p>foo <!--> foo --&gt;</p><p>foo <!-- foo---></p>\n?        ^   ^                      ^          ^\n======================== 4 failed, 651 passed in 0.37s =========================",
+  "change": {
+    "files": 1,
+    "additions": 1,
+    "deletions": 1,
+    "paths": [
+      "src/mistune/inline_parser.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:27.550Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1700,
+        "tests": {
+          "total": 653,
+          "passed": 653,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1063,
+        "tests": {
+          "total": 653,
+          "passed": 650,
+          "failed": 3,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1035,
+        "tests": {
+          "total": 652,
+          "passed": 652,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1151,
+        "tests": {
+          "total": 653,
+          "passed": 650,
+          "failed": 3,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1047,
+        "tests": {
+          "total": 653,
+          "passed": 653,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/lepture/mistune/commit/6237361d1a99d3478d10d796b52518ada16d59e6",
+    "harness": null
+  },
+  "tags": [
+    "mistune",
+    "markdown",
+    "commonmark"
+  ],
+  "created_at": "2026-12-25T00:19:04.240Z",
+  "window_until": null
+}

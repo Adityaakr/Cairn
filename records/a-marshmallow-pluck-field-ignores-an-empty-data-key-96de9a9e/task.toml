@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/a-marshmallow-pluck-field-ignores-an-empty-data-key-96de9a9e"
+description = "A marshmallow Pluck field ignores an empty data_key"
+keywords = [ "python", "test", "marshmallow", "validation" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "a-marshmallow-pluck-field-ignores-an-empty-data-key-96de9a9e"
+status = "verified"
+repo = "https://github.com/marshmallow-code/marshmallow"
+commit = "d08471b17880c62b789971ada638707a11d3f8d4"
+licence = "MIT"
+check = "python -m pytest tests/test_fields.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

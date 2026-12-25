@@ -1,0 +1,203 @@
+
+ RUN  v4.1.0 /app
+
+ ❯ test/exports.test.ts (60 tests | 6 failed) 20ms
+     ✓ export function useA () { return 'a' } 2ms
+     ✓ export const useD = () => { return 'd' } 0ms
+     ✓ export { useB, _useC as useC } 0ms
+     ✓ export default foo 0ms
+     ✓ export { default } from "./other" 0ms
+     ✓ export { default , } from "./other" 0ms
+     ✓ export { useA , } from "./path" 0ms
+     ✓ export { useA , useB  , } from "./path" 0ms
+     ✓ export async function foo () 0ms
+     ✓ export async function* foo () 0ms
+     ✓ export async function *foo () 0ms
+     ✓ export const $foo = () => {} 0ms
+     ✓ export default something 0ms
+     ✓ export { foo as default } 0ms
+     ✓ export * from "./other" 0ms
+     ✓ export * as foo from "./other" 0ms
+     ✓ const a = `<div${JSON.stringify({ class: 42 })}>`;\nexport default true; 0ms
+     ✓ export const enum foo { a = 'xx' } 0ms
+     ✓ export enum bar { a = 'xx' } 0ms
+     ✓ export const { a, b } = foo 0ms
+     ✓ export const [ a, b ] = foo 0ms
+     ✓ export const [\na\n, b ] = foo 0ms
+     ✓ export const [ a:b,\nc = 1] = foo 0ms
+     ✓ export const foo = 1, bar,baz=3; 0ms
+     ✓ export const foo = [ 1, bar, baz ]; 0ms
+     ✓ export const foo = [ 1, bar ], baz = 2; 0ms
+     ✓ export const foo = { bar, bar1: [ qux , qux1 ] }, baz = 2; 0ms
+     ✓ export function foo(a, b, c) 0ms
+     ✓ export async function foo(a, b, c) 0ms
+     ✓ export const useSleep = () => useAsyncData('sleep', async () => { return null }) 0ms
+     ✓ export const handler = async (req, res) => { } 0ms
+     ✓ export const middleware = (cb) => async () => { } 0ms
+     ✓ export const a = "x\\\\", b = 1 0ms
+     ✓ export const foo: Handler<string, number> = function foo(){} 0ms
+     ✓ export const foo: Map<string, Handler<number, boolean>> = {} 0ms
+     ✓ export const foo: Handler<string, number> = () => {}, bar = 1 0ms
+     ✓ export const foo: (x: string) => Handler<string, number> = () => null 0ms
+     × export const APP_MODE_MAP = new Map<string, IAppMode>() 3ms
+     × export const result = foo<Bar, Baz>(arg1, arg2) 1ms
+     × export const a = new Set<string>(), b = new Map<string, number>() 0ms
+     × export const nested = new Map<string, Handler<A, B>>() 0ms
+     × export const m = Map2<string, number>() 0ms
+     ✓ export const a = 1<2, b = 3 0ms
+     ✓ export const a: Map<string, (x: string) => void> = new Map(), b = 1 0ms
+     ✓ export const a: Map<string, Map<string, (x: string) => void>> = new Map(), b = 1 0ms
+     × export const a: Map<(x: string) => void, string> = new Map(), b = 1 0ms
+     ✓ handles multiple exports 0ms
+     ✓ works with multiple named exports 0ms
+     ✓ the commented out export should be filtered out 0ms
+     ✓ export in string 0ms
+     ✓ works with line feed named exports 0ms
+     ✓ works the same with or without comment 0ms
+     ✓ ignore export type 0ms
+     ✓ export default class 1ms
+     ✓ findExportNames 0ms
+     ✓ direct exports 4ms
+     ✓ star exports 1ms
+     ✓ star exports with package 1ms
+     ✓ multiple inline 0ms
+     ✓ finds type exports 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/exports.test.ts > findExports > export const APP_MODE_MAP = new Map<string, IAppMode>()
+AssertionError: expected [ 'APP_MODE_MAP', 'IAppMode' ] to deeply equal [ 'APP_MODE_MAP' ]
+
+- Expected
++ Received
+
+  [
+    "APP_MODE_MAP",
++   "IAppMode",
+  ]
+
+ ❯ test/exports.test.ts:203:29
+    201|       }
+    202|       if (test.names) {
+    203|         expect(match.names).toEqual(test.names);
+       |                             ^
+    204|       }
+    205|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const result = foo<Bar, Baz>(arg1, arg2)
+AssertionError: expected [ 'result', 'Baz' ] to deeply equal [ 'result' ]
+
+- Expected
++ Received
+
+  [
+    "result",
++   "Baz",
+  ]
+
+ ❯ test/exports.test.ts:203:29
+    201|       }
+    202|       if (test.names) {
+    203|         expect(match.names).toEqual(test.names);
+       |                             ^
+    204|       }
+    205|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const a = new Set<string>(), b = new Map<string, number>()
+AssertionError: expected [ 'a', 'b', 'number' ] to deeply equal [ 'a', 'b' ]
+
+- Expected
++ Received
+
+  [
+    "a",
+    "b",
++   "number",
+  ]
+
+ ❯ test/exports.test.ts:203:29
+    201|       }
+    202|       if (test.names) {
+    203|         expect(match.names).toEqual(test.names);
+       |                             ^
+    204|       }
+    205|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const nested = new Map<string, Handler<A, B>>()
+AssertionError: expected [ 'nested', 'Handler', 'B' ] to deeply equal [ 'nested' ]
+
+- Expected
++ Received
+
+  [
+    "nested",
++   "Handler",
++   "B",
+  ]
+
+ ❯ test/exports.test.ts:203:29
+    201|       }
+    202|       if (test.names) {
+    203|         expect(match.names).toEqual(test.names);
+       |                             ^
+    204|       }
+    205|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const m = Map2<string, number>()
+AssertionError: expected [ 'm', 'number' ] to deeply equal [ 'm' ]
+
+- Expected
++ Received
+
+  [
+    "m",
++   "number",
+  ]
+
+ ❯ test/exports.test.ts:203:29
+    201|       }
+    202|       if (test.names) {
+    203|         expect(match.names).toEqual(test.names);
+       |                             ^
+    204|       }
+    205|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/exports.test.ts > findExports > export const a: Map<(x: string) => void, string> = new Map(), b = 1
+AssertionError: expected [ 'a', 'string', 'b' ] to deeply equal [ 'a', 'b' ]
+
+- Expected
++ Received
+
+  [
+    "a",
++   "string",
+    "b",
+  ]
+
+ ❯ test/exports.test.ts:203:29
+    201|       }
+    202|       if (test.names) {
+    203|         expect(match.names).toEqual(test.names);
+       |                             ^
+    204|       }
+    205|       if (test.specifier) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 54 passed (60)
+   Start at  00:40:28
+   Duration  170ms (transform 47ms, setup 0ms, import 73ms, tests 20ms, environment 0ms)
+
+JSON report written to /out/report

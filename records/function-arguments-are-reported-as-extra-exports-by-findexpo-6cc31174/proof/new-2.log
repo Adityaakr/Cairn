@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /app
+
+ ✓ test/exports.test.ts (51 tests) 18ms
+
+ Test Files  1 passed (1)
+      Tests  51 passed (51)
+   Start at  00:40:21
+   Duration  463ms (transform 252ms, setup 0ms, collect 280ms, tests 18ms, environment 0ms, prepare 35ms)
+
+JSON report written to /out/report

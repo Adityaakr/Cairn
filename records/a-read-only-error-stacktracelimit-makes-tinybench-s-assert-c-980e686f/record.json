@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "a-read-only-error-stacktracelimit-makes-tinybench-s-assert-c-980e686f",
+  "title": "A read-only Error.stackTraceLimit makes tinybench's assert crash",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/tinylibs/tinybench",
+    "commit": "7666eb56f717e62a21e93678e7c1aa45e4da1255"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts",
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/utils-assert.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/utils-assert.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "❯ test/utils-assert.test.ts:386:49\n    384|   },\n    385| ])('assert - works in an isolated process with $name', ({ message, set…\n    386|   expect(runAssertInSubprocess(setup, message)).toBe(message)\n       |                                                 ^\n    387| })\n    388|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯\n\n FAIL  test/utils-assert.test.ts > assert - works in an isolated process with frozen Error with undefined stackTraceL…\nAssertionError: expected 'Cannot assign to read only property \\…' to be 'frozen undefined limit' // Object.is equality\n\nExpected: \"frozen undefined limit\"\nReceived: \"Cannot assign to read only property 'stackTraceLimit' of function 'function Error() { [native code] }'\"\n\n ❯ test/utils-assert.test.ts:386:49\n    384|   },\n    385| ])('assert - works in an isolated process with $name', ({ message, set…\n    386|   expect(runAssertInSubprocess(setup, message)).toBe(message)\n       |                                                 ^\n    387| })\n    388|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯\n\n FAIL  test/utils-assert.test.ts > assert - works in an isolated process with Error.captureStackTrace getter that thr…\nAssertionError: expected 'getter throws' to be 'throwing captureStackTrace getter' // Object.is equality\n\nExpected: \"throwing captureStackTrace getter\"\nReceived: \"getter throws\"\n\n ❯ test/utils-assert.test.ts:386:49\n    384|   },\n    385| ])('assert - works in an isolated process with $name', ({ message, set…\n    386|   expect(runAssertInSubprocess(setup, message)).toBe(message)\n       |                                                 ^\n    387| })\n    388|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯\n\n Test Files  1 failed (1)\n      Tests  7 failed | 9 passed (16)",
+  "change": {
+    "files": 2,
+    "additions": 29,
+    "deletions": 9,
+    "paths": [
+      ".size-limit.json",
+      "src/error.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:36:20.243Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1779,
+        "tests": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1319,
+        "tests": {
+          "total": 16,
+          "passed": 9,
+          "failed": 7,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 807,
+        "tests": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1111,
+        "tests": {
+          "total": 16,
+          "passed": 9,
+          "failed": 7,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1708,
+        "tests": {
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/tinylibs/tinybench/commit/50acb6513c2681e8ccb9fc9b1ccd5749ec301066",
+    "harness": null
+  },
+  "tags": [
+    "tinybench",
+    "runtime"
+  ],
+  "created_at": "2026-12-25T00:19:04.363Z",
+  "window_until": null
+}

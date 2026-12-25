@@ -1,0 +1,11 @@
+
+ RUN  v5.1.2 /app
+
+ ✓ test/concurrency.test.ts (3 tests) 2ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  00:37:30
+   Duration  116ms (transform 77%, import 17%, worker 3%, tests 3%)
+
+JSON report written to /out/report

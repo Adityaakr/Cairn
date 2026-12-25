@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "small-negative-floats-build-broken-urls-such-as-0-000-1-ef20dc33",
+  "title": "Small negative floats build broken URLs such as /0.000-1",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/pallets/werkzeug",
+    "commit": "f7e37f0bf510fa355fdac3e922cc2078916b021f"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_routing.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "name: str,\n        kwargs: dict[str, t.Any],\n        url: str | None,\n        value: t.Any | None,\n    ) -> None:\n        \"\"\"Test how a configured converter matches and builds.\n\n        :param name: Name of the converter.\n        :param kwargs: Arguments to pass to the converter.\n        :param url: URL value to match into ``value``. If ``None``, test that\n            building ``value`` fails.\n        :param value: Value to build into ``url``. If ``None``, test that\n            matching ``url`` fails.\n        \"\"\"\n        kwargs_str = \", \".join(f\"{k}={v}\" for k, v in kwargs.items())\n        url_map = r.Map([r.Rule(f\"/<{name}({kwargs_str}):a>\", endpoint=\"a\")])\n        bound_map = url_map.bind(\"a.test\")\n        path = f\"/{url}\"\n\n        if url is not None:\n            if value is not None:\n                assert bound_map.match(path)[1][\"a\"] == value\n            else:\n                with pytest.raises(NotFound):\n                    bound_map.match()\n\n        if value is not None:\n            if url is not None:\n>               assert bound_map.build(\"a\", {\"a\": value}) == path\nE               AssertionError: assert '/0.000-1' == '/-0.00001'\nE\nE                 - /-0.00001\nE                 ?  -     ^\nE                 + /0.000-1\nE                 ?       ^\n\ntests/test_routing.py:927: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_routing.py::test_converter[float no exp small negative] - AssertionError: assert '/0.000-1' == '/-0.00001'\n\n  - /-0.00001\n  ?  -     ^\n  + /0.000-1\n  ?       ^\n======================== 1 failed, 187 passed in 1.51s =========================",
+  "change": {
+    "files": 1,
+    "additions": 7,
+    "deletions": 1,
+    "paths": [
+      "src/werkzeug/routing/converters.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:50.983Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2485,
+        "tests": {
+          "total": 188,
+          "passed": 188,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1946,
+        "tests": {
+          "total": 188,
+          "passed": 187,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1961,
+        "tests": {
+          "total": 187,
+          "passed": 187,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2346,
+        "tests": {
+          "total": 188,
+          "passed": 187,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1797,
+        "tests": {
+          "total": 188,
+          "passed": 188,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/werkzeug/commit/594452f6a4fe4de38a544962fbf04bfc9d37fbc2",
+    "harness": null
+  },
+  "tags": [
+    "werkzeug",
+    "routing"
+  ],
+  "created_at": "2026-12-25T00:15:40.348Z",
+  "window_until": null
+}

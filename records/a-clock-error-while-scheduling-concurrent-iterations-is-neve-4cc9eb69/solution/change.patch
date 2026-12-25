@@ -1,0 +1,24 @@
+diff --git a/src/concurrency.ts b/src/concurrency.ts
+index 93f1698325b97a559d485bc62ac8daae9b9e3462..5fe3b6cfa2a9141daef760ef631ad7bdcd51e2e2 100644
+--- a/src/concurrency.ts
++++ b/src/concurrency.ts
+@@ -143,14 +143,13 @@ export const withConcurrency = async <R>(
+   }
+ 
+   const worker = async () => {
+-    while (doNext()) {
+-      try {
++    try {
++      while (doNext()) {
+         pushResult(await fn())
+-      } catch (err) {
+-        isRunning = false
+-        pushError(err)
+-        break
+       }
++    } catch (err) {
++      isRunning = false
++      pushError(err)
+     }
+   }
+ 

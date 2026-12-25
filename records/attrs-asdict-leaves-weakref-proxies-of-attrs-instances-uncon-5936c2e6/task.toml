@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/attrs-asdict-leaves-weakref-proxies-of-attrs-instances-uncon-5936c2e6"
+description = "attrs.asdict() leaves weakref proxies of attrs instances unconverted"
+keywords = [ "python", "test", "attrs", "weakref" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "attrs-asdict-leaves-weakref-proxies-of-attrs-instances-uncon-5936c2e6"
+status = "verified"
+repo = "https://github.com/python-attrs/attrs"
+commit = "89350d09c3756e115917cf5c472cdb1313a239fd"
+licence = "MIT"
+check = "python -m pytest tests/test_funcs.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

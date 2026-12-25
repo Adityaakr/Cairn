@@ -1,0 +1,284 @@
+
+ RUN  v5.1.2 /app
+
+ ❯ test/concurrency-iteration-limit.test.ts (14 tests | 7 failed) 61ms
+   ✓ iteration limit not exceeded with task concurrency 24ms
+   ✓ iteration limit not exceeded with high concurrency 12ms
+   ✓ iteration limit edge case - limit equals threshold 12ms
+   ✓ iteration limit with very fast tasks 0ms
+   × rejects invalid threshold -1 before normalization 5ms
+   × rejects invalid threshold 0 before normalization 2ms
+   × rejects invalid threshold 0.5 before normalization 1ms
+   × rejects invalid threshold NaN before normalization 0ms
+   × names warmupIterations in warmup diagnostics 2ms
+   ✓ already-aborted bench stays aborted despite invalid options 0ms
+   × setup-time abort with suppressed listener stays aborted 0ms
+   × setup-time task-level abort with suppressed listener stays aborted 0ms
+   ✓ timestamp getter cancellation wins over threshold validation during run 0ms
+   ✓ timestamp getter cancellation wins over threshold validation during warmup 0ms
+ ❯ test/with-concurrency.test.ts (45 tests | 13 failed) 1215ms
+   ✓ removes all abort listeners after a completed run 1ms
+   ✓ removes all abort listeners after a errored run 1ms
+   ✓ removes all abort listeners after a aborted run 0ms
+   ✓ does not add listeners when signal 0 was aborted 0ms
+   ✓ does not add listeners when signal 1 was aborted 0ms
+   ✓ removes its abort listener after a completed run 0ms
+   ✓ removes its abort listener after a errored run 0ms
+   ✓ removes its abort listener after a aborted run 0ms
+   ✓ removes its abort listener when timestamp fn throws during initialization 0ms
+   ✓ removes its abort listener when timestamp fromMs throws during initialization 0ms
+   ✓ runs all iterations with limited concurrency 43ms
+   ✓ respects concurrency limit (no oversubscription) 144ms
+   ✓ stops after time limit even with unlimited iterations 52ms
+   ✓ aborts cleanly when signal is triggered 43ms
+   ✓ throws on error and stops other workers 8ms
+   ✓ runs exact number of iterations 8ms
+   ✓ limit equals iterations 6ms
+   ✓ limit greater than iterations 4ms
+   ✓ limit equals zero 0ms
+   ✓ time limit stops unlimited iterations 53ms
+   ✓ abort signal before start returns immediately 0ms
+   ✓ abort during execution stops new tasks 33ms
+   ✓ throws AggregateError when multiple errors occur 3ms
+   ✓ throws single error correctly 1ms
+   ✓ result values are collected correctly 9ms
+   ✓ works with synchronous function returning immediately 0ms
+   ✓ stress test: random delays and concurrency 580ms
+   ✓ high concurrency stability 6ms
+   ✓ handles long-running tasks correctly 154ms
+   ✓ time limit overrides remaining iterations 43ms
+   × rejects invalid options { iterations: 0, limit: Infinity } 10ms
+   × rejects invalid options { iterations: Infinity, …(1) } 2ms
+   × rejects invalid options { iterations: 4294967296, …(1) } 1ms
+   × rejects invalid options { iterations: 0, limit: 4294967296 } 1ms
+   × rejects invalid options { iterations: 5, limit: NaN } 1ms
+   × rejects invalid options { iterations: 5, limit: -1 } 0ms
+   × rejects invalid options { iterations: 5, limit: 0.5 } 0ms
+   × rejects invalid options { iterations: NaN, limit: 2 } 0ms
+   × rejects invalid options { iterations: -1, limit: 2 } 0ms
+   × rejects invalid options { iterations: 1.5, limit: 2 } 0ms
+   × rejects iterations above the safe integer range 1ms
+   × already-aborted signal resolves empty despite invalid options 1ms
+   × uses the public iterations name in diagnostics 1ms
+   ✓ resolves empty when the timestamp fn getter aborts (time=0) 0ms
+   ✓ resolves empty when the timestamp fn getter aborts (time=1) 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/concurrency-iteration-limit.test.ts > rejects invalid threshold -1 before normalization
+ FAIL  test/concurrency-iteration-limit.test.ts > rejects invalid threshold 0 before normalization
+ FAIL  test/concurrency-iteration-limit.test.ts > rejects invalid threshold 0.5 before normalization
+AssertionError: expected 'completed' to be 'errored' // Object.is equality
+
+Expected: "errored"
+Received: "completed"
+
+ ❯ test/concurrency-iteration-limit.test.ts:143:32
+    141|     await bench.run()
+    142|     const task = bench.getTask('task')
+    143|     expect(task?.result.state).toBe('errored')
+       |                                ^
+    144|     if (task?.result.state !== 'errored') return
+    145|     expect(task.result.error.message).toMatch(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  test/concurrency-iteration-limit.test.ts > rejects invalid threshold NaN before normalization
+AssertionError: expected 'started' to be 'errored' // Object.is equality
+
+Expected: "errored"
+Received: "started"
+
+ ❯ test/concurrency-iteration-limit.test.ts:143:32
+    141|     await bench.run()
+    142|     const task = bench.getTask('task')
+    143|     expect(task?.result.state).toBe('errored')
+       |                                ^
+    144|     if (task?.result.state !== 'errored') return
+    145|     expect(task.result.error.message).toMatch(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  test/concurrency-iteration-limit.test.ts > names warmupIterations in warmup diagnostics
+AssertionError: expected 'completed' to be 'errored' // Object.is equality
+
+Expected: "errored"
+Received: "completed"
+
+ ❯ test/concurrency-iteration-limit.test.ts:164:30
+    162|   await bench.run()
+    163|   const task = bench.getTask('task')
+    164|   expect(task?.result.state).toBe('errored')
+       |                              ^
+    165|   if (task?.result.state !== 'errored') return
+    166|   expect(task.result.error.message).toMatch(/`warmupIterations`/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  test/concurrency-iteration-limit.test.ts > setup-time abort with suppressed listener stays aborted
+AssertionError: expected 'started' to be 'aborted' // Object.is equality
+
+Expected: "aborted"
+Received: "started"
+
+ ❯ test/concurrency-iteration-limit.test.ts:210:47
+    208|   })
+    209|   await bench.run()
+    210|   expect(bench.getTask('task')?.result.state).toBe('aborted')
+       |                                               ^
+    211| })
+    212|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  test/concurrency-iteration-limit.test.ts > setup-time task-level abort with suppressed listener stays aborted
+AssertionError: expected 'started' to be 'aborted' // Object.is equality
+
+Expected: "aborted"
+Received: "started"
+
+ ❯ test/concurrency-iteration-limit.test.ts:237:47
+    235|   )
+    236|   await bench.run()
+    237|   expect(bench.getTask('task')?.result.state).toBe('aborted')
+       |                                               ^
+    238| })
+    239|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: 0, limit: Infinity }
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: Infinity, …(1) }
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: 4294967296, …(1) }
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: 0, limit: 4294967296 }
+AssertionError: expected [Function] to throw error matching /worker count/ but got 'Invalid array length'
+
+- Expected:
+/worker count/
+
++ Received:
+"Invalid array length"
+
+ ❯ test/with-concurrency.test.ts:444:4
+    442|   await expect(
+    443|     withConcurrency({ fn: () => Promise.resolve(1), ...options })
+    444|   ).rejects.toThrow(message)
+       |    ^
+    445| })
+    446|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: 5, limit: NaN }
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: 5, limit: -1 }
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: 5, limit: 0.5 }
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: NaN, limit: 2 }
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: -1, limit: 2 }
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ test/with-concurrency.test.ts:444:4
+    442|   await expect(
+    443|     withConcurrency({ fn: () => Promise.resolve(1), ...options })
+    444|   ).rejects.toThrow(message)
+       |    ^
+    445| })
+    446|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  test/with-concurrency.test.ts > rejects invalid options { iterations: 1.5, limit: 2 }
+AssertionError: promise resolved "[ 1, 1 ]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[
+  1,
+  1,
+]
+
+ ❯ test/with-concurrency.test.ts:444:4
+    442|   await expect(
+    443|     withConcurrency({ fn: () => Promise.resolve(1), ...options })
+    444|   ).rejects.toThrow(message)
+       |    ^
+    445| })
+    446|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  test/with-concurrency.test.ts > rejects iterations above the safe integer range
+AssertionError: expected [Function] to throw error matching /`iterations`.*non-negative safe integ…/ but got 'worker started before validation'
+
+- Expected:
+/`iterations`.*non-negative safe integer/
+
++ Received:
+"worker started before validation"
+
+ ❯ test/with-concurrency.test.ts:454:4
+    452|       limit: 1,
+    453|     })
+    454|   ).rejects.toThrow(/`iterations`.*non-negative safe integer/)
+       |    ^
+    455| })
+    456|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  test/with-concurrency.test.ts > already-aborted signal resolves empty despite invalid options
+AssertionError: promise rejected "Error: timestamp provider read after abort" instead of resolving
+ ❯ test/with-concurrency.test.ts:473:4
+    471|       },
+    472|     })
+    473|   ).resolves.toEqual([])
+       |    ^
+    474| })
+    475|
+
+Caused by: Error: timestamp provider read after abort
+ ❯ get fn test/with-concurrency.test.ts:469:17
+ ❯ withConcurrency src/concurrency.ts:70:41
+ ❯ test/with-concurrency.test.ts:461:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  test/with-concurrency.test.ts > uses the public iterations name in diagnostics
+AssertionError: promise resolved "[]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[]
+
+ ❯ test/with-concurrency.test.ts:484:4
+    482|       limit: 2,
+    483|     })
+    484|   ).rejects.toThrow(/`warmupIterations`.*non-negative safe integer/)
+       |    ^
+    485| })
+    486|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  20 failed | 39 passed (59)
+   Start at  00:36:56
+   Duration  1.36s (tests 90%, transform 8%, import 2%)
+
+JSON report written to /out/report

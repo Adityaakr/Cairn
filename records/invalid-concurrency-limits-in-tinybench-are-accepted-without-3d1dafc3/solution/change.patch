@@ -1,0 +1,205 @@
+diff --git a/.size-limit.json b/.size-limit.json
+index fc2cd13dbfc018b5367bd4a28069230834454e1b..de664a726053f567f65a17059e6e6938754ce24c 100644
+--- a/.size-limit.json
++++ b/.size-limit.json
+@@ -1,6 +1,6 @@
+ [
+   {
+     "path": "dist/index.js",
+-    "limit": "6.05 kB"
++    "limit": "6.30 kB"
+   }
+ ]
+diff --git a/src/concurrency.ts b/src/concurrency.ts
+index 7ea0b040627d207ffbbf9f3cb70fea4f4e0087a8..93f1698325b97a559d485bc62ac8daae9b9e3462 100644
+--- a/src/concurrency.ts
++++ b/src/concurrency.ts
+@@ -1,6 +1,6 @@
+ import type { TimestampProvider, TimestampValue } from './types'
+ 
+-import { toError } from './error'
++import { assert, toError } from './error'
+ import { performanceNowTimestampProvider } from './timestamp'
+ 
+ interface WithConcurrencyOptions<R> {
+@@ -14,9 +14,23 @@ interface WithConcurrencyOptions<R> {
+    */
+   iterations: number
+   /**
+-   * The maximum number of concurrent executions.
++   * Public option name for `iterations` in diagnostics (for example
++   * `warmupIterations` during warmup).
++   */
++  iterationsName?: string
++  /**
++   * The maximum number of concurrent executions. Zero spawns no workers.
+    */
+   limit: number
++  /**
++   * Public option name for `limit` in diagnostics (for example
++   * `threshold`).
++   */
++  limitName?: string
++  /**
++   * The smallest finite limit accepted by this caller.
++   */
++  minimumLimit?: 0 | 1
+   /**
+    * An AbortSignal or a list of signals; aborting any of them cancels the
+    * execution.
+@@ -48,27 +62,63 @@ export const withConcurrency = async <R>(
+   const {
+     fn,
+     iterations,
++    iterationsName = '`iterations`',
+     limit,
++    limitName = '`limit`',
++    minimumLimit = 0,
+     signal,
+     time = 0,
+     timestampProvider = performanceNowTimestampProvider,
+   } = options
+ 
++  let isRunning = true
++  const onAbort = () => (isRunning = false)
++  const signals = Array.isArray(signal) ? signal : signal ? [signal] : []
++
++  // Skip provider access on cancellation, and recheck in case the getter aborts.
++  const isAborted = () => signals.some(signal => signal.aborted)
++  if (isAborted()) return []
++  const timestampFn = timestampProvider.fn
++  if (isAborted()) return []
++
++  // Reject values that would silently run a different number of
++  // iterations than requested or stall the counter (finite values
++  // above Number.MAX_SAFE_INTEGER). Zero `iterations` disables the
++  // iteration cap; only zero `limit` is a no-op. Infinity is allowed
++  // for either option while the worker count stays finite (for
++  // example the default Bench `threshold` with a finite cap).
++  for (const [name, value, minimum] of [
++    [limitName, limit, minimumLimit],
++    [iterationsName, iterations, 0],
++  ] as const) {
++    assert(
++      value === Infinity ||
++        (Number.isSafeInteger(value) && value >= minimum),
++      `${name} must be a ${minimum === 0 ? 'non-negative' : 'positive'} safe integer or Infinity`
++    )
++  }
++
+   const maxWorkers =
+     iterations === 0 ? limit : Math.max(0, Math.min(limit, iterations))
+ 
++  // Array.from throws a RangeError for lengths of 2 ** 32 or more;
++  // fail clearly instead. This is only that allocation guard, not a
++  // practical memory bound. It also rejects an infinite worker count
++  // (iterations 0 or Infinity with an infinite limit).
++  assert(
++    maxWorkers < 2 ** 32,
++    `worker count too large; reduce ${limitName} or ${iterationsName}`
++  )
++
+   const errors: Error[] = []
+   const results: R[] = []
+ 
+-  let isRunning = true
+   let nextIndex = 0
+ 
+   const hasTimeLimit = Number.isFinite(time) && time > 0
+   const hasIterationsLimit = iterations > 0
+   let targetTime: TimestampValue = 0
+ 
+-  const timestampFn = timestampProvider.fn
+-
+   // Reduce checks based on provided limits to avoid tainting the benchmark results
+   const doNext: () => boolean = hasIterationsLimit
+     ? hasTimeLimit
+@@ -88,10 +138,6 @@ export const withConcurrency = async <R>(
+     errors.push(toError(e))
+   }
+ 
+-  const onAbort = () => (isRunning = false)
+-  const signals = Array.isArray(signal) ? signal : signal ? [signal] : []
+-
+-  if (signals.some(signal => signal.aborted)) return []
+   for (const signal of signals) {
+     signal.addEventListener('abort', onAbort)
+   }
+diff --git a/src/task.ts b/src/task.ts
+index 67970a0a0819f5ceb3640a761fa7d29df3fdc3e1..bec2e08dae6f76c67913c529794aa8ff0ad816f2 100644
+--- a/src/task.ts
++++ b/src/task.ts
+@@ -427,13 +427,24 @@ export class Task extends EventTarget {
+           await withConcurrency({
+             fn: benchmarkTask,
+             iterations,
+-            limit: Math.max(1, Math.floor(this.#bench.threshold)),
++            iterationsName:
++              mode === 'warmup' ? '`warmupIterations`' : '`iterations`',
++            limit: this.#bench.threshold,
++            limitName: '`threshold`',
++            minimumLimit: 1,
+             signal: [this.#signal, this.#bench.signal].filter(
+               signal => signal != null
+             ),
+             time,
+             timestampProvider: this.#timestampProvider,
+           })
++          // A signal listener may have suppressed our abort listener.
++          if (
++            !this.#aborted &&
++            (this.#signal?.aborted || this.#bench.signal?.aborted)
++          ) {
++            this.#onAbort()
++          }
+           this.#runs = samples.length
+         } else {
+           while (
+@@ -664,6 +675,11 @@ export class Task extends EventTarget {
+     latencySamples: number[] | undefined
+     overriddenIndices: Set<number> | undefined
+   }): void {
++    // A suppressed abort listener can leave #aborted false even though
++    // a signal aborted during the run; reconcile before publishing.
++    if (this.#signal?.aborted || this.#bench.signal?.aborted) {
++      this.#aborted = true
++    }
+     if (isValidSamples(latencySamples)) {
+       this.#runs = latencySamples.length
+ 
+diff --git a/src/types.ts b/src/types.ts
+index bf7c19347afba9ceb2b28f91a666f9b99614a96f..ff5cc433c1add8e90494e689829b56d277505578 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -167,6 +167,8 @@ export interface BenchOptions {
+    * iterations; scheduling stops when either positive iteration or time limit
+    * is reached. Zero disables this limit in that mode and requires a finite
+    * `threshold` (for example, `threshold: 10`), not the default `Infinity`.
++   * With `concurrency: 'task'` it must be a non-negative safe integer or
++   * `Infinity`. An infinite iteration limit requires a finite `threshold`.
+    * @default 64
+    */
+   iterations?: number
+@@ -258,8 +260,10 @@ export interface BenchOptions {
+   /**
+    * Maximum concurrent iterations within a task. Only applies with
+    * `concurrency: 'task'`; does not limit concurrent benchmark tasks.
+-   * A finite value is required for a task-concurrent cycle with a zero
+-   * iteration limit (`iterations` for run or `warmupIterations` for warmup).
++   * Must be a positive safe integer or `Infinity`. An infinite threshold
++   * requires a finite, positive iteration cap (`iterations` for run or
++   * `warmupIterations` for warmup). Each cycle must resolve to fewer than
++   * `2 ** 32` workers after applying the iteration cap.
+    * @default Number.POSITIVE_INFINITY
+    */
+   threshold?: number
+@@ -295,6 +299,9 @@ export interface BenchOptions {
+    * Warmup iteration limit. {@link Task.warmup} uses the mode-dependent
+    * semantics of {@link iterations}; {@link Task.warmupSync} always treats
+    * this as a minimum.
++   * In async {@link Task.warmup} with `concurrency: 'task'` it must be a
++   * non-negative safe integer or `Infinity`. An infinite value requires a
++   * finite `threshold`. {@link Task.warmupSync} does not apply this validation.
+    * @default 16
+    */
+   warmupIterations?: number

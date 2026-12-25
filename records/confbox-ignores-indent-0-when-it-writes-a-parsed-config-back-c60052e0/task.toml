@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/confbox-ignores-indent-0-when-it-writes-a-parsed-config-back-c60052e0"
+description = "confbox ignores indent: 0 when it writes a parsed config back"
+keywords = [ "typescript", "test", "confbox", "json", "formatting" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "confbox-ignores-indent-0-when-it-writes-a-parsed-config-back-c60052e0"
+status = "verified"
+repo = "https://github.com/unjs/confbox"
+commit = "dafb56a67d45d8e06c088f588bf03a43ebb5cf3c"
+licence = "MIT"
+check = "npx vitest run test/index.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

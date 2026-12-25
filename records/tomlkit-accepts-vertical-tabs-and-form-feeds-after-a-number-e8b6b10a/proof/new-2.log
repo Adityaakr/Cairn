@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-7.4.4, pluggy-1.7.0
+rootdir: /app
+plugins: cov-4.1.0, platformdirs-4.13.3
+collected 117 items
+
+tests/test_parser.py ................................................... [ 43%]
+..................................................................       [100%]
+
+- generated xml file: /out/report -
+============================= 117 passed in 0.07s ==============================

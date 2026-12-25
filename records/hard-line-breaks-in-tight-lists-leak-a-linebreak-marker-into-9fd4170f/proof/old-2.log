@@ -1,0 +1,58 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: cov-7.1.0
+collected 71 items
+
+tests/test_renderers.py .............................................. [ 64%]
+.........................                                                [100%]
+
+=================================== FAILURES ===================================
+_ TestRSTRendererLineBreaks.test_tight_list_hard_breaks (text='- first  \n  second\n') _
+
+self = <tests.test_renderers.TestRSTRendererLineBreaks testMethod=test_tight_list_hard_breaks>
+
+    def test_tight_list_hard_breaks(self):
+        render = create_markdown(renderer=RSTRenderer())
+        for text, expected in (
+            ("- first  \n  second\n", "- | first\n  | second\n"),
+            ("1. first\\\n   second\n", "1. | first\n   | second\n"),
+        ):
+            with self.subTest(text=text):
+>               self.assertEqual(render(text), expected)
+E               AssertionError: '- first<linebreak>second\n' != '- | first\n  | second\n'
+E               - - first<linebreak>second
+E               + - | first
+E               +   | second
+
+tests/test_renderers.py:30: AssertionError
+_ TestRSTRendererLineBreaks.test_tight_list_hard_breaks (text='1. first\\\n   second\n') _
+
+self = <tests.test_renderers.TestRSTRendererLineBreaks testMethod=test_tight_list_hard_breaks>
+
+    def test_tight_list_hard_breaks(self):
+        render = create_markdown(renderer=RSTRenderer())
+        for text, expected in (
+            ("- first  \n  second\n", "- | first\n  | second\n"),
+            ("1. first\\\n   second\n", "1. | first\n   | second\n"),
+        ):
+            with self.subTest(text=text):
+>               self.assertEqual(render(text), expected)
+E               AssertionError: '1. first<linebreak>second\n' != '1. | first\n   | second\n'
+E               - 1. first<linebreak>second
+E               + 1. | first
+E               +    | second
+
+tests/test_renderers.py:30: AssertionError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+SUBFAILED(text='- first  \n  second\n') tests/test_renderers.py::TestRSTRendererLineBreaks::test_tight_list_hard_breaks - AssertionError: '- first<linebreak>second\n' != '- | first\n  | second\n'
+- - first<linebreak>second
++ - | first
++   | second
+SUBFAILED(text='1. first\\\n   second\n') tests/test_renderers.py::TestRSTRendererLineBreaks::test_tight_list_hard_breaks - AssertionError: '1. first<linebreak>second\n' != '1. | first\n   | second\n'
+- 1. first<linebreak>second
++ 1. | first
++    | second
+========================= 2 failed, 71 passed in 0.09s =========================

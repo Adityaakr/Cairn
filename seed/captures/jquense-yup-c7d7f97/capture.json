@@ -11,7 +11,7 @@
     "language": "typescript"
   },
   "check": {
-    "command": "npx jest test/lazy.ts",
+    "command": "yarn jest test/lazy.ts",
     "kind": "test"
   },
   "after": {

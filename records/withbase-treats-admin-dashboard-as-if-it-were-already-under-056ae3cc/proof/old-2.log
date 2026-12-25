@@ -1,0 +1,80 @@
+
+ RUN  v4.0.16 /app
+
+ ❯ test/base.test.ts (32 tests | 4 failed) 6ms
+     ✓ "/" + "/" 1ms
+     ✓ "/foo" + "" 0ms
+     ✓ "/foo/" + "/" 0ms
+     ✓ "/foo" + "/bar" 0ms
+     ✓ "/base/" + "/base" 0ms
+     ✓ "/base" + "/base/" 0ms
+     ✓ "/base" + "/base/a" 0ms
+     ✓ "/base/" + "/base/a" 0ms
+     ✓ "/base/" + "https://test.com" 0ms
+     ✓ "/" + "https://test.com" 0ms
+     × "/admin/" + "/admin-dashboard" 2ms
+     ✓ "/admin/" + "/admin/admin-dashboard" 0ms
+     × "/admin" + "/admin-dashboard" 0ms
+     ✓ "/admin/" + "/admin/dashboard" 0ms
+     ✓ "/"-"/" 0ms
+     ✓ "/"-"/foo" 0ms
+     ✓ "/"-"/foo/" 0ms
+     ✓ "/bar"-"/foo" 0ms
+     ✓ "/base"-"/base/" 0ms
+     ✓ "/base/"-"/base" 0ms
+     ✓ "/base/a"-"/base" 0ms
+     ✓ "/base/a"-"/base/" 0ms
+     ✓ "/base/a"-"/base/a/" 0ms
+     ✓ "/test/"-"/" 0ms
+     ✓ "/?test"-"/" 0ms
+     ✓ "/api?test"-"/api" 0ms
+     ✓ "https://test.com"-"/base/" 0ms
+     ✓ "https://test.com"-"/" 0ms
+     × "/admin-dashboard"-"/admin/" 0ms
+     ✓ "/admin/admin-dashboard"-"/admin/" 0ms
+     × "/admin-dashboard"-"/admin" 0ms
+     ✓ "/admin/dashboard"-"/admin/" 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/base.test.ts > withBase > "/admin/" + "/admin-dashboard"
+ FAIL  test/base.test.ts > withBase > "/admin" + "/admin-dashboard"
+AssertionError: expected '/admin-dashboard' to be '/admin/admin-dashboard' // Object.is equality
+
+Expected: "/admin/admin-dashboard"
+Received: "/admin-dashboard"
+
+ ❯ test/base.test.ts:36:41
+     34|   for (const t of tests) {
+     35|     test(JSON.stringify(t.base) + " + " + JSON.stringify(t.input), () …
+     36|       expect(withBase(t.input, t.base)).toBe(t.out);
+       |                                         ^
+     37|     });
+     38|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/base.test.ts > withoutBase > "/admin-dashboard"-"/admin/"
+ FAIL  test/base.test.ts > withoutBase > "/admin-dashboard"-"/admin"
+AssertionError: expected '/-dashboard' to be '/admin-dashboard' // Object.is equality
+
+Expected: "/admin-dashboard"
+Received: "/-dashboard"
+
+ ❯ test/base.test.ts:69:44
+     67|   for (const t of tests) {
+     68|     test(JSON.stringify(t.input) + "-" + JSON.stringify(t.base), () =>…
+     69|       expect(withoutBase(t.input, t.base)).toBe(t.out);
+       |                                            ^
+     70|     });
+     71|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 28 passed (32)
+   Start at  00:42:42
+   Duration  266ms (transform 160ms, setup 0ms, import 175ms, tests 6ms, environment 0ms)
+
+JSON report written to /out/report

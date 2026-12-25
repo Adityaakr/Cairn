@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/attrs-turns-a-forward-referenced-classvar-into-a-field-33560db7"
+description = "attrs turns a forward-referenced ClassVar into a field"
+keywords = [ "python", "test", "attrs", "typing", "annotations" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "attrs-turns-a-forward-referenced-classvar-into-a-field-33560db7"
+status = "verified"
+repo = "https://github.com/python-attrs/attrs"
+commit = "6851ab593cd25f3c14393e9355d57d22bec2a074"
+licence = "MIT"
+check = "python -m pytest tests/test_annotations.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

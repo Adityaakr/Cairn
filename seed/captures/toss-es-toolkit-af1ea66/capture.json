@@ -11,7 +11,7 @@
     "language": "typescript"
   },
   "check": {
-    "command": "npx vitest run src/compat/array/xorBy.spec.ts src/compat/array/xorWith.spec.ts",
+    "command": "yarn vitest run src/compat/array/xorBy.spec.ts src/compat/array/xorWith.spec.ts",
     "kind": "test"
   },
   "after": {

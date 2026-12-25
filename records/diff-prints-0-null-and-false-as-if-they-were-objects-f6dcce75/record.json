@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "diff-prints-0-null-and-false-as-if-they-were-objects-f6dcce75",
+  "title": "diff() prints 0, null and false as if they were objects",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/ohash",
+    "commit": "1d9402ecaa40b2e20ab1fd58bd67de9b2d5a46b9"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/utils.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/utils.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "RUN  v4.1.10 /app\n\n ❯ test/utils.test.ts (8 tests | 1 failed) 7ms\n     ✓ {\"foo\":\"bar\"} equals to {\"foo\":\"bar\"} 1ms\n     ✓ {\"foo\":\"bar\"} not equals to {\"foo\":\"baz\"} 0ms\n     ✓ {\"a\":1,\"b\":2} equals to {\"b\":2,\"a\":1} 0ms\n     ✓ 123 equals to 123 0ms\n     ✓ 123 not equals to 456 0ms\n     ✓ [1,2] not equals to [2,1] 0ms\n     ✓ simple 3ms\n     × formats falsy primitive changes 2ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  test/utils.test.ts > diff > formats falsy primitive changes\nError: Snapshot `diff > formats falsy primitive changes 1` mismatched\n\n- Expected\n+ Received\n\n  [\n-   \"Changed `` from `true` to `false`\",\n+   \"Changed `` from `true` to `{}`\",\n  ]\n\n ❯ test/utils.test.ts:53:31\n     51|\n     52|   it(\"formats falsy primitive changes\", () => {\n     53|     expect(diff(true, false)).toMatchInlineSnapshot(`\n       |                               ^\n     54|       [\n     55|         \"Changed \\`\\` from \\`true\\` to \\`false\\`\",\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n  Snapshots  1 failed\n Test Files  1 failed (1)\n      Tests  1 failed | 7 passed (8)",
+  "change": {
+    "files": 1,
+    "additions": 1,
+    "deletions": 1,
+    "paths": [
+      "src/utils/diff.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:41:58.336Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1585,
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1097,
+        "tests": {
+          "total": 8,
+          "passed": 7,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 965,
+        "tests": {
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1598,
+        "tests": {
+          "total": 8,
+          "passed": 7,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1665,
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/ohash/commit/a5004f7175236d7d44864e77bc7ce20a93b77130",
+    "harness": null
+  },
+  "tags": [
+    "ohash",
+    "diff"
+  ],
+  "created_at": "2026-12-25T00:17:44.344Z",
+  "window_until": null
+}

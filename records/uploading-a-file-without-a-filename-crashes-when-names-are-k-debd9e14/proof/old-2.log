@@ -1,0 +1,127 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+codspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)
+rootdir: /app
+configfile: pyproject.toml
+plugins: cov-7.1.0, timeout-2.4.0, codspeed-5.0.3
+collected 4 items
+
+tests/test_file.py ..FF                                                  [100%]
+
+=================================== FAILURES ===================================
+____________________ test_keep_extensions_without_filename _____________________
+
+    def test_keep_extensions_without_filename() -> None:
+        # An application/octet-stream upload has no filename; keeping the
+        # extension must not fail when the file moves to disk.
+        file = File(None, config={"UPLOAD_KEEP_EXTENSIONS": True, "MAX_MEMORY_FILE_SIZE": 10})
+>       file.write(b"123456789012")
+
+tests/test_file.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python_multipart/multipart.py:591: in write
+    return self.on_data(data)
+           ^^^^^^^^^^^^^^^^^^
+python_multipart/multipart.py:617: in on_data
+    self.flush_to_disk()
+python_multipart/multipart.py:508: in flush_to_disk
+    new_file = self._get_disk_file()
+               ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = File(file_name=None, field_name=None)
+
+    def _get_disk_file(self) -> BufferedRandom:
+        """This function is responsible for getting a file object on-disk for us."""
+        self.logger.info("Opening a file on disk")
+    
+        file_dir = self._config.get("UPLOAD_DIR")
+        keep_filename = self._config.get("UPLOAD_KEEP_FILENAME", False)
+        keep_extensions = self._config.get("UPLOAD_KEEP_EXTENSIONS", False)
+        delete_tmp = self._config.get("UPLOAD_DELETE_TMP", True)
+        tmp_file: None | BufferedRandom = None
+    
+        # If we have a directory and are to keep the filename...
+        if file_dir is not None and keep_filename:
+            self.logger.info("Saving with filename in: %r", file_dir)
+    
+            # Build our filename.
+            # TODO: what happens if we don't have a filename?
+            fname = self._file_base + self._ext if keep_extensions else self._file_base
+    
+            path = os.path.join(os.fsencode(file_dir), fname)
+            try:
+                self.logger.info("Opening file: %r", path)
+                tmp_file = open(path, "w+b")
+            except OSError:
+                tmp_file = None
+    
+                self.logger.exception("Error opening temporary file")
+                raise FileError("Error opening temporary file: %r" % path)
+        else:
+            # Build options array.
+            # Note that on Python 3, tempfile doesn't support byte names.  We
+            # encode our paths using the default filesystem encoding.
+>           suffix = self._ext.decode(sys.getfilesystemencoding()) if keep_extensions else None
+                     ^^^^^^^^^
+E           AttributeError: 'File' object has no attribute '_ext'
+
+python_multipart/multipart.py:557: AttributeError
+_____________________ test_keep_filename_without_filename ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-adityakrx/pytest-0/test_keep_filename_without_fil0')
+
+    def test_keep_filename_without_filename(tmp_path: Path) -> None:
+        # Without a filename to keep, the file goes to a temporary name in UPLOAD_DIR.
+        file = File(
+            None,
+            config={
+                "UPLOAD_DIR": bytes(tmp_path),
+                "UPLOAD_KEEP_FILENAME": True,
+                "UPLOAD_KEEP_EXTENSIONS": True,
+                "UPLOAD_DELETE_TMP": False,
+                "MAX_MEMORY_FILE_SIZE": 10,
+            },
+        )
+>       file.write(b"123456789012")
+
+tests/test_file.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+python_multipart/multipart.py:591: in write
+    return self.on_data(data)
+           ^^^^^^^^^^^^^^^^^^
+python_multipart/multipart.py:617: in on_data
+    self.flush_to_disk()
+python_multipart/multipart.py:508: in flush_to_disk
+    new_file = self._get_disk_file()
+               ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = File(file_name=None, field_name=None)
+
+    def _get_disk_file(self) -> BufferedRandom:
+        """This function is responsible for getting a file object on-disk for us."""
+        self.logger.info("Opening a file on disk")
+    
+        file_dir = self._config.get("UPLOAD_DIR")
+        keep_filename = self._config.get("UPLOAD_KEEP_FILENAME", False)
+        keep_extensions = self._config.get("UPLOAD_KEEP_EXTENSIONS", False)
+        delete_tmp = self._config.get("UPLOAD_DELETE_TMP", True)
+        tmp_file: None | BufferedRandom = None
+    
+        # If we have a directory and are to keep the filename...
+        if file_dir is not None and keep_filename:
+            self.logger.info("Saving with filename in: %r", file_dir)
+    
+            # Build our filename.
+            # TODO: what happens if we don't have a filename?
+>           fname = self._file_base + self._ext if keep_extensions else self._file_base
+                    ^^^^^^^^^^^^^^^
+E           AttributeError: 'File' object has no attribute '_file_base'. Did you mean: '_file_name'?
+
+python_multipart/multipart.py:542: AttributeError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_file.py::test_keep_extensions_without_filename - AttributeError: 'File' object has no attribute '_ext'
+FAILED tests/test_file.py::test_keep_filename_without_filename - AttributeError: 'File' object has no attribute '_file_base'. Did you mean: '_file_name'?
+========================= 2 failed, 2 passed in 0.22s ==========================

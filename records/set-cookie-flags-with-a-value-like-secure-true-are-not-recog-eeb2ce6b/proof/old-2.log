@@ -1,0 +1,72 @@
+
+ RUN  v3.2.4 /app
+
+ ❯ src/parse-set-cookie.spec.ts (34 tests | 1 failed) 15ms
+   ✓ cookie.parseSetCookie > should parse a string 2ms
+   ✓ cookie.parseSetCookie > should handle empty value 0ms
+   ✓ cookie.parseSetCookie > should handle missing equals sign 0ms
+   ✓ cookie.parseSetCookie > should trim whitespace around key and value 0ms
+   ✓ cookie.parseSetCookie > should return empty key for empty string 0ms
+   ✓ cookie.parseSetCookie > should return empty key for string with only spaces 0ms
+   ✓ cookie.parseSetCookie > should handle URL-encoded values 0ms
+   ✓ cookie.parseSetCookie > should handle multiple equals signs in value 0ms
+   ✓ cookie.parseSetCookie > ignores unknown attributes 0ms
+   ✓ cookie.parseSetCookie > should handle attributes with no value 0ms
+   × cookie.parseSetCookie > should ignore value of boolean attributes 6ms
+     → expected { name: 'key', value: 'value' } to deeply equal { name: 'key', value: 'value', …(2) }
+   ✓ cookie.parseSetCookie > should handle attributes with extra spaces 0ms
+   ✓ cookie.parseSetCookie > should skip over empty attributes 0ms
+   ✓ cookie.parseSetCookie > with "decode" option > should use custom decode function 0ms
+   ✓ cookie.parseSetCookie > with expires > should parse valid expires date 0ms
+   ✓ cookie.parseSetCookie > with expires > should ignore invalid expires date 0ms
+   ✓ cookie.parseSetCookie > with "max-age" > should parse valid max-age 0ms
+   ✓ cookie.parseSetCookie > with "max-age" > should ignore invalid max-age 0ms
+   ✓ cookie.parseSetCookie > with "max-age" > should ignore max-age with partial digits 0ms
+   ✓ cookie.parseSetCookie > with "max-age" > should ignore max-age with decimals 0ms
+   ✓ cookie.parseSetCookie > with "max-age" > should parse negative max-age 0ms
+   ✓ cookie.parseSetCookie > with "domain" > should set domain when provided 0ms
+   ✓ cookie.parseSetCookie > with "path" > should set path when provided 0ms
+   ✓ cookie.parseSetCookie > with "httpOnly" > should set httpOnly to true when set 0ms
+   ✓ cookie.parseSetCookie > with "secure" > should set secure to true when set 0ms
+   ✓ cookie.parseSetCookie > with "partitioned" > should set partitioned to true when set 0ms
+   ✓ cookie.parseSetCookie > with "sameSite" > should set sameSite to 'Strict' when option is 'Strict' 0ms
+   ✓ cookie.parseSetCookie > with "sameSite" > should set sameSite to 'Lax' when option is 'Lax' 0ms
+   ✓ cookie.parseSetCookie > with "sameSite" > should set sameSite to 'None' when option is 'None' 0ms
+   ✓ cookie.parseSetCookie > with "sameSite" > should ignore invalid SameSite values 0ms
+   ✓ cookie.parseSetCookie > with "priority" > should set priority to 'Low' when option is 'Low' 0ms
+   ✓ cookie.parseSetCookie > with "priority" > should set priority to 'Medium' when option is 'Medium' 0ms
+   ✓ cookie.parseSetCookie > with "priority" > should set priority to 'High' when option is 'High' 0ms
+   ✓ cookie.parseSetCookie > with "priority" > should ignore invalid Priority values 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/parse-set-cookie.spec.ts > cookie.parseSetCookie > should ignore value of boolean attributes
+AssertionError: expected { name: 'key', value: 'value' } to deeply equal { name: 'key', value: 'value', …(2) }
+
+- Expected
++ Received
+
+  {
+-   "httpOnly": true,
+    "name": "key",
+-   "secure": true,
+    "value": "value",
+  }
+
+ ❯ src/parse-set-cookie.spec.ts:69:70
+     67| 
+     68|   it("should ignore value of boolean attributes", () => {
+     69|     expect(parseSetCookie("key=value; HttpOnly=true; Secure=false")).t…
+       |                                                                      ^
+     70|       name: "key",
+     71|       value: "value",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  00:32:45
+   Duration  1.68s (transform 248ms, setup 0ms, collect 252ms, tests 15ms, environment 0ms, prepare 248ms)
+
+JSON report written to /out/report

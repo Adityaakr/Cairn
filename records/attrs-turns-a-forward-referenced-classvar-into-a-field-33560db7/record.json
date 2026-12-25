@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "attrs-turns-a-forward-referenced-classvar-into-a-field-33560db7",
+  "title": "attrs turns a forward-referenced ClassVar into a field",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/python-attrs/attrs",
+    "commit": "6851ab593cd25f3c14393e9355d57d22bec2a074"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_annotations.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_annotations.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: xdist-3.8.0, hypothesis-6.163.1\ncollected 50 items\n\ntests/test_annotations.py .........................ss................... [ 92%]\n...F                                                                     [100%]\n\n=================================== FAILURES ===================================\n__________________________ test_is_class_var[annot4] ___________________________\n\nannot = ForwardRef('ClassVar[str]')\n\n    @pytest.mark.parametrize(\n        \"annot\",\n        [\n            typing.ClassVar,\n            \"typing.ClassVar\",\n            \"'typing.ClassVar[dict]'\",\n            \"t.ClassVar[int]\",\n            typing.ForwardRef(\"ClassVar[str]\"),\n        ],\n    )\n    def test_is_class_var(annot):\n        \"\"\"\n        ClassVars are detected, even if they're a string or quoted.\n        \"\"\"\n>       assert _is_class_var(annot)\nE       AssertionError: assert False\nE        +  where False = _is_class_var(ForwardRef('ClassVar[str]'))\n\ntests/test_annotations.py:718: AssertionError\n=========================== short test summary info ============================\nSKIPPED [2] tests/test_annotations.py:437: Python 3.14 changed annotation evaluation behavior.\nFAILED tests/test_annotations.py::test_is_class_var[annot4] - AssertionError: assert False\n +  where False = _is_class_var(ForwardRef('ClassVar[str]'))\n=================== 1 failed, 47 passed, 2 skipped in 0.08s ====================",
+  "change": {
+    "files": 2,
+    "additions": 2,
+    "deletions": 0,
+    "paths": [
+      "changelog.d/1593.change.md",
+      "src/attr/_make.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:35:01.230Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1149,
+        "tests": {
+          "total": 50,
+          "passed": 48,
+          "failed": 0,
+          "skipped": 2
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1004,
+        "tests": {
+          "total": 50,
+          "passed": 47,
+          "failed": 1,
+          "skipped": 2
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1011,
+        "tests": {
+          "total": 47,
+          "passed": 47,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 957,
+        "tests": {
+          "total": 50,
+          "passed": 47,
+          "failed": 1,
+          "skipped": 2
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1023,
+        "tests": {
+          "total": 50,
+          "passed": 48,
+          "failed": 0,
+          "skipped": 2
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/python-attrs/attrs/commit/97f8d175656bc03c373a1c9038048a4d312c307c",
+    "harness": null
+  },
+  "tags": [
+    "attrs",
+    "typing",
+    "annotations"
+  ],
+  "created_at": "2026-12-25T00:17:22.915Z",
+  "window_until": null
+}

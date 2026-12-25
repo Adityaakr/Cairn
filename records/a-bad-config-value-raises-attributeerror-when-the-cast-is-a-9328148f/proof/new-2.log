@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+codspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)
+rootdir: /app
+configfile: pyproject.toml
+plugins: codspeed-5.0.3, anyio-4.15.1
+collected 8 items
+
+tests/test_config.py ........                                            [100%]
+
+- generated xml file: /out/report -
+============================== 8 passed in 0.07s ===============================

@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/tomlkit-accepts-vertical-tabs-and-form-feeds-after-a-number-e8b6b10a"
+description = "tomlkit accepts vertical tabs and form feeds after a number"
+keywords = [ "python", "test", "tomlkit", "toml", "parser" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "tomlkit-accepts-vertical-tabs-and-form-feeds-after-a-number-e8b6b10a"
+status = "verified"
+repo = "https://github.com/python-poetry/tomlkit"
+commit = "cb65540be3e66635ed3b400cb49d9a866e49222e"
+licence = "MIT"
+check = "python -m pytest tests/test_parser.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

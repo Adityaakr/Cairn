@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/invalid-concurrency-limits-in-tinybench-are-accepted-without-3d1dafc3"
+description = "Invalid concurrency limits in tinybench are accepted without an error"
+keywords = [ "typescript", "test", "tinybench", "validation" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "invalid-concurrency-limits-in-tinybench-are-accepted-without-3d1dafc3"
+status = "verified"
+repo = "https://github.com/tinylibs/tinybench"
+commit = "fa11af2f6a56d2c9fc716c48be722cf67048d671"
+licence = "MIT"
+check = "npx vitest run test/concurrency-iteration-limit.test.ts test/with-concurrency.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

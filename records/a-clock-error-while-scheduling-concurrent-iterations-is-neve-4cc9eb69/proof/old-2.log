@@ -1,0 +1,72 @@
+
+ RUN  v5.1.2 /app
+
+ ❯ test/concurrency.test.ts (5 tests | 2 failed) 7ms
+   × reports a clock error while scheduling the next iteration (throws: false) 4ms
+   × reports a clock error while scheduling the next iteration (throws: true) 1ms
+   ✓ concurrency error (sync) - concurrency task 0ms
+   ✓ concurrency error (sync) - concurrency bench 0ms
+   ✓ concurrency error (sync) - task runSync 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/concurrency.test.ts > reports a clock error while scheduling the next iteration (throws: false)
+AssertionError: expected { state: 'completed', …(7) } to match object { …(2) }
+(45 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": Error {
+-     "message": "clock unavailable",
+-   },
+-   "state": "errored",
++   "state": "completed",
+  }
+
+ ❯ test/concurrency.test.ts:31:43
+     29|     else await bench.run()
+     30|
+     31|     expect(bench.getTask('task')?.result).toMatchObject({
+       |                                           ^
+     32|       error,
+     33|       state: 'errored',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/concurrency.test.ts > reports a clock error while scheduling the next iteration (throws: true)
+AssertionError: promise resolved "[ Task {} ]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[
+  Task {
+    Symbol(kEvents): Map {},
+    Symbol(events.maxEventTargetListeners): 10,
+    Symbol(events.maxEventTargetListenersWarned): false,
+    Symbol(kHandlers): Map {},
+  },
+]
+
+ ❯ test/concurrency.test.ts:28:42
+     26|     })
+     27|
+     28|     if (throws) await expect(bench.run()).rejects.toBe(error)
+       |                                          ^
+     29|     else await bench.run()
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  00:37:37
+   Duration  126ms (transform 72%, import 15%, tests 10%, worker 3%)
+
+JSON report written to /out/report

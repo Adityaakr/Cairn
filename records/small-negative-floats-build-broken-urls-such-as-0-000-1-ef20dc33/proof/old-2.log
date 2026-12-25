@@ -1,0 +1,71 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: timeout-2.4.0
+collected 188 items
+
+tests/test_routing.py .................................................. [ 26%]
+.......................F................................................ [ 64%]
+..................................................................       [100%]
+
+=================================== FAILURES ===================================
+_________________ test_converter[float no exp small negative] __________________
+
+name = 'float', kwargs = {'signed': True}, url = '-0.00001', value = -1e-05
+
+    @pytest.mark.parametrize(
+        ("name", "kwargs", "url", "value"),
+        [
+            pytest.param(name, *params, id=f"{name} {message}")
+            for name, param_map in _converter_match_params.items()
+            for message, params in param_map.items()
+        ],
+    )
+    def test_converter(
+        name: str,
+        kwargs: dict[str, t.Any],
+        url: str | None,
+        value: t.Any | None,
+    ) -> None:
+        """Test how a configured converter matches and builds.
+    
+        :param name: Name of the converter.
+        :param kwargs: Arguments to pass to the converter.
+        :param url: URL value to match into ``value``. If ``None``, test that
+            building ``value`` fails.
+        :param value: Value to build into ``url``. If ``None``, test that
+            matching ``url`` fails.
+        """
+        kwargs_str = ", ".join(f"{k}={v}" for k, v in kwargs.items())
+        url_map = r.Map([r.Rule(f"/<{name}({kwargs_str}):a>", endpoint="a")])
+        bound_map = url_map.bind("a.test")
+        path = f"/{url}"
+    
+        if url is not None:
+            if value is not None:
+                assert bound_map.match(path)[1]["a"] == value
+            else:
+                with pytest.raises(NotFound):
+                    bound_map.match()
+    
+        if value is not None:
+            if url is not None:
+>               assert bound_map.build("a", {"a": value}) == path
+E               AssertionError: assert '/0.000-1' == '/-0.00001'
+E                 
+E                 - /-0.00001
+E                 ?  -     ^
+E                 + /0.000-1
+E                 ?       ^
+
+tests/test_routing.py:927: AssertionError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_routing.py::test_converter[float no exp small negative] - AssertionError: assert '/0.000-1' == '/-0.00001'
+  
+  - /-0.00001
+  ?  -     ^
+  + /0.000-1
+  ?       ^
+======================== 1 failed, 187 passed in 1.63s =========================

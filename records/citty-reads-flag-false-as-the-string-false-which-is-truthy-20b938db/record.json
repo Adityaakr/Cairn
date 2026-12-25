@@ -1,0 +1,147 @@
+{
+  "format": "cairn.record/1",
+  "id": "citty-reads-flag-false-as-the-string-false-which-is-truthy-20b938db",
+  "title": "citty reads --flag=false as the string \"false\", which is truthy",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/citty",
+    "commit": "ea428c76e46eb959a17cd62089fa28604fe22e0a"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/args.test.ts test/parser.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/args.test.ts",
+      "test/parser.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "168|   });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯\n\n FAIL  test/parser.test.ts > parseRawArgs > coerces --flag=false to boolean false for boolean args\nAssertionError: expected 'false' to be false // Object.is equality\n\n- Expected:\nfalse\n\n+ Received:\n\"false\"\n\n ❯ test/parser.test.ts:172:25\n    170|   it(\"coerces --flag=false to boolean false for boolean args\", () => {\n    171|     const result = parseRawArgs([\"--flag=false\"], { boolean: [\"flag\"] …\n    172|     expect(result.flag).toBe(false);\n       |                         ^\n    173|     expect(typeof result.flag).toBe(\"boolean\");\n    174|   });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯\n\n FAIL  test/parser.test.ts > parseRawArgs > coerces string arg without value to empty string (not boolean true)\nAssertionError: expected true to be '' // Object.is equality\n\n- Expected:\n\"\"\n\n+ Received:\ntrue\n\n ❯ test/parser.test.ts:178:28\n    176|   it(\"coerces string arg without value to empty string (not boolean tr…\n    177|     const result = parseRawArgs([\"--nightly\"], { string: [\"nightly\"] }…\n    178|     expect(result.nightly).toBe(\"\");\n       |                            ^\n    179|     expect(typeof result.nightly).toBe(\"string\");\n    180|   });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯\n\n Test Files  2 failed (2)\n      Tests  7 failed | 32 passed | 1 expected fail (40)\nType Errors  no errors",
+  "change": {
+    "files": 1,
+    "additions": 18,
+    "deletions": 1,
+    "paths": [
+      "src/_parser.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:37:53.108Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1616,
+        "tests": {
+          "total": 40,
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1043,
+        "tests": {
+          "total": 40,
+          "passed": 33,
+          "failed": 7,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1242,
+        "tests": {
+          "total": 33,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 817,
+        "tests": {
+          "total": 40,
+          "passed": 33,
+          "failed": 7,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 931,
+        "tests": {
+          "total": 40,
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": [
+      "Some packages could not run their install scripts without a network."
+    ]
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/citty/commit/e6fa9ac717d5b175a67211311748df9825fe0ba0",
+    "harness": null
+  },
+  "tags": [
+    "citty",
+    "cli"
+  ],
+  "created_at": "2026-12-25T00:19:03.790Z",
+  "window_until": null
+}

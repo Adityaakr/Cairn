@@ -1,0 +1,65 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-7.4.4, pluggy-1.7.0
+rootdir: /app
+plugins: cov-4.1.0, platformdirs-4.13.3
+collected 13 items
+
+tests/test_utils.py .........F.FF                                        [100%]
+
+=================================== FAILURES ===================================
+_______________ test_escape_string_str_subclass_stays_plain_str ________________
+
+    def test_escape_string_str_subclass_stays_plain_str() -> None:
+        """Issue #725: a ``str`` subclass must keep its characters, not its ``__str__``."""
+        result = escape_string(_Quoted("plain"))
+    
+>       assert result == "plain"
+E       assert '"plain"' == 'plain'
+E         - plain
+E         + "plain"
+E         ? +     +
+
+tests/test_utils.py:91: AssertionError
+_______________________ test_dumps_str_enum_writes_value _______________________
+
+    def test_dumps_str_enum_writes_value() -> None:
+        """Issue #725: ``dumps`` wrote ``"Color.RED"`` instead of ``"red"``."""
+        document = tomlkit.document()
+        document["color"] = _Color.RED
+    
+>       assert tomlkit.dumps(document) == 'color = "red"\n'
+E       assert 'color = "_Color.RED"\n' == 'color = "red"\n'
+E         - color = "red"
+E         + color = "_Color.RED"
+
+tests/test_utils.py:108: AssertionError
+_____________ test_dumps_str_subclass_with_custom_str_round_trips ______________
+
+    def test_dumps_str_subclass_with_custom_str_round_trips() -> None:
+        """Issue #725: the emitted document could not be re-parsed."""
+        document = tomlkit.document()
+        document["k"] = _Quoted("shown")
+    
+        dumped = tomlkit.dumps(document)
+    
+>       assert dumped == 'k = "shown"\n'
+E       assert 'k = ""shown""\n' == 'k = "shown"\n'
+E         - k = "shown"
+E         + k = ""shown""
+E         ?     +       +
+
+tests/test_utils.py:118: AssertionError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_utils.py::test_escape_string_str_subclass_stays_plain_str - assert '"plain"' == 'plain'
+  - plain
+  + "plain"
+  ? +     +
+FAILED tests/test_utils.py::test_dumps_str_enum_writes_value - assert 'color = "_Color.RED"\n' == 'color = "red"\n'
+  - color = "red"
+  + color = "_Color.RED"
+FAILED tests/test_utils.py::test_dumps_str_subclass_with_custom_str_round_trips - assert 'k = ""shown""\n' == 'k = "shown"\n'
+  - k = "shown"
+  + k = ""shown""
+  ?     +       +
+========================= 3 failed, 10 passed in 0.05s =========================

@@ -1,0 +1,15 @@
+Testing types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.
+
+ RUN  v4.1.0 /app
+
+ ✓ test/parser.test.ts (14 tests) 10ms
+ ✓ test/args.test.ts (19 tests) 6ms
+
+ Test Files  2 passed (2)
+      Tests  32 passed | 1 expected fail (33)
+Type Errors  no errors
+   Start at  00:37:46
+   Duration  180ms (transform 83ms, setup 0ms, import 116ms, tests 16ms, environment 0ms)
+
+JSON report written to /out/report

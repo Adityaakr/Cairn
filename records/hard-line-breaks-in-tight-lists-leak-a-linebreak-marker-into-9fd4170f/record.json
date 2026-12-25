@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "hard-line-breaks-in-tight-lists-leak-a-linebreak-marker-into-9fd4170f",
+  "title": "Hard line breaks in tight lists leak a <linebreak> marker into ReST output",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/lepture/mistune",
+    "commit": "d449488ce6baf5bcc386186cc01c40bf2afdc82c"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --group test",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_renderers.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_renderers.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "self = <tests.test_renderers.TestRSTRendererLineBreaks testMethod=test_tight_list_hard_breaks>\n\n    def test_tight_list_hard_breaks(self):\n        render = create_markdown(renderer=RSTRenderer())\n        for text, expected in (\n            (\"- first  \\n  second\\n\", \"- | first\\n  | second\\n\"),\n            (\"1. first\\\\\\n   second\\n\", \"1. | first\\n   | second\\n\"),\n        ):\n            with self.subTest(text=text):\n>               self.assertEqual(render(text), expected)\nE               AssertionError: '- first<linebreak>second\\n' != '- | first\\n  | second\\n'\nE               - - first<linebreak>second\nE               + - | first\nE               +   | second\n\ntests/test_renderers.py:30: AssertionError\n_ TestRSTRendererLineBreaks.test_tight_list_hard_breaks (text='1. first\\\\\\n   second\\n') _\n\nself = <tests.test_renderers.TestRSTRendererLineBreaks testMethod=test_tight_list_hard_breaks>\n\n    def test_tight_list_hard_breaks(self):\n        render = create_markdown(renderer=RSTRenderer())\n        for text, expected in (\n            (\"- first  \\n  second\\n\", \"- | first\\n  | second\\n\"),\n            (\"1. first\\\\\\n   second\\n\", \"1. | first\\n   | second\\n\"),\n        ):\n            with self.subTest(text=text):\n>               self.assertEqual(render(text), expected)\nE               AssertionError: '1. first<linebreak>second\\n' != '1. | first\\n   | second\\n'\nE               - 1. first<linebreak>second\nE               + 1. | first\nE               +    | second\n\ntests/test_renderers.py:30: AssertionError\n=========================== short test summary info ============================\nSUBFAILED(text='- first  \\n  second\\n') tests/test_renderers.py::TestRSTRendererLineBreaks::test_tight_list_hard_breaks - AssertionError: '- first<linebreak>second\\n' != '- | first\\n  | second\\n'\n- - first<linebreak>second\n+ - | first\n+   | second\nSUBFAILED(text='1. first\\\\\\n   second\\n') tests/test_renderers.py::TestRSTRendererLineBreaks::test_tight_list_hard_breaks - AssertionError: '1. first<linebreak>second\\n' != '1. | first\\n   | second\\n'\n- 1. first<linebreak>second\n+ 1. | first\n+    | second\n========================= 2 failed, 71 passed in 0.15s =========================",
+  "change": {
+    "files": 1,
+    "additions": 5,
+    "deletions": 1,
+    "paths": [
+      "src/mistune/renderers/rst.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:30.828Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 924,
+        "tests": {
+          "total": 71,
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 836,
+        "tests": {
+          "total": 71,
+          "passed": 70,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 695,
+        "tests": {
+          "total": 70,
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 560,
+        "tests": {
+          "total": 71,
+          "passed": 70,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 698,
+        "tests": {
+          "total": 71,
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/lepture/mistune/commit/b3aa5b95ca5fdee9b3d2f8f72a4c0d9b29f68af6",
+    "harness": null
+  },
+  "tags": [
+    "mistune",
+    "markdown",
+    "restructuredtext"
+  ],
+  "created_at": "2026-12-25T00:15:40.286Z",
+  "window_until": null
+}

@@ -11,7 +11,7 @@
     "language": "typescript"
   },
   "check": {
-    "command": "npx vitest run src/server/exec.spec.ts",
+    "command": "yarn vitest run src/server/exec.spec.ts",
     "kind": "test"
   },
   "after": {

@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/html-comments-with-two-hyphens-inside-are-escaped-as-text-by-c50e374e"
+description = "HTML comments with two hyphens inside are escaped as text by mistune"
+keywords = [ "python", "test", "mistune", "markdown", "commonmark" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "html-comments-with-two-hyphens-inside-are-escaped-as-text-by-c50e374e"
+status = "verified"
+repo = "https://github.com/lepture/mistune"
+commit = "95923f1fec6ca4bc5bcc7bb8a14fc2221c491556"
+licence = "BSD-3-Clause"
+check = "python -m pytest tests/test_commonmark.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

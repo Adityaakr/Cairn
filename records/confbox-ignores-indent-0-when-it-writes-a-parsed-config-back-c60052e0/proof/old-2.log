@@ -1,0 +1,116 @@
+
+ RUN  v5.0.5 /app
+
+ ❯ test/index.test.ts (41 tests | 6 failed | 1 skipped) 19ms
+   ❯ confbox (41)
+     ✓ json5 (2)
+       ✓ parse 2ms
+       ✓ stringify 1ms
+     ✓ jsonc (2)
+       ✓ parse 0ms
+       ✓ stringify 0ms
+     ✓ toml (2)
+       ✓ parse 1ms
+       ✓ stringify 1ms
+     ✓ yaml (6)
+       ✓ parse 2ms
+       ✓ stringify 2ms
+       ✓ stringify nested values added to a flat document 1ms
+       ✓ stringify nested values added to a flat sequence 0ms
+       ✓ stringify with an explicit zero indent 0ms
+       ✓ throws YAMLException 0ms
+     ✓ json (3)
+       ✓ parse 0ms
+       ✓ stringify 0ms
+       ✓ stringify from raw object 0ms
+     ✓ bom (15)
+       ✓ json parses with a leading BOM 0ms
+       ✓ json preserves the BOM when stringifying back 0ms
+       ✓ json drops the BOM with preserveWhitespace: false 0ms
+       ✓ jsonc parses with a leading BOM 1ms
+       ✓ jsonc preserves the BOM when stringifying back 0ms
+       ✓ jsonc drops the BOM with preserveWhitespace: false 0ms
+       ✓ json5 parses with a leading BOM 0ms
+       ✓ json5 preserves the BOM when stringifying back 0ms
+       ✓ json5 drops the BOM with preserveWhitespace: false 0ms
+       ✓ yaml parses with a leading BOM 0ms
+       ✓ yaml preserves the BOM when stringifying back 1ms
+       ✓ yaml drops the BOM with preserveWhitespace: false 0ms
+       ✓ toml parses with a leading BOM 0ms
+       ✓ toml preserves the BOM when stringifying back 0ms
+       ✓ ini parses with a leading BOM 0ms
+     ❯ indent (9)
+       × json honors indent: 0 on a parsed value 3ms
+       × json honors indent: "" on a parsed value 1ms
+       ✓ json still auto-detects indentation when no indent is given 0ms
+       × jsonc honors indent: 0 on a parsed value 0ms
+       × jsonc honors indent: "" on a parsed value 0ms
+       ✓ jsonc still auto-detects indentation when no indent is given 0ms
+       × json5 honors indent: 0 on a parsed value 0ms
+       × json5 honors indent: "" on a parsed value 0ms
+       ✓ json5 still auto-detects indentation when no indent is given 0ms
+     ✓ ini (2)
+       ↓ parse
+       ✓ stringify 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/index.test.ts > confbox > indent > json honors indent: 0 on a parsed value
+ FAIL  test/index.test.ts > confbox > indent > json honors indent: "" on a parsed value
+ FAIL  test/index.test.ts > confbox > indent > jsonc honors indent: 0 on a parsed value
+ FAIL  test/index.test.ts > confbox > indent > jsonc honors indent: "" on a parsed value
+AssertionError: expected '{\n    "a": 1,\n    "b": {\n        "…' to be '{"a":1,"b":{"c":2}}' // Object.is equality
+
+- Expected
++ Received
+
+- {"a":1,"b":{"c":2}}
++ {
++     "a": 1,
++     "b": {
++         "c": 2
++     }
++ }
+
+ ❯ test/index.test.ts:159:58
+    157|       for (const indent of [0, ""] as const) {
+    158|         it(`${format} honors indent: ${JSON.stringify(indent)} on a pa…
+    159|           expect(stringify(parse(indented), { indent })).toBe(minified…
+       |                                                          ^
+    160|         });
+    161|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/index.test.ts > confbox > indent > json5 honors indent: 0 on a parsed value
+ FAIL  test/index.test.ts > confbox > indent > json5 honors indent: "" on a parsed value
+AssertionError: expected '{\n    a: 1,\n    b: {\n        c: 2,…' to be '{a:1,b:{c:2}}' // Object.is equality
+
+- Expected
++ Received
+
+- {a:1,b:{c:2}}
++ {
++     a: 1,
++     b: {
++         c: 2,
++     },
++ }
+
+ ❯ test/index.test.ts:159:58
+    157|       for (const indent of [0, ""] as const) {
+    158|         it(`${format} honors indent: ${JSON.stringify(indent)} on a pa…
+    159|           expect(stringify(parse(indented), { indent })).toBe(minified…
+       |                                                          ^
+    160|         });
+    161|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 34 passed | 1 skipped (41)
+   Start at  00:39:27
+   Duration  154ms (transform 52%, import 23%, tests 22%, worker 2%)
+
+JSON report written to /out/report

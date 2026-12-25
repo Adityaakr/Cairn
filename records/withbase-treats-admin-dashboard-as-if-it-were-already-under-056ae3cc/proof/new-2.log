@@ -1,0 +1,11 @@
+
+ RUN  v4.0.16 /app
+
+ ✓ test/base.test.ts (32 tests) 5ms
+
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+   Start at  00:42:49
+   Duration  432ms (transform 230ms, setup 0ms, import 291ms, tests 5ms, environment 0ms)
+
+JSON report written to /out/report

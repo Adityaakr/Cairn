@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { captureSchema, type CaptureInput } from "@cairn/format";
-import { installOverride, installPlan, type Plan } from "../lib/project.ts";
+import { installPlan, type Plan } from "../lib/project.ts";
 import { run } from "../lib/sandbox.ts";
 import { isBreaking, pythonDirect, uvPins } from "./versions.ts";
 
@@ -103,7 +103,7 @@ async function watch(target: Watched): Promise<void> {
           licence: target.licence,
           environment: python
             ? { language: "python", runtime: { name: "python", version: "3.12" }, install: plan.install.join(" ").replace(" --python 3.12", "") }
-            : { language: "typescript", install: installOverride(readFileSync(join(dir, "package.json"), "utf8")) },
+            : { language: "typescript" },
           check: { command, kind },
           before: { patch: "before.patch" },
           contributor: { handle: "release-checker", kind: "machine" },

@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "app-run-crashes-when-server-name-is-an-ipv6-address-with-a-p-730ba4dd",
+  "title": "app.run() crashes when SERVER_NAME is an IPv6 address with a port",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/pallets/flask",
+    "commit": "de8429ffda8cfb54db175529e2bae72a24e1fa7e"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_basic.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_basic.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "if not is_running_from_reloader():\n                click.secho(\n                    \" * Ignoring a call to 'app.run()' that would block\"\n                    \" the current 'flask' CLI command.\\n\"\n                    \"   Only call 'app.run()' in an 'if __name__ ==\"\n                    ' \"__main__\"\\' guard.',\n                    fg=\"red\",\n                )\n\n            return\n\n        if get_load_dotenv(load_dotenv):\n            cli.load_dotenv()\n\n            # if set, env var overrides existing value\n            if \"FLASK_DEBUG\" in os.environ:\n                self.debug = get_debug_flag()\n\n        # debug passed to method overrides all other sources\n        if debug is not None:\n            self.debug = bool(debug)\n\n        server_name = self.config.get(\"SERVER_NAME\")\n        sn_host = sn_port = None\n\n        if server_name:\n            sn_host, _, sn_port = server_name.partition(\":\")\n\n        if not host:\n            if sn_host:\n                host = sn_host\n            else:\n                host = \"127.0.0.1\"\n\n        if port or port == 0:\n            port = int(port)\n        elif sn_port:\n>           port = int(sn_port)\n                   ^^^^^^^^^^^^\nE           ValueError: invalid literal for int() with base 10: ':1]:8080'\n\nsrc/flask/app.py:735: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_basic.py::test_run_from_config[None-None-[::1]:8080-::1-8080] - ValueError: invalid literal for int() with base 10: ':1]:8080'\n======================== 1 failed, 132 passed in 0.33s =========================",
+  "change": {
+    "files": 1,
+    "additions": 7,
+    "deletions": 4,
+    "paths": [
+      "src/flask/app.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:41.900Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1246,
+        "tests": {
+          "total": 133,
+          "passed": 133,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1205,
+        "tests": {
+          "total": 133,
+          "passed": 132,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1051,
+        "tests": {
+          "total": 132,
+          "passed": 132,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1160,
+        "tests": {
+          "total": 133,
+          "passed": 132,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 904,
+        "tests": {
+          "total": 133,
+          "passed": 133,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/flask/commit/7203feabf723edae0286ae5dc64fec8ac4c91735",
+    "harness": null
+  },
+  "tags": [
+    "flask",
+    "ipv6"
+  ],
+  "created_at": "2026-12-25T00:19:04.323Z",
+  "window_until": null
+}

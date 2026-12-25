@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "a-bad-config-value-raises-attributeerror-when-the-cast-is-a-9328148f",
+  "title": "A bad config value raises AttributeError when the cast is a partial",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/Kludex/starlette",
+    "commit": "9b403a0c33f0e2eebba099e9e6aa1c1e9535daec"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_config.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_config.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "During handling of the above exception, another exception occurred:\n\n    def test_config_cast_without_name() -> None:\n        config = Config(environ={\"INVALID\": \"not-hex\"})\n\n        with pytest.raises(ValueError, match=\"Config 'INVALID' has value 'not-hex'. Not a valid partial.\"):\n>           config(\"INVALID\", cast=partial(int, base=16))\n\ntests/test_config.py:109:\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nstarlette/config.py:92: in __call__\n    return self.get(key, cast, default)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nstarlette/config.py:103: in get\n    return self._perform_cast(key, value, cast)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <starlette.config.Config object at 0x10b06d7f0>, key = 'INVALID'\nvalue = 'not-hex', cast = functools.partial(<class 'int'>, base=16)\n\n    def _perform_cast(\n        self,\n        key: str,\n        value: Any,\n        cast: Callable[[Any], Any] | None = None,\n    ) -> Any:\n        if cast is None or value is None:\n            return value\n        elif cast is bool and isinstance(value, str):\n            mapping = {\"true\": True, \"1\": True, \"false\": False, \"0\": False}\n            value = value.lower()\n            if value not in mapping:\n                raise ValueError(f\"Config '{key}' has value '{value}'. Not a valid bool.\")\n            return mapping[value]\n        try:\n            return cast(value)\n        except (TypeError, ValueError):\n>           raise ValueError(f\"Config '{key}' has value '{value}'. Not a valid {cast.__name__}.\")\n                                                                                ^^^^^^^^^^^^^\nE           AttributeError: 'functools.partial' object has no attribute '__name__'. Did you mean: '__ne__'?\n\nstarlette/config.py:142: AttributeError\n========================= 1 failed, 7 passed in 0.28s ==========================",
+  "change": {
+    "files": 1,
+    "additions": 2,
+    "deletions": 1,
+    "paths": [
+      "starlette/config.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:28.223Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1872,
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2713,
+        "tests": {
+          "total": 8,
+          "passed": 7,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1455,
+        "tests": {
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1647,
+        "tests": {
+          "total": 8,
+          "passed": 7,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1729,
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/starlette/commit/271c277da0ff64e2048a4d46ecc812b9d61db5f6",
+    "harness": null
+  },
+  "tags": [
+    "starlette",
+    "config"
+  ],
+  "created_at": "2026-12-25T00:19:04.013Z",
+  "window_until": null
+}

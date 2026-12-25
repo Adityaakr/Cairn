@@ -1,0 +1,17 @@
+diff --git a/tomlkit/parser.py b/tomlkit/parser.py
+index e44f62f0c9b974b6e6e030fe5dbfa08b1b66ddd1..c4134e4f6c12fefa54d8ba4f121da77db1fce46d 100644
+--- a/tomlkit/parser.py
++++ b/tomlkit/parser.py
+@@ -780,8 +780,10 @@ class Parser:
+         if "_" in clean:
+             return None
+ 
+-        # int() and float() accept any Unicode decimal digit, TOML only ASCII digits.
+-        if not clean.isascii():
++        # int() and float() accept any Unicode decimal digit and strip whitespace
++        # (including ASCII \x0b / \x0c); TOML allows only ASCII digits with no
++        # whitespace inside a numeric token.
++        if not clean.isascii() or clean.strip() != clean:
+             return None
+ 
+         # Special float values must be lowercase in the original token.

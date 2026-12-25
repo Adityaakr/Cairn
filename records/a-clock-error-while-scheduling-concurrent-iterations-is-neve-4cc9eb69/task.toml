@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/a-clock-error-while-scheduling-concurrent-iterations-is-neve-4cc9eb69"
+description = "A clock error while scheduling concurrent iterations is never reported"
+keywords = [ "typescript", "test", "tinybench", "async" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "a-clock-error-while-scheduling-concurrent-iterations-is-neve-4cc9eb69"
+status = "verified"
+repo = "https://github.com/tinylibs/tinybench"
+commit = "4b200863c82e60ba03f26f5214db99b5e8b46d28"
+licence = "MIT"
+check = "npx vitest run test/concurrency.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

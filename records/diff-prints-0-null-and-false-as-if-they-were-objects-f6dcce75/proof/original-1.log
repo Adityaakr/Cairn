@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 /app
+
+ ✓ test/utils.test.ts (7 tests) 7ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:41:46
+   Duration  148ms (transform 37ms, setup 0ms, import 48ms, tests 7ms, environment 0ms)
+
+JSON report written to /out/report

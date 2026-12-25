@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/function-arguments-are-reported-as-extra-exports-by-findexpo-6cc31174"
+description = "Function arguments are reported as extra exports by findExports"
+keywords = [ "typescript", "test", "mlly", "parser", "esm" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "function-arguments-are-reported-as-extra-exports-by-findexpo-6cc31174"
+status = "verified"
+repo = "https://github.com/unjs/mlly"
+commit = "ce07479690e07ab902cda6650f5101b212822779"
+licence = "MIT"
+check = "npx vitest run test/exports.test.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

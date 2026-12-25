@@ -1,0 +1,129 @@
+
+ RUN  v5.0.5 /app
+
+ ❯ test/index.test.ts (32 tests | 3 failed | 1 skipped) 40ms
+   ❯ confbox (32)
+     ✓ json5 (2)
+       ✓ parse 4ms
+       ✓ stringify 1ms
+     ✓ jsonc (2)
+       ✓ parse 0ms
+       ✓ stringify 0ms
+     ✓ toml (2)
+       ✓ parse 2ms
+       ✓ stringify 3ms
+     ❯ yaml (6)
+       ✓ parse 3ms
+       ✓ stringify 4ms
+       × stringify nested values added to a flat document 6ms
+       × stringify nested values added to a flat sequence 3ms
+       × stringify with an explicit zero indent 3ms
+       ✓ throws YAMLException 1ms
+     ✓ json (3)
+       ✓ parse 0ms
+       ✓ stringify 0ms
+       ✓ stringify from raw object 0ms
+     ✓ bom (15)
+       ✓ json parses with a leading BOM 0ms
+       ✓ json preserves the BOM when stringifying back 0ms
+       ✓ json drops the BOM with preserveWhitespace: false 0ms
+       ✓ jsonc parses with a leading BOM 0ms
+       ✓ jsonc preserves the BOM when stringifying back 0ms
+       ✓ jsonc drops the BOM with preserveWhitespace: false 0ms
+       ✓ json5 parses with a leading BOM 1ms
+       ✓ json5 preserves the BOM when stringifying back 0ms
+       ✓ json5 drops the BOM with preserveWhitespace: false 0ms
+       ✓ yaml parses with a leading BOM 1ms
+       ✓ yaml preserves the BOM when stringifying back 2ms
+       ✓ yaml drops the BOM with preserveWhitespace: false 1ms
+       ✓ toml parses with a leading BOM 0ms
+       ✓ toml preserves the BOM when stringifying back 0ms
+       ✓ ini parses with a leading BOM 1ms
+     ✓ ini (2)
+       ↓ parse
+       ✓ stringify 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/index.test.ts > confbox > yaml > stringify nested values added to a flat document
+AssertionError: expected 'a: 1\nb:\nc:\n- 1\n- 2\n' to be 'a: 1\nb:\n  c:\n    - 1\n    - 2\n' // Object.is equality
+
+- Expected
++ Received
+
+  a: 1
+  b:
+-   c:
++ c:
+-     - 1
+-     - 2
++ - 1
++ - 2
+
+
+ ❯ test/index.test.ts:63:19
+     61|       obj.b = { c: [1, 2] };
+     62|       const str = confbox.stringifyYAML(obj);
+     63|       expect(str).toBe("a: 1\nb:\n  c:\n    - 1\n    - 2\n");
+       |                   ^
+     64|       expect(confbox.parseYAML(str)).toEqual({ a: 1, b: { c: [1, 2] } …
+     65|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/index.test.ts > confbox > yaml > stringify nested values added to a flat sequence
+AssertionError: expected '- a\n- b\n-\nc:\n- 1\n' to be '- a\n- b\n- c:\n    - 1\n' // Object.is equality
+
+- Expected
++ Received
+
+  - a
+  - b
+- - c:
++ -
++ c:
+-     - 1
++ - 1
+
+
+ ❯ test/index.test.ts:71:19
+     69|       arr.push({ c: [1] });
+     70|       const str = confbox.stringifyYAML(arr);
+     71|       expect(str).toBe("- a\n- b\n- c:\n    - 1\n");
+       |                   ^
+     72|       expect(confbox.parseYAML(str)).toEqual(["a", "b", { c: [1] }]);
+     73|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/index.test.ts > confbox > yaml > stringify with an explicit zero indent
+AssertionError: expected { a: 1, b: null, c: 1, …(1) } to deeply equal { a: 1, b: { c: 1 } }
+
+- Expected
++ Received
+
+  {
+    "a": 1,
+-   "b": {
++   "b": null,
+    "c": 1,
+-   },
+  }
+
+ ❯ test/index.test.ts:79:38
+     77|       obj.b = { c: 1 };
+     78|       const str = confbox.stringifyYAML(obj, { indent: 0 });
+     79|       expect(confbox.parseYAML(str)).toEqual({ a: 1, b: { c: 1 } });
+       |                                      ^
+     80|     });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 28 passed | 1 skipped (32)
+   Start at  00:39:33
+   Duration  278ms (transform 48%, tests 26%, import 24%, worker 2%)
+
+JSON report written to /out/report

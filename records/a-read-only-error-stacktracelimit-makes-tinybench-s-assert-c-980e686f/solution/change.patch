@@ -1,0 +1,65 @@
+diff --git a/.size-limit.json b/.size-limit.json
+index 1a7b7ca06726a8c48b180571b729d020aa1fb4cd..fc2cd13dbfc018b5367bd4a28069230834454e1b 100644
+--- a/.size-limit.json
++++ b/.size-limit.json
+@@ -1,6 +1,6 @@
+ [
+   {
+     "path": "dist/index.js",
+-    "limit": "6 kB"
++    "limit": "6.05 kB"
+   }
+ ]
+diff --git a/src/error.ts b/src/error.ts
+index f16d964da73001c55ba85ae61ccb6f1e67d1fb5e..ecd0c1feddbf1ad4139b925db82ce33d9a7855e2 100644
+--- a/src/error.ts
++++ b/src/error.ts
+@@ -1,3 +1,18 @@
++// Bun below 1.4 aborts natively in Error.captureStackTrace when the
++// stackTraceLimit property was deleted or assigned and then restored:
++// errors created in that state lack a materialized stack, and the native
++// capture terminates the process. Probe for the stack only inside that
++// window, after the limit checks — the lookup is free on V8 but formats
++// the stack eagerly on Bun's JSC, running a custom Error.prepareStackTrace
++// before trimming. Detection mirrors detectRuntime: `Bun.version` first,
++// `process.versions.bun` as fallback (`process` can be removed).
++const globals = globalThis as Record<string, unknown>
++const bunVersion =
++  (globals.Bun as undefined | { version?: string })?.version ??
++  (globals.process as undefined | { versions?: Record<string, string> })
++    ?.versions?.bun
++const needsStackProbe = /^1\.[0-3]\./.test(bunVersion ?? '')
++
+ /**
+  * Throws an error if the condition is false.
+  * @param condition - the condition to check
+@@ -6,16 +21,21 @@
+  */
+ export const assert = (condition: boolean, message: string): void => {
+   if (!condition) {
+-    const stackTraceLimit = Error.stackTraceLimit
++    const error = new Error(message)
+     try {
+-      Error.stackTraceLimit = 0
+-      const error = new Error(message)
+-      Error.stackTraceLimit = stackTraceLimit
+-      stackTraceLimit !== 0 && Error.captureStackTrace(error, assert)
+-      throw error
+-    } finally {
+-      Error.stackTraceLimit = stackTraceLimit
++      const limit = Error.stackTraceLimit
++      if (
++        typeof Error.captureStackTrace === 'function' &&
++        typeof limit === 'number' &&
++        limit > 0 &&
++        (!needsStackProbe || Object.hasOwn(error, 'stack'))
++      ) {
++        Error.captureStackTrace(error, assert)
++      }
++    } catch {
++      // Best-effort stack trimming; preserve the original assertion error.
+     }
++    throw error
+   }
+ }
+ 

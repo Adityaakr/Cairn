@@ -1,0 +1,269 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.0.2, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+collected 676 items
+
+tests/test_options.py .................................................. [  7%]
+........................................................................ [ 18%]
+..................................................FF.FF................. [ 28%]
+....FFFFF............................................................... [ 39%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 71%]
+........................................................................ [ 81%]
+........................................................................ [ 92%]
+..................................................                       [100%]
+
+=================================== FAILURES ===================================
+____________ test_show_envvar_empty[None-  --units TEXT\n-envvar1] _____________
+
+runner = <click.testing.CliRunner object at 0x10ae53ad0>, envvar = []
+auto_envvar_prefix = None, expected = '  --units TEXT\n'
+
+    @pytest.mark.parametrize("envvar", [None, [], ""])
+    @pytest.mark.parametrize(
+        ("auto_envvar_prefix", "expected"),
+        [
+            (None, "  --units TEXT\n"),
+            ("WEATHER", "  --units TEXT  [env var: WEATHER_UNITS]\n"),
+        ],
+    )
+    def test_show_envvar_empty(runner, envvar, auto_envvar_prefix, expected):
+        """An empty ``envvar`` shows the same help as no ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True)
+        cli = click.Command("cli", params=[option])
+        result = runner.invoke(cli, ["--help"], auto_envvar_prefix=auto_envvar_prefix)
+        assert not result.exception
+>       assert expected in result.output
+E       AssertionError: assert '  --units TEXT\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+E        +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+
+tests/test_options.py:892: AssertionError
+________________ test_show_envvar_empty[None-  --units TEXT\n-] ________________
+
+runner = <click.testing.CliRunner object at 0x10ae584a0>, envvar = ''
+auto_envvar_prefix = None, expected = '  --units TEXT\n'
+
+    @pytest.mark.parametrize("envvar", [None, [], ""])
+    @pytest.mark.parametrize(
+        ("auto_envvar_prefix", "expected"),
+        [
+            (None, "  --units TEXT\n"),
+            ("WEATHER", "  --units TEXT  [env var: WEATHER_UNITS]\n"),
+        ],
+    )
+    def test_show_envvar_empty(runner, envvar, auto_envvar_prefix, expected):
+        """An empty ``envvar`` shows the same help as no ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True)
+        cli = click.Command("cli", params=[option])
+        result = runner.invoke(cli, ["--help"], auto_envvar_prefix=auto_envvar_prefix)
+        assert not result.exception
+>       assert expected in result.output
+E       AssertionError: assert '  --units TEXT\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+E        +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+
+tests/test_options.py:892: AssertionError
+_ test_show_envvar_empty[WEATHER-  --units TEXT  [env var: WEATHER_UNITS]\n-envvar1] _
+
+runner = <click.testing.CliRunner object at 0x10ae58f20>, envvar = []
+auto_envvar_prefix = 'WEATHER'
+expected = '  --units TEXT  [env var: WEATHER_UNITS]\n'
+
+    @pytest.mark.parametrize("envvar", [None, [], ""])
+    @pytest.mark.parametrize(
+        ("auto_envvar_prefix", "expected"),
+        [
+            (None, "  --units TEXT\n"),
+            ("WEATHER", "  --units TEXT  [env var: WEATHER_UNITS]\n"),
+        ],
+    )
+    def test_show_envvar_empty(runner, envvar, auto_envvar_prefix, expected):
+        """An empty ``envvar`` shows the same help as no ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True)
+        cli = click.Command("cli", params=[option])
+        result = runner.invoke(cli, ["--help"], auto_envvar_prefix=auto_envvar_prefix)
+        assert not result.exception
+>       assert expected in result.output
+E       AssertionError: assert '  --units TEXT  [env var: WEATHER_UNITS]\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+E        +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+
+tests/test_options.py:892: AssertionError
+_ test_show_envvar_empty[WEATHER-  --units TEXT  [env var: WEATHER_UNITS]\n-] __
+
+runner = <click.testing.CliRunner object at 0x10ae59cd0>, envvar = ''
+auto_envvar_prefix = 'WEATHER'
+expected = '  --units TEXT  [env var: WEATHER_UNITS]\n'
+
+    @pytest.mark.parametrize("envvar", [None, [], ""])
+    @pytest.mark.parametrize(
+        ("auto_envvar_prefix", "expected"),
+        [
+            (None, "  --units TEXT\n"),
+            ("WEATHER", "  --units TEXT  [env var: WEATHER_UNITS]\n"),
+        ],
+    )
+    def test_show_envvar_empty(runner, envvar, auto_envvar_prefix, expected):
+        """An empty ``envvar`` shows the same help as no ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True)
+        cli = click.Command("cli", params=[option])
+        result = runner.invoke(cli, ["--help"], auto_envvar_prefix=auto_envvar_prefix)
+        assert not result.exception
+>       assert expected in result.output
+E       AssertionError: assert '  --units TEXT  [env var: WEATHER_UNITS]\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+E        +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+
+tests/test_options.py:892: AssertionError
+______ test_missing_envvar_sequence[envvar1-'--units' (env var: 'UNITS')] ______
+
+runner = <click.testing.CliRunner object at 0x10ae60c80>, envvar = ['UNITS']
+expected = "'--units' (env var: 'UNITS')"
+
+    @pytest.mark.parametrize(
+        ("envvar", "expected"),
+        [
+            ("UNITS", "'--units' (env var: 'UNITS')"),
+            (["UNITS"], "'--units' (env var: 'UNITS')"),
+            (["WEATHER_UNITS", "UNITS"], "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            (("WEATHER_UNITS", "UNITS"), "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            ([], "'--units'"),
+            ("", "'--units'"),
+        ],
+    )
+    def test_missing_envvar_sequence(runner, envvar, expected):
+        """The error hint names each variable of a sequence ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True, required=True)
+        result = runner.invoke(click.Command("cli", params=[option]))
+        assert result.exit_code == 2
+>       assert f"Error: Missing option {expected}." in result.output
+E       assert "Error: Missing option '--units' (env var: 'UNITS')." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['UNITS']').\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['UNITS']').\n" = <Result SystemExit(2)>.output
+
+tests/test_options.py:1054: AssertionError
+_ test_missing_envvar_sequence[envvar2-'--units' (env var: 'WEATHER_UNITS', 'UNITS')] _
+
+runner = <click.testing.CliRunner object at 0x10ae60c20>
+envvar = ['WEATHER_UNITS', 'UNITS']
+expected = "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"
+
+    @pytest.mark.parametrize(
+        ("envvar", "expected"),
+        [
+            ("UNITS", "'--units' (env var: 'UNITS')"),
+            (["UNITS"], "'--units' (env var: 'UNITS')"),
+            (["WEATHER_UNITS", "UNITS"], "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            (("WEATHER_UNITS", "UNITS"), "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            ([], "'--units'"),
+            ("", "'--units'"),
+        ],
+    )
+    def test_missing_envvar_sequence(runner, envvar, expected):
+        """The error hint names each variable of a sequence ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True, required=True)
+        result = runner.invoke(click.Command("cli", params=[option]))
+        assert result.exit_code == 2
+>       assert f"Error: Missing option {expected}." in result.output
+E       assert "Error: Missing option '--units' (env var: 'WEATHER_UNITS', 'UNITS')." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['WEATHER_UNITS', 'UNITS']').\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['WEATHER_UNITS', 'UNITS']').\n" = <Result SystemExit(2)>.output
+
+tests/test_options.py:1054: AssertionError
+_ test_missing_envvar_sequence[envvar3-'--units' (env var: 'WEATHER_UNITS', 'UNITS')] _
+
+runner = <click.testing.CliRunner object at 0x10ae62240>
+envvar = ('WEATHER_UNITS', 'UNITS')
+expected = "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"
+
+    @pytest.mark.parametrize(
+        ("envvar", "expected"),
+        [
+            ("UNITS", "'--units' (env var: 'UNITS')"),
+            (["UNITS"], "'--units' (env var: 'UNITS')"),
+            (["WEATHER_UNITS", "UNITS"], "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            (("WEATHER_UNITS", "UNITS"), "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            ([], "'--units'"),
+            ("", "'--units'"),
+        ],
+    )
+    def test_missing_envvar_sequence(runner, envvar, expected):
+        """The error hint names each variable of a sequence ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True, required=True)
+        result = runner.invoke(click.Command("cli", params=[option]))
+        assert result.exit_code == 2
+>       assert f"Error: Missing option {expected}." in result.output
+E       assert "Error: Missing option '--units' (env var: 'WEATHER_UNITS', 'UNITS')." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '('WEATHER_UNITS', 'UNITS')').\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '('WEATHER_UNITS', 'UNITS')').\n" = <Result SystemExit(2)>.output
+
+tests/test_options.py:1054: AssertionError
+_______________ test_missing_envvar_sequence[envvar4-'--units'] ________________
+
+runner = <click.testing.CliRunner object at 0x10ae631d0>, envvar = []
+expected = "'--units'"
+
+    @pytest.mark.parametrize(
+        ("envvar", "expected"),
+        [
+            ("UNITS", "'--units' (env var: 'UNITS')"),
+            (["UNITS"], "'--units' (env var: 'UNITS')"),
+            (["WEATHER_UNITS", "UNITS"], "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            (("WEATHER_UNITS", "UNITS"), "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            ([], "'--units'"),
+            ("", "'--units'"),
+        ],
+    )
+    def test_missing_envvar_sequence(runner, envvar, expected):
+        """The error hint names each variable of a sequence ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True, required=True)
+        result = runner.invoke(click.Command("cli", params=[option]))
+        assert result.exit_code == 2
+>       assert f"Error: Missing option {expected}." in result.output
+E       assert "Error: Missing option '--units'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '[]').\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '[]').\n" = <Result SystemExit(2)>.output
+
+tests/test_options.py:1054: AssertionError
+___________________ test_missing_envvar_sequence[-'--units'] ___________________
+
+runner = <click.testing.CliRunner object at 0x10af64fb0>, envvar = ''
+expected = "'--units'"
+
+    @pytest.mark.parametrize(
+        ("envvar", "expected"),
+        [
+            ("UNITS", "'--units' (env var: 'UNITS')"),
+            (["UNITS"], "'--units' (env var: 'UNITS')"),
+            (["WEATHER_UNITS", "UNITS"], "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            (("WEATHER_UNITS", "UNITS"), "'--units' (env var: 'WEATHER_UNITS', 'UNITS')"),
+            ([], "'--units'"),
+            ("", "'--units'"),
+        ],
+    )
+    def test_missing_envvar_sequence(runner, envvar, expected):
+        """The error hint names each variable of a sequence ``envvar``."""
+        option = click.Option(["--units"], envvar=envvar, show_envvar=True, required=True)
+        result = runner.invoke(click.Command("cli", params=[option]))
+        assert result.exit_code == 2
+>       assert f"Error: Missing option {expected}." in result.output
+E       assert "Error: Missing option '--units'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '').\n"
+E        +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '').\n" = <Result SystemExit(2)>.output
+
+tests/test_options.py:1054: AssertionError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_options.py::test_show_envvar_empty[None-  --units TEXT\n-envvar1] - AssertionError: assert '  --units TEXT\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+ +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+FAILED tests/test_options.py::test_show_envvar_empty[None-  --units TEXT\n-] - AssertionError: assert '  --units TEXT\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+ +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+FAILED tests/test_options.py::test_show_envvar_empty[WEATHER-  --units TEXT  [env var: WEATHER_UNITS]\n-envvar1] - AssertionError: assert '  --units TEXT  [env var: WEATHER_UNITS]\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+ +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+FAILED tests/test_options.py::test_show_envvar_empty[WEATHER-  --units TEXT  [env var: WEATHER_UNITS]\n-] - AssertionError: assert '  --units TEXT  [env var: WEATHER_UNITS]\n' in 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n'
+ +  where 'Usage: cli [OPTIONS]\n\nOptions:\n  --units TEXT  [env var: ]\n  --help        Show this message and exit.\n' = <Result okay>.output
+FAILED tests/test_options.py::test_missing_envvar_sequence[envvar1-'--units' (env var: 'UNITS')] - assert "Error: Missing option '--units' (env var: 'UNITS')." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['UNITS']').\n"
+ +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['UNITS']').\n" = <Result SystemExit(2)>.output
+FAILED tests/test_options.py::test_missing_envvar_sequence[envvar2-'--units' (env var: 'WEATHER_UNITS', 'UNITS')] - assert "Error: Missing option '--units' (env var: 'WEATHER_UNITS', 'UNITS')." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['WEATHER_UNITS', 'UNITS']').\n"
+ +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '['WEATHER_UNITS', 'UNITS']').\n" = <Result SystemExit(2)>.output
+FAILED tests/test_options.py::test_missing_envvar_sequence[envvar3-'--units' (env var: 'WEATHER_UNITS', 'UNITS')] - assert "Error: Missing option '--units' (env var: 'WEATHER_UNITS', 'UNITS')." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '('WEATHER_UNITS', 'UNITS')').\n"
+ +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '('WEATHER_UNITS', 'UNITS')').\n" = <Result SystemExit(2)>.output
+FAILED tests/test_options.py::test_missing_envvar_sequence[envvar4-'--units'] - assert "Error: Missing option '--units'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '[]').\n"
+ +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '[]').\n" = <Result SystemExit(2)>.output
+FAILED tests/test_options.py::test_missing_envvar_sequence[-'--units'] - assert "Error: Missing option '--units'." in "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '').\n"
+ +  where "Usage: cli [OPTIONS]\nTry 'cli --help' for help.\n\nError: Missing option '--units' (env var: '').\n" = <Result SystemExit(2)>.output
+======================== 9 failed, 667 passed in 0.82s =========================

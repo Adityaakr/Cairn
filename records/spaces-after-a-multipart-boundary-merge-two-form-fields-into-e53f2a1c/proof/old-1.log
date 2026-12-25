@@ -1,0 +1,143 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+codspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)
+rootdir: /app
+configfile: pyproject.toml
+plugins: cov-7.1.0, timeout-2.4.0, codspeed-5.0.3
+collected 172 items
+
+tests/test_multipart.py ................................................ [ 27%]
+......................................................F................. [ 69%]
+F.....................FF............................                     [100%]
+
+=================================== FAILURES ===================================
+_ TestFormParser.test_feed_single_bytes__nameboundarypaddingtestbboundaryrnContentDispositionformdatanamearnrnfirstrnboundarytrnContentDispositionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond _
+
+self = <tests.test_multipart.TestFormParser testMethod=test_feed_single_bytes__nameboundarypaddingtestbboundaryrnContentDispo...tionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond>
+param = {'name': 'boundary_padding', 'test': b'------boundary\r\nContent-Disposition: form-data; name="a"\r\n\r\nfirst\r\n----...y', 'expected': [{'name': 'a', 'type': 'field', 'data': b'first'}, {'name': 'b', 'type': 'field', 'data': b'second'}]}}
+
+    @parametrize("param", [t for t in http_tests if t["name"] in single_byte_tests])
+    def test_feed_single_bytes(self, param: TestParams) -> None:
+        """
+        This test parses multipart bodies 1 byte at a time.
+        """
+        # Load test data.
+        test_file = param["name"] + ".http"
+        boundary = param["result"]["boundary"]
+        with open(os.path.join(http_tests_dir, test_file), "rb") as f:
+            test_data = f.read()
+    
+        # Create form parser.
+        self.make(boundary)
+    
+        # Write all bytes.
+        # NOTE: Can't simply do `for b in test_data`, since that gives
+        # an integer when iterating over a bytes object on Python 3.
+        i = 0
+        for x in range(len(test_data)):
+            b = test_data[x : x + 1]
+            i += self.f.write(b)
+    
+        self.f.finalize()
+    
+        # Assert we processed everything.
+        self.assertEqual(i, len(test_data))
+    
+        # Assert that the parser gave us the appropriate fields/files.
+        for e in param["result"]["expected"]:
+            # Get our type and name.
+            type = e["type"]
+            name = e["name"].encode("latin-1")
+    
+            if type == "field":
+>               self.assert_field(name, e["data"])
+
+tests/test_multipart.py:1139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multipart.py:1000: in assert_field
+    self.assertEqual(value, found.value)
+E   AssertionError: b'first' != b'first\r\n------boundary \t \r\nContent-Disposi[35 chars]cond'
+_ TestFormParser.test_http__nameboundarypaddingtestbboundaryrnContentDispositionformdatanamearnrnfirstrnboundarytrnContentDispositionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond _
+
+self = <tests.test_multipart.TestFormParser testMethod=test_http__nameboundarypaddingtestbboundaryrnContentDispositionformdat...tionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond>
+param = {'name': 'boundary_padding', 'test': b'------boundary\r\nContent-Disposition: form-data; name="a"\r\n\r\nfirst\r\n----...y', 'expected': [{'name': 'a', 'type': 'field', 'data': b'first'}, {'name': 'b', 'type': 'field', 'data': b'second'}]}}
+
+    @parametrize("param", http_tests)
+    def test_http(self, param: TestParams) -> None:
+        # Firstly, create our parser with the given boundary.
+        boundary = param["result"]["boundary"]
+        if isinstance(boundary, str):
+            boundary = boundary.encode("latin-1")
+        self.make(boundary)
+    
+        # Now, we feed the parser with data.
+        exc = None
+        try:
+            processed = self.f.write(param["test"])
+            self.f.finalize()
+        except MultipartParseError as err:
+            processed = 0
+            exc = err
+    
+        # print(repr(param))
+        # print("")
+        # print(repr(self.fields))
+        # print(repr(self.files))
+    
+        # Do we expect an error?
+        if "error" in param["result"]["expected"]:
+            self.assertIsNotNone(exc)
+            assert exc is not None
+            self.assertEqual(param["result"]["expected"]["error"], exc.offset)
+            return
+    
+        # No error!
+        self.assertEqual(processed, len(param["test"]), param["name"])
+    
+        # Assert that the parser gave us the appropriate fields/files.
+        for e in param["result"]["expected"]:
+            # Get our type and name.
+            type = e["type"]
+            name = e["name"].encode("latin-1")
+    
+            if type == "field":
+>               self.assert_field(name, e["data"])
+
+tests/test_multipart.py:1044: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_multipart.py:1000: in assert_field
+    self.assertEqual(value, found.value)
+E   AssertionError: b'first' != b'first\r\n------boundary \t \r\nContent-Disposi[35 chars]cond'
+_______ TestFormParser.test_multipart_boundary_padding_without_crlf__brx _______
+
+self = <tests.test_multipart.TestFormParser testMethod=test_multipart_boundary_padding_without_crlf__brx>
+rest = b'\rx'
+
+    @parametrize("rest", [b"x", b"\rx"])
+    def test_multipart_boundary_padding_without_crlf(self, rest: bytes) -> None:
+        self.make("poc")
+>       with self.assertRaisesRegex(MultipartParseError, "after boundary padding"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: MultipartParseError not raised
+
+tests/test_multipart.py:1364: AssertionError
+_______ TestFormParser.test_multipart_boundary_padding_without_crlf__bx ________
+
+self = <tests.test_multipart.TestFormParser testMethod=test_multipart_boundary_padding_without_crlf__bx>
+rest = b'x'
+
+    @parametrize("rest", [b"x", b"\rx"])
+    def test_multipart_boundary_padding_without_crlf(self, rest: bytes) -> None:
+        self.make("poc")
+>       with self.assertRaisesRegex(MultipartParseError, "after boundary padding"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: MultipartParseError not raised
+
+tests/test_multipart.py:1364: AssertionError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_multipart.py::TestFormParser::test_feed_single_bytes__nameboundarypaddingtestbboundaryrnContentDispositionformdatanamearnrnfirstrnboundarytrnContentDispositionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond - AssertionError: b'first' != b'first\r\n------boundary \t \r\nContent-Disposi[35 chars]cond'
+FAILED tests/test_multipart.py::TestFormParser::test_http__nameboundarypaddingtestbboundaryrnContentDispositionformdatanamearnrnfirstrnboundarytrnContentDispositionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond - AssertionError: b'first' != b'first\r\n------boundary \t \r\nContent-Disposi[35 chars]cond'
+FAILED tests/test_multipart.py::TestFormParser::test_multipart_boundary_padding_without_crlf__brx - AssertionError: MultipartParseError not raised
+FAILED tests/test_multipart.py::TestFormParser::test_multipart_boundary_padding_without_crlf__bx - AssertionError: MultipartParseError not raised
+======================== 4 failed, 168 passed in 3.30s =========================

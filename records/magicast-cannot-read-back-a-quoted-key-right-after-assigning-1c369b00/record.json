@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "magicast-cannot-read-back-a-quoted-key-right-after-assigning-1c369b00",
+  "title": "magicast cannot read back a quoted key right after assigning an object",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/magicast",
+    "commit": "82bb7bb8459ef4c57eccc425de5973741ab33696"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts",
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run test/object.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/object.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "undefined\n\n ❯ test/object.test.ts:257:24\n    255|     const alias = mod.exports.default.alias;\n    256|\n    257|     expect(alias[\"@\"]).toBe(\"./src\");\n       |                        ^\n    258|     expect(Object.keys(alias)).toEqual([\"@\"]);\n    259|     expect(\"@\" in alias).toBe(true);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  |src| test/object.test.ts > object > deep merges into quoted keys added by a previous merge\nError: Snapshot `object > deep merges into quoted keys added by a previous merge 1` mismatched\n\n- Expected\n+ Received\n\n  \"export default {\n    server: {\n      proxy: {\n        \"/api\": {\n          target: \"http://localhost:3000\",\n+       },\n+\n+       \"/api\": {\n          changeOrigin: true,\n        },\n      },\n    },\n  };\"\n\n ❯ test/object.test.ts:285:33\n    283|     });\n    284|\n    285|     expect(await generate(mod)).toMatchInlineSnapshot(`\n       |                                 ^\n    286|       \"export default {\n    287|         server: {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n  Snapshots  1 failed\n Test Files  1 failed (1)\n      Tests  2 failed | 13 passed (15)",
+  "change": {
+    "files": 1,
+    "additions": 1,
+    "deletions": 1,
+    "paths": [
+      "src/proxy/_utils.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:41:30.537Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1711,
+        "tests": {
+          "total": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1109,
+        "tests": {
+          "total": 15,
+          "passed": 13,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1169,
+        "tests": {
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1166,
+        "tests": {
+          "total": 15,
+          "passed": 13,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1957,
+        "tests": {
+          "total": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/magicast/commit/e5a2aa0f9144657ecc819c37b6b1c41a317e2557",
+    "harness": null
+  },
+  "tags": [
+    "magicast",
+    "ast",
+    "codegen"
+  ],
+  "created_at": "2026-12-25T00:19:03.904Z",
+  "window_until": null
+}

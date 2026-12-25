@@ -1,0 +1,144 @@
+{
+  "format": "cairn.record/1",
+  "id": "definition-lists-indented-by-one-to-three-spaces-are-read-as-4a88ed3a",
+  "title": "Definition lists indented by one to three spaces are read as paragraphs",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/lepture/mistune",
+    "commit": "d449488ce6baf5bcc386186cc01c40bf2afdc82c"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group test",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_def_list.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_def_list.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "[\n        {\n  -         'type': 'def_list',\n  +         'type': 'paragraph',\n            'children': [\n                {\n  -                 'type': 'def_list_head',\n  -                 'children': [\n  -                     {\n  -                         'type': 'text',\n  ? --------\n  +                 'type': 'text',\n  -                         'raw': 'Term',\n  ? --------\n  +                 'raw': 'Term',\n  -                     },\n  -                 ],\n                },\n                {\n  +                 'type': 'softbreak',\n  +             },\n  +             {\n  -                 'type': 'def_list_item',\n  ?                          ----------  ^\n  +                 'type': 'text',\n  ?                            ^^\n  -                 'children': [\n  -                     {\n  -                         'type': 'block_text',\n  -                         'children': [\n  -                             {\n  -                                 'type': 'text',\n  -                                 'raw': 'definition',\n  ? ----------------\n  +                 'raw': ': definition',\n  ?                         ++\n  -                             },\n  -                         ],\n  -                     },\n  -                 ],\n                },\n            ],\n        },\n    ]\n======================== 30 failed, 12 passed in 0.13s =========================",
+  "change": {
+    "files": 1,
+    "additions": 4,
+    "deletions": 4,
+    "paths": [
+      "src/mistune/plugins/def_list.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:25.529Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1031,
+        "tests": {
+          "total": 42,
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 863,
+        "tests": {
+          "total": 42,
+          "passed": 12,
+          "failed": 30,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 4,
+        "timed_out": false,
+        "duration_ms": 625,
+        "tests": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 980,
+        "tests": {
+          "total": 42,
+          "passed": 12,
+          "failed": 30,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 776,
+        "tests": {
+          "total": 42,
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/lepture/mistune/commit/18af19b4a318c7166175938ebc6e69dbde2d678d",
+    "harness": null
+  },
+  "tags": [
+    "mistune",
+    "markdown"
+  ],
+  "created_at": "2026-12-25T00:17:22.799Z",
+  "window_until": null
+}

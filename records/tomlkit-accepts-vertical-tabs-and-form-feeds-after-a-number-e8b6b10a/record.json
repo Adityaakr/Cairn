@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "tomlkit-accepts-vertical-tabs-and-form-feeds-after-a-number-e8b6b10a",
+  "title": "tomlkit accepts vertical tabs and form feeds after a number",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/python-poetry/tomlkit",
+    "commit": "cb65540be3e66635ed3b400cb49d9a866e49222e"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_parser.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_parser.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "def test_parser_rejects_non_toml_whitespace_after_numbers(doc: str) -> None:\n>       with pytest.raises(ParseError):\nE       Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\n\ntests/test_parser.py:392: Failed\n_____ test_parser_rejects_non_toml_whitespace_after_numbers[a={b=1\\x0c}\\n] _____\n\ndoc = 'a={b=1\\x0c}\\n'\n\n    @pytest.mark.parametrize(\n        \"doc\",\n        [\n            \"a=1\\x0b\\n\",\n            \"a=1.5\\x0c\\n\",\n            \"a=0x1\\x0b\\n\",\n            \"a=0b1\\x0b\\n\",\n            \"a=0o7\\x0c\\n\",\n            \"a=+1\\x0b\\n\",\n            \"a=-1.5\\x0c\\n\",\n            \"a=1\\x85\\n\",\n            \"a=1\\xa0\\n\",\n            \"a=1\\u2028\",\n            \"a=1\\u2029\",\n            \"a=1\\x0b\\nb=2\\n\",\n            \"a=[1\\x0b]\\n\",\n            \"a={b=1\\x0c}\\n\",\n        ],\n    )\n    def test_parser_rejects_non_toml_whitespace_after_numbers(doc: str) -> None:\n>       with pytest.raises(ParseError):\nE       Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\n\ntests/test_parser.py:392: Failed\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=1\\x0b\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=1.5\\x0c\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=0x1\\x0b\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=0b1\\x0b\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=0o7\\x0c\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=+1\\x0b\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=-1.5\\x0c\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=1\\x0b\\nb=2\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a=[1\\x0b]\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\nFAILED tests/test_parser.py::test_parser_rejects_non_toml_whitespace_after_numbers[a={b=1\\x0c}\\n] - Failed: DID NOT RAISE <class 'tomlkit.exceptions.ParseError'>\n======================== 10 failed, 107 passed in 0.10s ========================",
+  "change": {
+    "files": 1,
+    "additions": 4,
+    "deletions": 2,
+    "paths": [
+      "tomlkit/parser.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:35:08.944Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 584,
+        "tests": {
+          "total": 117,
+          "passed": 117,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 648,
+        "tests": {
+          "total": 117,
+          "passed": 107,
+          "failed": 10,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 675,
+        "tests": {
+          "total": 102,
+          "passed": 102,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 697,
+        "tests": {
+          "total": 117,
+          "passed": 107,
+          "failed": 10,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 534,
+        "tests": {
+          "total": 117,
+          "passed": 117,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/python-poetry/tomlkit/commit/759ca3f2ba252ae28fc4e653054e1921ac4cac83",
+    "harness": null
+  },
+  "tags": [
+    "tomlkit",
+    "toml",
+    "parser"
+  ],
+  "created_at": "2026-12-25T00:15:40.377Z",
+  "window_until": null
+}

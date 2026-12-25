@@ -1,0 +1,147 @@
+{
+  "format": "cairn.record/1",
+  "id": "spaces-after-a-multipart-boundary-merge-two-form-fields-into-e53f2a1c",
+  "title": "Spaces after a multipart boundary merge two form fields into one",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/Kludex/python-multipart",
+    "commit": "66e4fa49edd931ad1669674078844b1cbf2c0456"
+  },
+  "licence": "Apache-2.0",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_multipart.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_data/http/boundary_padding.http",
+      "tests/test_data/http/boundary_padding.yaml",
+      "tests/test_multipart.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "for e in param[\"result\"][\"expected\"]:\n            # Get our type and name.\n            type = e[\"type\"]\n            name = e[\"name\"].encode(\"latin-1\")\n\n            if type == \"field\":\n>               self.assert_field(name, e[\"data\"])\n\ntests/test_multipart.py:1044:\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\ntests/test_multipart.py:1000: in assert_field\n    self.assertEqual(value, found.value)\nE   AssertionError: b'first' != b'first\\r\\n------boundary \\t \\r\\nContent-Disposi[35 chars]cond'\n_______ TestFormParser.test_multipart_boundary_padding_without_crlf__brx _______\n\nself = <tests.test_multipart.TestFormParser testMethod=test_multipart_boundary_padding_without_crlf__brx>\nrest = b'\\rx'\n\n    @parametrize(\"rest\", [b\"x\", b\"\\rx\"])\n    def test_multipart_boundary_padding_without_crlf(self, rest: bytes) -> None:\n        self.make(\"poc\")\n>       with self.assertRaisesRegex(MultipartParseError, \"after boundary padding\"):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AssertionError: MultipartParseError not raised\n\ntests/test_multipart.py:1364: AssertionError\n_______ TestFormParser.test_multipart_boundary_padding_without_crlf__bx ________\n\nself = <tests.test_multipart.TestFormParser testMethod=test_multipart_boundary_padding_without_crlf__bx>\nrest = b'x'\n\n    @parametrize(\"rest\", [b\"x\", b\"\\rx\"])\n    def test_multipart_boundary_padding_without_crlf(self, rest: bytes) -> None:\n        self.make(\"poc\")\n>       with self.assertRaisesRegex(MultipartParseError, \"after boundary padding\"):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AssertionError: MultipartParseError not raised\n\ntests/test_multipart.py:1364: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_multipart.py::TestFormParser::test_feed_single_bytes__nameboundarypaddingtestbboundaryrnContentDispositionformdatanamearnrnfirstrnboundarytrnContentDispositionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond - AssertionError: b'first' != b'first\\r\\n------boundary \\t \\r\\nContent-Disposi[35 chars]cond'\nFAILED tests/test_multipart.py::TestFormParser::test_http__nameboundarypaddingtestbboundaryrnContentDispositionformdatanamearnrnfirstrnboundarytrnContentDispositionformdatanamebrnrnsecondrnboundaryrnresultboundaryboundaryexpectednameatypefielddatabfirstnamebtypefielddatabsecond - AssertionError: b'first' != b'first\\r\\n------boundary \\t \\r\\nContent-Disposi[35 chars]cond'\nFAILED tests/test_multipart.py::TestFormParser::test_multipart_boundary_padding_without_crlf__brx - AssertionError: MultipartParseError not raised\nFAILED tests/test_multipart.py::TestFormParser::test_multipart_boundary_padding_without_crlf__bx - AssertionError: MultipartParseError not raised\n======================== 4 failed, 168 passed in 3.30s =========================",
+  "change": {
+    "files": 1,
+    "additions": 24,
+    "deletions": 0,
+    "paths": [
+      "python_multipart/multipart.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:33:34.968Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 5734,
+        "tests": {
+          "total": 172,
+          "passed": 172,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 4390,
+        "tests": {
+          "total": 172,
+          "passed": 168,
+          "failed": 4,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2439,
+        "tests": {
+          "total": 168,
+          "passed": 168,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 4167,
+        "tests": {
+          "total": 172,
+          "passed": 168,
+          "failed": 4,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2599,
+        "tests": {
+          "total": 172,
+          "passed": 172,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/python-multipart/commit/17334ce86f735935be953d0c0ee40930dd7e26ea",
+    "harness": null
+  },
+  "tags": [
+    "python-multipart",
+    "http",
+    "parser"
+  ],
+  "created_at": "2026-12-25T00:17:22.483Z",
+  "window_until": null
+}

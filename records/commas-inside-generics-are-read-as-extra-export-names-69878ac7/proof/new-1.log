@@ -1,0 +1,11 @@
+
+ RUN  v4.1.0 /app
+
+ ✓ test/exports.test.ts (60 tests) 19ms
+
+ Test Files  1 passed (1)
+      Tests  60 passed (60)
+   Start at  00:40:25
+   Duration  158ms (transform 45ms, setup 0ms, import 70ms, tests 19ms, environment 0ms)
+
+JSON report written to /out/report

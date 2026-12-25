@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "very-small-floats-become-1e-05-in-urls-that-the-route-cannot-d96a345b",
+  "title": "Very small floats become /1e-05 in URLs that the route cannot match",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/pallets/werkzeug",
+    "commit": "b97e13cc74d8a45dca260d4037edd7d1f5094042"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group tests",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_routing.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.0.2, pluggy-1.6.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: timeout-2.4.0\ncollected 148 items\n\ntests/test_routing.py ......................F........................... [ 33%]\n........................................................................ [ 82%]\n..........................                                               [100%]\n\n=================================== FAILURES ===================================\n___________________________ test_float_no_scientific ___________________________\n\n    def test_float_no_scientific():\n        map = r.Map([r.Rule(\"/<float:v>\", endpoint=\"a\")])\n        adapter = map.bind(\"test.example\")\n>       assert \"e\" not in adapter.build(\"a\", {\"v\": 0.00001})\nE       AssertionError: assert 'e' not in '/1e-05'\nE\nE         'e' is contained here:\nE           /1e-05\nE         ?   +\n\ntests/test_routing.py:493: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_routing.py::test_float_no_scientific - AssertionError: assert 'e' not in '/1e-05'\n\n  'e' is contained here:\n    /1e-05\n  ?   +\n======================== 1 failed, 147 passed in 1.65s =========================",
+  "change": {
+    "files": 2,
+    "additions": 8,
+    "deletions": 0,
+    "paths": [
+      "CHANGES.rst",
+      "src/werkzeug/routing/converters.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:34:55.410Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2016,
+        "tests": {
+          "total": 148,
+          "passed": 148,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2174,
+        "tests": {
+          "total": 148,
+          "passed": 147,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1760,
+        "tests": {
+          "total": 147,
+          "passed": 147,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1784,
+        "tests": {
+          "total": 148,
+          "passed": 147,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1657,
+        "tests": {
+          "total": 148,
+          "passed": 148,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/werkzeug/commit/f88164a271dd3e86a3241389ddc5c53eca4b9e4a",
+    "harness": null
+  },
+  "tags": [
+    "werkzeug",
+    "routing"
+  ],
+  "created_at": "2026-12-25T00:19:04.341Z",
+  "window_until": null
+}

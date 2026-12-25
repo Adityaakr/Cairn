@@ -1,0 +1,15 @@
+diff --git a/src/marshmallow/fields.py b/src/marshmallow/fields.py
+index 4149a25e113b88ad658ec2b0c3f34a5391286da3..52af41d72acb1c81e51dd06a2b27ebf6d2aefba3 100644
+--- a/src/marshmallow/fields.py
++++ b/src/marshmallow/fields.py
+@@ -710,7 +710,9 @@ class Pluck(Nested):
+     @property
+     def _field_data_key(self) -> str:
+         only_field = self.schema.fields[self.field_name]
+-        return only_field.data_key or self.field_name
++        return (
++            only_field.data_key if only_field.data_key is not None else self.field_name
++        )
+ 
+     def _serialize(self, nested_obj, attr, obj, **kwargs):
+         ret = super()._serialize(nested_obj, attr, obj, **kwargs)
