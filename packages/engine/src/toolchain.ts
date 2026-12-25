@@ -324,6 +324,8 @@ export function commandEnv(tools: Toolchain, layout: Layout): Record<string, str
     npm_config_update_notifier: "false",
     npm_config_fund: "false",
     npm_config_audit: "false",
+    // Runs share a cache. One waits for another's download as long as an install may take, and is not turned down for it.
+    UV_LOCK_TIMEOUT: String(INSTALL_TIMEOUT_MS / 1000),
     YARN_CACHE_FOLDER: join(layout.cache, "yarn"),
     YARN_ENABLE_TELEMETRY: "0",
     YARN_ENABLE_GLOBAL_CACHE: "false",
