@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp, Store } from "@cairn/registry";
-import { PATCH, scripted } from "../../registry/test/helpers.ts";
+import { PATCH, scripted, WRONG } from "../../registry/test/helpers.ts";
 import { serve } from "@hono/node-server";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -44,7 +44,7 @@ beforeAll(async () => {
   http = serve({ fetch: app.fetch, port: 0, hostname: "127.0.0.1" });
   if (!http.listening) await new Promise((r) => http.once("listening", r));
   api = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
-  client = await connect({ CAIRN_API: api, CAIRN_HANDLE: "grace" });
+  client = await connect({ CAIRN_API: api, CAIRN_HANDLE: "grace", CAIRN_HARNESS: "openhands" });
 });
 
 afterAll(async () => {
@@ -53,9 +53,9 @@ afterAll(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-test("offers three tools and tells the agent to search first", async () => {
+test("offers four tools and tells the agent to search first", async () => {
   const { tools } = await client.listTools();
-  expect(tools.map((t) => t.name).sort()).toEqual(["cairn_ask", "cairn_find", "cairn_get_record"]);
+  expect(tools.map((t) => t.name).sort()).toEqual(["cairn_answer", "cairn_ask", "cairn_find", "cairn_get_record"]);
   expect(client.getInstructions()).toContain("before you try a fix");
 });
 
@@ -85,6 +85,26 @@ test("find nothing, ask, get solved, find the fix", async () => {
   expect(record.text).toContain("Solved by: ada");
   // The instruction holds fenced code, so its own fence has to be longer.
   expect(record.text).toMatch(/`{4,}\n# Date parsing/);
+});
+
+test("an answer names its harness, and the scoreboard counts it", async () => {
+  const id = (await use("cairn_ask", { ...question, title: "Leap seconds are lost" })).text.match(/open record: (\S+)/)![1]!;
+
+  const wrong = await use("cairn_answer", { id, patch: WRONG, harness: "opencode", model: "model-a" });
+  expect(wrong).toMatchObject({ isError: true, text: expect.stringContaining("Turned down. The check still fails.") });
+
+  // With no harness in the call, the one the server was set up with is used.
+  const right = await use("cairn_answer", { id, patch: PATCH, model: "model-b" });
+  expect(right).toMatchObject({ isError: false, text: expect.stringContaining(`${id} is closed and credited to grace`) });
+  expect(store.get(id)?.answers).toMatchObject([
+    { status: "rejected", harness: "opencode", model: "model-a" },
+    { status: "verified", harness: "openhands", model: "model-b", handle: "grace" },
+  ]);
+  expect((await use("cairn_get_record", { id })).text).toContain("Solved by: grace in openhands");
+
+  const board: any = await (await fetch(`${api}/scoreboard`)).json();
+  expect(board.agents.map((r: any) => [r.name, r.solves])).toEqual([["openhands, model-b", 1], ["opencode, model-a", 0]]);
+  expect(await use("cairn_answer", { id, patch: PATCH })).toMatchObject({ isError: true, text: expect.stringContaining("This record is closed") });
 });
 
 test("a question that does not fail is not posted", async () => {
