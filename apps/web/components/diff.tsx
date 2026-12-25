@@ -19,7 +19,7 @@ const cls = (l: DiffLine) => (l.type === "context" ? "" : l.type);
 
 function Unified({ file, tokens }: { file: DiffFile; tokens: Token[][][] }) {
   return (
-    <table className="dt">
+    <table role="presentation" className="dt">
       {file.hunks.map((h, hi) => (
         <tbody key={`${h.oldStart}-${h.newStart}`}>
           <tr className="hh">
@@ -47,7 +47,7 @@ function Unified({ file, tokens }: { file: DiffFile; tokens: Token[][][] }) {
 
 function Split({ file, tokens }: { file: DiffFile; tokens: Token[][][] }) {
   return (
-    <table className="dt two">
+    <table role="presentation" className="dt two">
       <colgroup>
         <col style={{ width: "3.1rem" }} />
         <col style={{ width: "1.3rem" }} />
