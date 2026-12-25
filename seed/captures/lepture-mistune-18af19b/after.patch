@@ -1,0 +1,91 @@
+diff --git a/src/mistune/plugins/def_list.py b/src/mistune/plugins/def_list.py
+index e0d8e87..90e5701 100644
+--- a/src/mistune/plugins/def_list.py
++++ b/src/mistune/plugins/def_list.py
+@@ -12,9 +12,9 @@ __all__ = ["def_list"]
+ 
+ # https://michelf.ca/projects/php-markdown/extra/#def-list
+ 
+-DEF_PATTERN = r"^:[ \t]+.*(?:\n|$)"
+-DD_START_RE = re.compile(r"^:[ \t]+", re.M)
+-DD_MARKER_RE = re.compile(r"^:[ \t]")
++DEF_PATTERN = r"^ {0,3}:[ \t]+.*(?:\n|$)"
++DD_START_RE = re.compile(r"^ {0,3}:[ \t]+", re.M)
++DD_MARKER_RE = re.compile(r"^ {0,3}:[ \t]")
+ TRIM_RE = re.compile(r"^ {0,4}", re.M)
+ HAS_BLANK_LINE_RE = re.compile(r"\n[ \t]*\n$")
+ 
+@@ -106,7 +106,7 @@ def _collect_definitions(src: str, pos: int, max_pos: int, loose: bool) -> Tuple
+         start = pos
+         pos += len(line)
+         pos = _scan_definition_tail(src, pos, max_pos)
+-        # drop the ':' marker plus its trailing space or tab; a tab here would
++        # drop marker indentation and ':' plus its trailing space or tab; a tab here would
+         # otherwise survive TRIM_RE (spaces only) and make the line a code block
+         text = DD_MARKER_RE.sub("  ", src[start:pos], count=1)
+         definitions.append((text, loose))
+diff --git a/tests/test_def_list.py b/tests/test_def_list.py
+new file mode 100644
+index 0000000..728aedb
+--- /dev/null
++++ b/tests/test_def_list.py
+@@ -0,0 +1,59 @@
++import pytest
++
++from mistune import create_markdown
++
++
++@pytest.fixture(params=[False, True], ids=["plain", "speedup"])
++def md(request):
++    plugins = ["def_list", "speedup"] if request.param else ["def_list"]
++    return create_markdown(plugins=plugins)
++
++
++@pytest.mark.parametrize("indent", range(4))
++@pytest.mark.parametrize("separator", [" ", "\t"], ids=["space", "tab"])
++@pytest.mark.parametrize("loose", [False, True], ids=["tight", "loose"])
++def test_definition_marker_indentation(md, indent, separator, loose):
++    source = "Term\n" + ("\n" if loose else "") + " " * indent + ":" + separator + "definition\n"
++    definition = "<p>definition</p>\n" if loose else "definition"
++    assert md(source) == "<dl>\n<dt>Term</dt>\n<dd>" + definition + "</dd>\n</dl>\n"
++
++
++def test_successive_definition_markers_with_different_indentation(md):
++    source = "Term\n: first\n : second\n  : third\n   : fourth\n"
++    assert md(source) == (
++        "<dl>\n<dt>Term</dt>\n<dd>first</dd>\n<dd>second</dd>\n<dd>third</dd>\n<dd>fourth</dd>\n</dl>\n"
++    )
++
++
++def test_indented_definition_preserves_continuation_blocks(md):
++    source = "Term\n   : definition\n    continuation\n\n        code\n\nparagraph\n"
++    assert md(source) == (
++        "<dl>\n<dt>Term</dt>\n<dd><p>definition\ncontinuation</p>\n"
++        "<pre><code>code</code></pre>\n</dd>\n</dl>\n<p>paragraph</p>\n"
++    )
++
++
++def test_four_space_indented_colon_is_not_a_definition_marker(md):
++    assert md("Term\n    : definition\n") == "<p>Term\n: definition</p>\n"
++
++
++def test_indented_marker_requires_a_term(md):
++    assert md("   : orphan\n") == "<p>: orphan</p>\n"
++
++
++@pytest.mark.parametrize("speedup", [False, True])
++def test_indented_definition_ast(speedup):
++    plugins = ["def_list", "speedup"] if speedup else ["def_list"]
++    md = create_markdown(renderer=None, plugins=plugins)
++    assert md("Term\n   : definition\n") == [
++        {
++            "type": "def_list",
++            "children": [
++                {"type": "def_list_head", "children": [{"type": "text", "raw": "Term"}]},
++                {
++                    "type": "def_list_item",
++                    "children": [{"type": "block_text", "children": [{"type": "text", "raw": "definition"}]}],
++                },
++            ],
++        }
++    ]

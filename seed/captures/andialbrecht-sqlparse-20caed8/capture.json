@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "The sqlparse CLI empties the file when formatting fails",
+  "problem": "With `--in-place` or `--outfile`, the CLI opens the target for writing before it formats. If formatting raises an error, the file has already been truncated.",
+  "repo": {
+    "url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "3512a9d86912720ae67181ad2e9fd9cc28a73408"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --all-extras --group dev"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_cli.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/andialbrecht/sqlparse/commit/20caed831605ec341ed670302f6b0f17685f156d"
+  },
+  "tags": [
+    "sqlparse",
+    "cli",
+    "data-loss"
+  ],
+  "created_at": "2026-12-25T00:17:22.235Z",
+  "window": false
+}

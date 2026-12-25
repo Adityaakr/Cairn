@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "tzDate() uses the wrong offset around daylight saving changes",
+  "problem": "The offset is looked up at the same clock time on the device, not at the target moment in the target zone. Dates near a clock change come out an hour off.",
+  "repo": {
+    "url": "https://github.com/formkit/tempo",
+    "commit": "f594633b9e266db6a8a46744a6bf4ee2fb9c283b"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run src/__tests__/tzDate.spec.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/formkit/tempo/commit/c450222c7d707dc9b6896ccba162cd3b36f403cc"
+  },
+  "tags": [
+    "tempo",
+    "dates",
+    "timezones"
+  ],
+  "created_at": "2026-12-25T00:17:22.701Z",
+  "window": false
+}

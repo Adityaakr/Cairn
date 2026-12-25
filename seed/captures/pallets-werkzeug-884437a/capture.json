@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "url_for builds an absolute URL when a relative one was asked for",
+  "problem": "With neither subdomain nor host matching turned on, the condition that allows a relative URL can never be true, so `build()` returns `http://app.test/` instead of `/`.",
+  "repo": {
+    "url": "https://github.com/pallets/werkzeug",
+    "commit": "1b00618e787f40dfb21eba29caf8f8be7c8e1d93"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --all-extras --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/pallets/werkzeug/commit/884437aef93e543ebaff3b9cdbe857ee47e7e00c"
+  },
+  "tags": [
+    "werkzeug",
+    "routing",
+    "url"
+  ],
+  "created_at": "2026-12-25T00:17:23.008Z",
+  "window": false
+}

@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Hono types a callable Standard Schema by the wrong side",
+  "problem": "The upstream change corrects a type, and its test file is part of the normal test run. That run does not look at types, so it is green with and without the change.",
+  "repo": {
+    "url": "https://github.com/honojs/hono",
+    "commit": "caa9271f1c0ac06aa02517bb7ddc7bfc51e57a52"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run src/helper/handler/define-handler.test.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/honojs/hono/commit/ac84656ccbf603b2adf73c1ac708dea9e715541a"
+  },
+  "tags": [
+    "hono",
+    "typescript",
+    "standard-schema"
+  ],
+  "created_at": "2026-12-25T00:17:22.980Z",
+  "window": false
+}

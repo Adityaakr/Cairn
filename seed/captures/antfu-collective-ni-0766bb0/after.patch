@@ -1,0 +1,232 @@
+diff --git a/src/catalog/bun.ts b/src/catalog/bun.ts
+index 32a2af5..487e802 100644
+--- a/src/catalog/bun.ts
++++ b/src/catalog/bun.ts
+@@ -1,7 +1,7 @@
+ import type { CatalogConfig, CatalogInfo, CatalogProvider } from './types'
+ import fs from 'node:fs'
+ import path from 'node:path'
+-import { detectIndent } from './package-json'
++import { formatPackageJson } from './package-json'
+ 
+ interface BunWorkspacesField {
+   packages?: string[]
+@@ -113,7 +113,6 @@ export const bunCatalogProvider: CatalogProvider = {
+ 
+   async addPackage(config: CatalogConfig, catalogName: string, pkgName: string, version: string): Promise<void> {
+     const content = fs.readFileSync(config.filePath, 'utf-8')
+-    const indent = detectIndent(content)
+     const json: BunPackageJson = JSON.parse(content)
+ 
+     const workspaces = getWorkspacesField(json)
+@@ -128,7 +127,7 @@ export const bunCatalogProvider: CatalogProvider = {
+       target.catalogs[catalogName] = { ...(target.catalogs[catalogName] ?? {}), [pkgName]: version }
+     }
+ 
+-    fs.writeFileSync(config.filePath, `${JSON.stringify(json, null, indent)}\n`)
++    fs.writeFileSync(config.filePath, formatPackageJson(json, content))
+ 
+     // Update the in-memory config
+     const existing = config.catalogs.find(c => c.name === catalogName)
+diff --git a/src/catalog/package-json.ts b/src/catalog/package-json.ts
+index 2a1e573..12564a7 100644
+--- a/src/catalog/package-json.ts
++++ b/src/catalog/package-json.ts
+@@ -1,10 +1,16 @@
+ import fs from 'node:fs'
+ 
+ export function detectIndent(content: string): string {
+-  const match = content.match(/^(\s+)"/m)
++  const match = content.match(/^([ \t]+)"/m)
+   return match?.[1] ?? '  '
+ }
+ 
++export function formatPackageJson(data: unknown, originalContent: string): string {
++  const indent = detectIndent(originalContent)
++  const serialized = `${JSON.stringify(data, null, indent)}\n`
++  return originalContent.includes('\r\n') ? serialized.replaceAll('\n', '\r\n') : serialized
++}
++
+ export type DepType = 'dependencies' | 'devDependencies' | 'peerDependencies'
+ 
+ export function updatePackageJsonCatalogRefs(
+@@ -13,7 +19,6 @@ export function updatePackageJsonCatalogRefs(
+   depType: DepType,
+ ): void {
+   const content = fs.readFileSync(pkgJsonPath, 'utf-8')
+-  const indent = detectIndent(content)
+   const data = JSON.parse(content)
+ 
+   if (!data[depType])
+@@ -29,5 +34,5 @@ export function updatePackageJsonCatalogRefs(
+   }
+   data[depType] = sorted
+ 
+-  fs.writeFileSync(pkgJsonPath, `${JSON.stringify(data, null, indent)}\n`)
++  fs.writeFileSync(pkgJsonPath, formatPackageJson(data, content))
+ }
+diff --git a/test/programmatic/catalog.spec.ts b/test/programmatic/catalog.spec.ts
+index 3376d07..c454340 100644
+--- a/test/programmatic/catalog.spec.ts
++++ b/test/programmatic/catalog.spec.ts
+@@ -154,6 +154,23 @@ describe('catalog handler - default catalog only', () => {
+     const pkg = readJson(path.join(cwd, 'package.json'))
+     expect(pkg.dependencies.lodash).toBe('catalog:')
+   })
++
++  it('preserves CRLF line endings and indentation in package.json, #376', async () => {
++    const cwd = await createTempDir('pnpm-default-only')
++    const pkgPath = path.join(cwd, 'package.json')
++    const raw = fs.readFileSync(pkgPath, 'utf-8').replace(/\r?\n/g, '\r\n')
++    fs.writeFileSync(pkgPath, raw)
++
++    const { handleCatalogInstall } = await import('../../src/catalog/handler')
++    const result = await handleCatalogInstall('pnpm', ['-D', 'react'], { cwd, programmatic: true })
++
++    expect(result).toBeDefined()
++    const updated = fs.readFileSync(pkgPath, 'utf-8')
++    expect(updated).not.toMatch(/\r\n\r\n|\n\n/)
++    expect(updated).toContain('\r\n')
++    expect(updated).not.toMatch(/(?<!\r)\n/)
++    expect(JSON.parse(updated).devDependencies.react).toBe('catalog:')
++  })
+ })
+ 
+ describe('catalog handler - skip conditions', () => {
+@@ -313,6 +330,25 @@ describe('catalog handler - bun default catalog only', () => {
+     const pkg = readJson(path.join(cwd, 'package.json'))
+     expect(pkg.dependencies.lodash).toBe('catalog:')
+   })
++
++  it('preserves CRLF line endings and indentation when updating bun catalog in package.json', async () => {
++    const cwd = await createTempDir('bun-default-only')
++    const pkgPath = path.join(cwd, 'package.json')
++    const raw = fs.readFileSync(pkgPath, 'utf-8').replace(/\r?\n/g, '\r\n')
++    fs.writeFileSync(pkgPath, raw)
++
++    const { handleCatalogInstall } = await import('../../src/catalog/handler')
++    const result = await handleCatalogInstall('bun', ['lodash'], { cwd, programmatic: true })
++
++    expect(result).toBeDefined()
++    const updated = fs.readFileSync(pkgPath, 'utf-8')
++    expect(updated).not.toMatch(/\r\n\r\n|\n\n/)
++    expect(updated).toContain('\r\n')
++    expect(updated).not.toMatch(/(?<!\r)\n/)
++    const parsed = JSON.parse(updated)
++    expect(parsed.workspaces.catalog.lodash).toBe('^1.0.0')
++    expect(parsed.dependencies.lodash).toBe('catalog:')
++  })
+ })
+ 
+ describe('catalog handler - bun top-level catalog fields', () => {
+diff --git a/test/programmatic/package-json.spec.ts b/test/programmatic/package-json.spec.ts
+index 6d258eb..ef9601c 100644
+--- a/test/programmatic/package-json.spec.ts
++++ b/test/programmatic/package-json.spec.ts
+@@ -2,7 +2,7 @@ import fs from 'node:fs'
+ import { tmpdir } from 'node:os'
+ import path from 'node:path'
+ import { describe, expect, it } from 'vitest'
+-import { updatePackageJsonCatalogRefs } from '../../src/catalog/package-json'
++import { detectIndent, updatePackageJsonCatalogRefs } from '../../src/catalog/package-json'
+ 
+ function createTempPkgJson(content: Record<string, unknown>): string {
+   const dir = fs.mkdtempSync(path.join(tmpdir(), 'ni-pkg-json-'))
+@@ -67,3 +67,97 @@ describe('updatePackageJsonCatalogRefs - alphabetical sorting', () => {
+     expect(Object.keys(pkg.scripts)).toEqual(['build', 'dev', 'test'])
+   })
+ })
++
++describe('detectIndent', () => {
++  it('ignores line breaks on CRLF files and leading blank lines', () => {
++    expect(detectIndent('{\r\n  "name": "test"\r\n}\r\n')).toBe('  ')
++    expect(detectIndent('{\r\n    "name": "test"\r\n}\r\n')).toBe('    ')
++    expect(detectIndent('{\r\n\t"name": "test"\r\n}\r\n')).toBe('\t')
++    expect(detectIndent('{\n\n  "name": "test"\n}\n')).toBe('  ')
++    expect(detectIndent('{\r\n  \r\n  "name": "test"\r\n}\r\n')).toBe('  ')
++  })
++
++  it('falls back to two spaces for single-line JSON', () => {
++    expect(detectIndent('{"name":"test"}')).toBe('  ')
++  })
++})
++
++describe('updatePackageJsonCatalogRefs - formatting preservation', () => {
++  it('does not insert extra blank lines and preserves CRLF line endings', () => {
++    const dir = fs.mkdtempSync(path.join(tmpdir(), 'ni-pkg-json-crlf-'))
++    const filePath = path.join(dir, 'package.json')
++    const initial = [
++      '{',
++      '  "name": "test",',
++      '  "version": "1.0.0"',
++      '}',
++      '',
++    ].join('\r\n')
++    fs.writeFileSync(filePath, initial)
++
++    updatePackageJsonCatalogRefs(filePath, [
++      { name: 'is-number', catalogRef: 'catalog:' },
++    ], 'devDependencies')
++
++    const updated = fs.readFileSync(filePath, 'utf-8')
++    expect(updated).toBe([
++      '{',
++      '  "name": "test",',
++      '  "version": "1.0.0",',
++      '  "devDependencies": {',
++      '    "is-number": "catalog:"',
++      '  }',
++      '}',
++      '',
++    ].join('\r\n'))
++  })
++
++  it('preserves 4-space and tab indentation on CRLF files without blank lines', () => {
++    for (const indent of ['    ', '\t']) {
++      const dir = fs.mkdtempSync(path.join(tmpdir(), 'ni-pkg-json-indent-'))
++      const filePath = path.join(dir, 'package.json')
++      const initial = [
++        '{',
++        `${indent}"name": "test"`,
++        '}',
++        '',
++      ].join('\r\n')
++      fs.writeFileSync(filePath, initial)
++
++      updatePackageJsonCatalogRefs(filePath, [
++        { name: 'is-number', catalogRef: 'catalog:' },
++      ], 'devDependencies')
++
++      const updated = fs.readFileSync(filePath, 'utf-8')
++      expect(updated).toBe([
++        '{',
++        `${indent}"name": "test",`,
++        `${indent}"devDependencies": {`,
++        `${indent}${indent}"is-number": "catalog:"`,
++        `${indent}}`,
++        '}',
++        '',
++      ].join('\r\n'))
++    }
++  })
++
++  it('keeps LF line endings on LF files', () => {
++    const filePath = createTempPkgJson({ name: 'test' })
++
++    updatePackageJsonCatalogRefs(filePath, [
++      { name: 'is-number', catalogRef: 'catalog:' },
++    ], 'dependencies')
++
++    const updated = fs.readFileSync(filePath, 'utf-8')
++    expect(updated).not.toContain('\r\n')
++    expect(updated).toBe([
++      '{',
++      '  "name": "test",',
++      '  "dependencies": {',
++      '    "is-number": "catalog:"',
++      '  }',
++      '}',
++      '',
++    ].join('\n'))
++  })
++})

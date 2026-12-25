@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "A marshmallow Pluck field ignores an empty data_key",
+  "problem": "`Pluck` reads `data_key or field_name`, so an empty string, which is a valid key, falls back to the field name and loading fails with `Unknown field.`",
+  "repo": {
+    "url": "https://github.com/marshmallow-code/marshmallow",
+    "commit": "d08471b17880c62b789971ada638707a11d3f8d4"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_fields.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/marshmallow-code/marshmallow/commit/5761beab3985d654d712f9326e08bfb2e2ec9c4c"
+  },
+  "tags": [
+    "marshmallow",
+    "validation"
+  ],
+  "created_at": "2026-12-25T00:17:22.824Z",
+  "window": false
+}

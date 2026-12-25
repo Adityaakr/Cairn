@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "attrs turns a forward-referenced ClassVar into a field",
+  "problem": "`ForwardRef('ClassVar[str]')` is not recognised as a class variable, because only plain strings and real annotations are checked.",
+  "repo": {
+    "url": "https://github.com/python-attrs/attrs",
+    "commit": "6851ab593cd25f3c14393e9355d57d22bec2a074"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_annotations.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/python-attrs/attrs/commit/97f8d175656bc03c373a1c9038048a4d312c307c"
+  },
+  "tags": [
+    "attrs",
+    "typing",
+    "annotations"
+  ],
+  "created_at": "2026-12-25T00:17:22.915Z",
+  "window": false
+}

@@ -1,0 +1,38 @@
+diff --git a/starlette/routing.py b/starlette/routing.py
+index cfcda04..c878679 100644
+--- a/starlette/routing.py
++++ b/starlette/routing.py
+@@ -279,7 +279,7 @@ class Route(BaseRoute):
+ 
+     async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
+         if self.methods and scope["method"] not in self.methods:
+-            headers = {"Allow": ", ".join(self.methods)}
++            headers = {"Allow": ", ".join(sorted(self.methods))}
+             if "app" in scope:
+                 raise HTTPException(status_code=405, headers=headers)
+             else:
+diff --git a/tests/test_routing.py b/tests/test_routing.py
+index d6694f5..e1fec5e 100644
+--- a/tests/test_routing.py
++++ b/tests/test_routing.py
+@@ -190,7 +190,7 @@ def test_router(client: TestClient) -> None:
+     response = client.post("/")
+     assert response.status_code == 405
+     assert response.text == "Method Not Allowed"
+-    assert set(response.headers["allow"].split(", ")) == {"HEAD", "GET"}
++    assert response.headers["allow"] == "GET, HEAD"
+ 
+     response = client.get("/foo")
+     assert response.status_code == 404
+@@ -1264,3 +1264,11 @@ def test_host_routing_is_case_insensitive(test_client_factory: TestClientFactory
+     response = test_client_factory(router).get("/", headers={"host": "Sub.example.ORG"})
+     assert response.status_code == 200
+     assert response.text == "sub"
++
++
++def test_route_405_allow_header_is_sorted(test_client_factory: TestClientFactory) -> None:
++    app = Starlette(routes=[Route("/", homepage, methods=["POST", "GET", "DELETE"])])
++    client = test_client_factory(app)
++    response = client.put("/")
++    assert response.status_code == 405
++    assert response.headers["allow"] == "DELETE, GET, HEAD, POST"

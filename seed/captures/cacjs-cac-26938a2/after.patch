@@ -1,0 +1,46 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index eb7fe98..099642e 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -136,7 +136,9 @@ export function setByType(
+   transforms: { [k: string]: any },
+ ): void {
+   for (const [key, transform] of Object.entries(transforms)) {
+-    if (transform.shouldTransform) {
++    // Only transform options that actually have a value,
++    // otherwise an omitted option would become `[undefined]`
++    if (transform.shouldTransform && key in obj) {
+       obj[key] = [obj[key]].flat()
+ 
+       if (typeof transform.transformFunction === 'function') {
+diff --git a/tests/index.test.ts b/tests/index.test.ts
+index d49c0a4..36014bb 100644
+--- a/tests/index.test.ts
++++ b/tests/index.test.ts
+@@ -134,6 +134,26 @@ test('array types without transformFunction', () => {
+   expect(options3.externals).toEqual([{ env: ['foo', 'bar'] }])
+ })
+ 
++test('array types are left absent when the option is omitted', () => {
++  const cli = cac()
++
++  cli
++    .option('--type <type>', 'Choose a project type', { default: 'node' })
++    .option('--externals <external>', 'Add externals', { type: [] })
++
++  const { options: options1 } = cli.parse(`node bin`.split(' '))
++  expect(options1).not.toHaveProperty('externals')
++
++  // An unrelated option must not materialize the omitted array option
++  const { options: options2 } = cli.parse(`node bin --type node`.split(' '))
++  expect(options2).not.toHaveProperty('externals')
++
++  const { options: options3 } = cli.parse(
++    `node bin --type node --externals foo`.split(' '),
++  )
++  expect(options3.externals).toEqual(['foo'])
++})
++
+ test('array types with transformFunction', () => {
+   const cli = cac()
+ 

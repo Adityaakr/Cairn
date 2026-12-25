@@ -1,0 +1,42 @@
+diff --git a/src/marshmallow/fields.py b/src/marshmallow/fields.py
+index 4149a25..52af41d 100644
+--- a/src/marshmallow/fields.py
++++ b/src/marshmallow/fields.py
+@@ -710,7 +710,9 @@ class Pluck(Nested):
+     @property
+     def _field_data_key(self) -> str:
+         only_field = self.schema.fields[self.field_name]
+-        return only_field.data_key or self.field_name
++        return (
++            only_field.data_key if only_field.data_key is not None else self.field_name
++        )
+ 
+     def _serialize(self, nested_obj, attr, obj, **kwargs):
+         ret = super()._serialize(nested_obj, attr, obj, **kwargs)
+diff --git a/tests/test_fields.py b/tests/test_fields.py
+index 77d2233..b27c4c3 100644
+--- a/tests/test_fields.py
++++ b/tests/test_fields.py
+@@ -349,6 +349,22 @@ class TestNestedField:
+         }
+ 
+ 
++class TestPluckFiekd:
++    @pytest.mark.parametrize("many", [False, True])
++    def test_pluck_empty_data_key(self, many):
++        class ChildSchema(Schema):
++            value = fields.Integer(data_key="")
++
++        class ParentSchema(Schema):
++            child = fields.Pluck(ChildSchema, "value", many=many)
++
++        schema = ParentSchema()
++        serialized = {"child": [2, 3] if many else 2}
++        deserialized = {"child": [{"value": 2}, {"value": 3}] if many else {"value": 2}}
++        assert schema.load(serialized) == deserialized
++        assert schema.dump(deserialized) == serialized
++
++
+ class TestListNested:
+     @pytest.mark.parametrize("param", ("only", "exclude", "dump_only", "load_only"))
+     def test_list_nested_only_exclude_dump_only_load_only_propagated_to_nested(

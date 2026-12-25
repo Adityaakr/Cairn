@@ -1,0 +1,476 @@
+diff --git a/.size-limit.json b/.size-limit.json
+index fc2cd13..de664a7 100644
+--- a/.size-limit.json
++++ b/.size-limit.json
+@@ -1,6 +1,6 @@
+ [
+   {
+     "path": "dist/index.js",
+-    "limit": "6.05 kB"
++    "limit": "6.30 kB"
+   }
+ ]
+diff --git a/src/concurrency.ts b/src/concurrency.ts
+index 7ea0b04..93f1698 100644
+--- a/src/concurrency.ts
++++ b/src/concurrency.ts
+@@ -1,6 +1,6 @@
+ import type { TimestampProvider, TimestampValue } from './types'
+ 
+-import { toError } from './error'
++import { assert, toError } from './error'
+ import { performanceNowTimestampProvider } from './timestamp'
+ 
+ interface WithConcurrencyOptions<R> {
+@@ -14,9 +14,23 @@ interface WithConcurrencyOptions<R> {
+    */
+   iterations: number
+   /**
+-   * The maximum number of concurrent executions.
++   * Public option name for `iterations` in diagnostics (for example
++   * `warmupIterations` during warmup).
++   */
++  iterationsName?: string
++  /**
++   * The maximum number of concurrent executions. Zero spawns no workers.
+    */
+   limit: number
++  /**
++   * Public option name for `limit` in diagnostics (for example
++   * `threshold`).
++   */
++  limitName?: string
++  /**
++   * The smallest finite limit accepted by this caller.
++   */
++  minimumLimit?: 0 | 1
+   /**
+    * An AbortSignal or a list of signals; aborting any of them cancels the
+    * execution.
+@@ -48,27 +62,63 @@ export const withConcurrency = async <R>(
+   const {
+     fn,
+     iterations,
++    iterationsName = '`iterations`',
+     limit,
++    limitName = '`limit`',
++    minimumLimit = 0,
+     signal,
+     time = 0,
+     timestampProvider = performanceNowTimestampProvider,
+   } = options
+ 
++  let isRunning = true
++  const onAbort = () => (isRunning = false)
++  const signals = Array.isArray(signal) ? signal : signal ? [signal] : []
++
++  // Skip provider access on cancellation, and recheck in case the getter aborts.
++  const isAborted = () => signals.some(signal => signal.aborted)
++  if (isAborted()) return []
++  const timestampFn = timestampProvider.fn
++  if (isAborted()) return []
++
++  // Reject values that would silently run a different number of
++  // iterations than requested or stall the counter (finite values
++  // above Number.MAX_SAFE_INTEGER). Zero `iterations` disables the
++  // iteration cap; only zero `limit` is a no-op. Infinity is allowed
++  // for either option while the worker count stays finite (for
++  // example the default Bench `threshold` with a finite cap).
++  for (const [name, value, minimum] of [
++    [limitName, limit, minimumLimit],
++    [iterationsName, iterations, 0],
++  ] as const) {
++    assert(
++      value === Infinity ||
++        (Number.isSafeInteger(value) && value >= minimum),
++      `${name} must be a ${minimum === 0 ? 'non-negative' : 'positive'} safe integer or Infinity`
++    )
++  }
++
+   const maxWorkers =
+     iterations === 0 ? limit : Math.max(0, Math.min(limit, iterations))
+ 
++  // Array.from throws a RangeError for lengths of 2 ** 32 or more;
++  // fail clearly instead. This is only that allocation guard, not a
++  // practical memory bound. It also rejects an infinite worker count
++  // (iterations 0 or Infinity with an infinite limit).
++  assert(
++    maxWorkers < 2 ** 32,
++    `worker count too large; reduce ${limitName} or ${iterationsName}`
++  )
++
+   const errors: Error[] = []
+   const results: R[] = []
+ 
+-  let isRunning = true
+   let nextIndex = 0
+ 
+   const hasTimeLimit = Number.isFinite(time) && time > 0
+   const hasIterationsLimit = iterations > 0
+   let targetTime: TimestampValue = 0
+ 
+-  const timestampFn = timestampProvider.fn
+-
+   // Reduce checks based on provided limits to avoid tainting the benchmark results
+   const doNext: () => boolean = hasIterationsLimit
+     ? hasTimeLimit
+@@ -88,10 +138,6 @@ export const withConcurrency = async <R>(
+     errors.push(toError(e))
+   }
+ 
+-  const onAbort = () => (isRunning = false)
+-  const signals = Array.isArray(signal) ? signal : signal ? [signal] : []
+-
+-  if (signals.some(signal => signal.aborted)) return []
+   for (const signal of signals) {
+     signal.addEventListener('abort', onAbort)
+   }
+diff --git a/src/task.ts b/src/task.ts
+index 67970a0..bec2e08 100644
+--- a/src/task.ts
++++ b/src/task.ts
+@@ -427,13 +427,24 @@ export class Task extends EventTarget {
+           await withConcurrency({
+             fn: benchmarkTask,
+             iterations,
+-            limit: Math.max(1, Math.floor(this.#bench.threshold)),
++            iterationsName:
++              mode === 'warmup' ? '`warmupIterations`' : '`iterations`',
++            limit: this.#bench.threshold,
++            limitName: '`threshold`',
++            minimumLimit: 1,
+             signal: [this.#signal, this.#bench.signal].filter(
+               signal => signal != null
+             ),
+             time,
+             timestampProvider: this.#timestampProvider,
+           })
++          // A signal listener may have suppressed our abort listener.
++          if (
++            !this.#aborted &&
++            (this.#signal?.aborted || this.#bench.signal?.aborted)
++          ) {
++            this.#onAbort()
++          }
+           this.#runs = samples.length
+         } else {
+           while (
+@@ -664,6 +675,11 @@ export class Task extends EventTarget {
+     latencySamples: number[] | undefined
+     overriddenIndices: Set<number> | undefined
+   }): void {
++    // A suppressed abort listener can leave #aborted false even though
++    // a signal aborted during the run; reconcile before publishing.
++    if (this.#signal?.aborted || this.#bench.signal?.aborted) {
++      this.#aborted = true
++    }
+     if (isValidSamples(latencySamples)) {
+       this.#runs = latencySamples.length
+ 
+diff --git a/src/types.ts b/src/types.ts
+index bf7c193..ff5cc43 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -167,6 +167,8 @@ export interface BenchOptions {
+    * iterations; scheduling stops when either positive iteration or time limit
+    * is reached. Zero disables this limit in that mode and requires a finite
+    * `threshold` (for example, `threshold: 10`), not the default `Infinity`.
++   * With `concurrency: 'task'` it must be a non-negative safe integer or
++   * `Infinity`. An infinite iteration limit requires a finite `threshold`.
+    * @default 64
+    */
+   iterations?: number
+@@ -258,8 +260,10 @@ export interface BenchOptions {
+   /**
+    * Maximum concurrent iterations within a task. Only applies with
+    * `concurrency: 'task'`; does not limit concurrent benchmark tasks.
+-   * A finite value is required for a task-concurrent cycle with a zero
+-   * iteration limit (`iterations` for run or `warmupIterations` for warmup).
++   * Must be a positive safe integer or `Infinity`. An infinite threshold
++   * requires a finite, positive iteration cap (`iterations` for run or
++   * `warmupIterations` for warmup). Each cycle must resolve to fewer than
++   * `2 ** 32` workers after applying the iteration cap.
+    * @default Number.POSITIVE_INFINITY
+    */
+   threshold?: number
+@@ -295,6 +299,9 @@ export interface BenchOptions {
+    * Warmup iteration limit. {@link Task.warmup} uses the mode-dependent
+    * semantics of {@link iterations}; {@link Task.warmupSync} always treats
+    * this as a minimum.
++   * In async {@link Task.warmup} with `concurrency: 'task'` it must be a
++   * non-negative safe integer or `Infinity`. An infinite value requires a
++   * finite `threshold`. {@link Task.warmupSync} does not apply this validation.
+    * @default 16
+    */
+   warmupIterations?: number
+diff --git a/test/concurrency-iteration-limit.test.ts b/test/concurrency-iteration-limit.test.ts
+index 6a281ba..80c62e9 100644
+--- a/test/concurrency-iteration-limit.test.ts
++++ b/test/concurrency-iteration-limit.test.ts
+@@ -124,3 +124,163 @@ test('iteration limit with very fast tasks', async () => {
+   expect(callTimestamps.length).toBe(20)
+   expect(task.runs).toBe(20)
+ })
++
++test.each([-1, 0, 0.5, Number.NaN])(
++  'rejects invalid threshold %s before normalization',
++  async threshold => {
++    const bench = new Bench({
++      concurrency: 'task',
++      iterations: 1,
++      threshold,
++      time: 10000,
++      warmup: false,
++    })
++    bench.add('task', async () => {
++      await asyncSleep(1)
++    })
++    await bench.run()
++    const task = bench.getTask('task')
++    expect(task?.result.state).toBe('errored')
++    if (task?.result.state !== 'errored') return
++    expect(task.result.error.message).toMatch(
++      /`threshold` must be a positive safe integer or Infinity/
++    )
++  }
++)
++
++test('names warmupIterations in warmup diagnostics', async () => {
++  const bench = new Bench({
++    concurrency: 'task',
++    iterations: 1,
++    threshold: 2,
++    time: 10000,
++    warmupIterations: Number.NaN,
++  })
++  bench.add('task', async () => {
++    await asyncSleep(1)
++  })
++  await bench.run()
++  const task = bench.getTask('task')
++  expect(task?.result.state).toBe('errored')
++  if (task?.result.state !== 'errored') return
++  expect(task.result.error.message).toMatch(/`warmupIterations`/)
++})
++
++test('already-aborted bench stays aborted despite invalid options', async () => {
++  const controller = new AbortController()
++  controller.abort()
++  const bench = new Bench({
++    concurrency: 'task',
++    iterations: 0,
++    signal: controller.signal,
++    threshold: 2 ** 32,
++    time: 10000,
++    warmup: false,
++  })
++  bench.add('task', async () => {
++    await asyncSleep(1)
++  })
++  await bench.run()
++  expect(bench.getTask('task')?.result.state).toBe('aborted')
++})
++
++test('setup-time abort with suppressed listener stays aborted', async () => {
++  const controller = new AbortController()
++  // Registered before the task's own abort listener, so this
++  // suppresses it and the aborted flag would otherwise stay false.
++  controller.signal.addEventListener('abort', event => {
++    event.stopImmediatePropagation()
++  })
++  const bench = new Bench({
++    concurrency: 'task',
++    iterations: 1,
++    setup: () => {
++      controller.abort()
++    },
++    signal: controller.signal,
++    threshold: 0,
++    throws: true,
++    time: 10000,
++    warmup: false,
++  })
++  bench.add('task', async () => {
++    await asyncSleep(1)
++  })
++  await bench.run()
++  expect(bench.getTask('task')?.result.state).toBe('aborted')
++})
++
++test('setup-time task-level abort with suppressed listener stays aborted', async () => {
++  const controller = new AbortController()
++  controller.signal.addEventListener('abort', event => {
++    event.stopImmediatePropagation()
++  })
++  const bench = new Bench({
++    concurrency: 'task',
++    iterations: 1,
++    setup: () => {
++      controller.abort()
++    },
++    threshold: 0,
++    throws: true,
++    time: 10000,
++    warmup: false,
++  })
++  bench.add(
++    'task',
++    async () => {
++      await asyncSleep(1)
++    },
++    { signal: controller.signal }
++  )
++  await bench.run()
++  expect(bench.getTask('task')?.result.state).toBe('aborted')
++})
++
++test.each(['run', 'warmup'] as const)(
++  'timestamp getter cancellation wins over threshold validation during %s',
++  async mode => {
++    const controller = new AbortController()
++    let armed = false
++    let calls = 0
++    const bench = new Bench({
++      concurrency: 'task',
++      iterations: 1,
++      setup: () => {
++        armed = true
++      },
++      signal: controller.signal,
++      threshold: 0,
++      throws: true,
++      time: 0,
++      timestampProvider: {
++        get fn () {
++          if (armed) controller.abort()
++          return () => 0
++        },
++        fromMs: value => value,
++        name: 'custom',
++        toMs: Number,
++      },
++      warmup: false,
++      warmupIterations: 1,
++      warmupTime: 0,
++    })
++    bench.add(
++      'task',
++      () => {
++        calls++
++      },
++      { async: false }
++    )
++    const task = bench.getTask('task')
++    if (!task) return expect.unreachable()
++
++    if (mode === 'run') await bench.run()
++    else await task.warmup()
++
++    expect(controller.signal.aborted).toBe(true)
++    expect(task.result.state).toBe('aborted')
++    expect(calls).toBe(0)
++  }
++)
+diff --git a/test/with-concurrency.test.ts b/test/with-concurrency.test.ts
+index 10ab4ce..3f8da3d 100644
+--- a/test/with-concurrency.test.ts
++++ b/test/with-concurrency.test.ts
+@@ -423,3 +423,98 @@ test('time limit overrides remaining iterations', async () => {
+   })
+   expect(count).toBeLessThan(100)
+ })
++
++test.each([
++  [{ iterations: 0, limit: Number.POSITIVE_INFINITY }, /worker count/],
++  [
++    { iterations: Number.POSITIVE_INFINITY, limit: Number.POSITIVE_INFINITY },
++    /worker count/,
++  ],
++  [{ iterations: 2 ** 32, limit: 2 ** 32 }, /worker count/],
++  [{ iterations: 0, limit: 2 ** 32 }, /worker count/],
++  [{ iterations: 5, limit: Number.NaN }, /`limit`.*non-negative safe integer/],
++  [{ iterations: 5, limit: -1 }, /`limit`.*non-negative safe integer/],
++  [{ iterations: 5, limit: 0.5 }, /`limit`.*non-negative safe integer/],
++  [{ iterations: Number.NaN, limit: 2 }, /`iterations`.*non-negative safe integer/],
++  [{ iterations: -1, limit: 2 }, /`iterations`.*non-negative safe integer/],
++  [{ iterations: 1.5, limit: 2 }, /`iterations`.*non-negative safe integer/],
++])('rejects invalid options %o', async (options, message) => {
++  await expect(
++    withConcurrency({ fn: () => Promise.resolve(1), ...options })
++  ).rejects.toThrow(message)
++})
++
++test('rejects iterations above the safe integer range', async () => {
++  await expect(
++    withConcurrency({
++      fn: () => Promise.reject(new Error('worker started before validation')),
++      iterations: 2 ** 53 + 2,
++      limit: 1,
++    })
++  ).rejects.toThrow(/`iterations`.*non-negative safe integer/)
++})
++
++test('already-aborted signal resolves empty despite invalid options', async () => {
++  const controller = new AbortController()
++  controller.abort()
++  await expect(
++    withConcurrency({
++      fn: () => Promise.resolve(1),
++      iterations: 0,
++      limit: 2 ** 32,
++      signal: controller.signal,
++      timestampProvider: {
++        ...performanceNowTimestampProvider,
++        get fn (): never {
++          throw new Error('timestamp provider read after abort')
++        },
++      },
++    })
++  ).resolves.toEqual([])
++})
++
++test('uses the public iterations name in diagnostics', async () => {
++  await expect(
++    withConcurrency({
++      fn: () => Promise.resolve(1),
++      iterations: Number.NaN,
++      iterationsName: '`warmupIterations`',
++      limit: 2,
++    })
++  ).rejects.toThrow(/`warmupIterations`.*non-negative safe integer/)
++})
++
++test.each([0, 1])(
++  'resolves empty when the timestamp fn getter aborts (time=%i)',
++  async time => {
++    const controller = new AbortController()
++    // Suppress any later abort listener, as in the reported repro.
++    controller.signal.addEventListener('abort', event => {
++      event.stopImmediatePropagation()
++    })
++    let calls = 0
++    const results = await withConcurrency({
++      fn: async () => {
++        calls++
++        await Promise.resolve()
++        return 1
++      },
++      iterations: 1,
++      limit: 1,
++      signal: controller.signal,
++      time,
++      timestampProvider: {
++        ...performanceNowTimestampProvider,
++        get fn () {
++          controller.abort()
++          return () => {
++            throw new Error('clock called after abort')
++          }
++        },
++      },
++    })
++
++    expect(results).toEqual([])
++    expect(calls).toBe(0)
++  }
++)

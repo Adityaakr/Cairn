@@ -1,0 +1,117 @@
+diff --git a/CHANGELOG b/CHANGELOG
+index fe73c95..cb89183 100644
+--- a/CHANGELOG
++++ b/CHANGELOG
+@@ -8,6 +8,11 @@ Bug Fixes
+   own `END` with `reindent_aligned=True`. Grouping no longer moves the
+   brackets of a parenthesis or the `CASE`/`END` keywords into an inner
+   group.
++* `sqlformat` no longer empties the file given with `--in-place` or
++  `--outfile` when formatting fails, e.g. because a statement exceeds the
++  grouping limits. The output file is now only written after formatting
++  succeeded, and the error is reported like other CLI errors. Thanks to
++  @Joejiaojian, @president-xd, @hash3liZer and @eros938 for reporting!
+ 
+ 
+ Release 0.6.0 (Aug 13, 2026)
+diff --git a/sqlparse/cli.py b/sqlparse/cli.py
+index 03ee86e..491b352 100644
+--- a/sqlparse/cli.py
++++ b/sqlparse/cli.py
+@@ -192,35 +192,34 @@ def _process_file(filename, args):
+         except OSError as e:
+             return _error(f'Failed to read {filename}: {e}')
+ 
+-    # Determine output destination
+-    close_stream = False
+-    if args.inplace:
+-        try:
+-            stream = open(filename, 'w', encoding=args.encoding)
+-            close_stream = True
+-        except OSError as e:
+-            return _error(f'Failed to open {filename}: {e}')
+-    elif args.outfile:
+-        try:
+-            stream = open(args.outfile, 'w', encoding=args.encoding)
+-            close_stream = True
+-        except OSError as e:
+-            return _error(f'Failed to open {args.outfile}: {e}')
+-    else:
+-        stream = sys.stdout
+-
+-    # Format the SQL
++    # Format the SQL before opening the destination. Opening it truncates
++    # the file, so a formatting error would otherwise leave it empty.
+     formatter_opts = vars(args)
+     try:
+         formatter_opts = sqlparse.formatter.validate_options(formatter_opts)
+     except SQLParseError as e:
+         return _error(f'Invalid options: {e}')
+ 
+-    s = sqlparse.format(data, **formatter_opts)
+-    stream.write(s)
+-    stream.flush()
+-    if close_stream:
+-        stream.close()
++    try:
++        s = sqlparse.format(data, **formatter_opts)
++    except SQLParseError as e:
++        return _error(f'Failed to format {filename}: {e}')
++
++    # Write output
++    if args.inplace:
++        outfile = filename
++    elif args.outfile:
++        outfile = args.outfile
++    else:
++        sys.stdout.write(s)
++        sys.stdout.flush()
++        return 0
++
++    try:
++        with open(outfile, 'w', encoding=args.encoding) as stream:
++            stream.write(s)
++    except OSError as e:
++        return _error(f'Failed to open {outfile}: {e}')
+     return 0
+ 
+ 
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index 4aec44d..f33b534 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -204,3 +204,34 @@ def test_cli_error_handling_continues(tmpdir, capsys):
+     assert "select * from baz" in file3.read()
+     _, err = capsys.readouterr()
+     assert "Failed to read" in err
++
++
++# A statement that exceeds MAX_GROUPING_TOKENS, so formatting with --reindent
++# raises SQLParseError.
++TOO_MANY_TOKENS_SQL = 'select ' + 'a, ' * 6000 + 'a from t'
++
++
++def test_cli_inplace_keeps_file_on_format_error(tmpdir, capsys):
++    test_file = tmpdir.join("test.sql")
++    test_file.write(TOO_MANY_TOKENS_SQL)
++
++    result = sqlparse.cli.main([str(test_file), '--in-place', '--reindent'])
++
++    assert result == 1
++    assert test_file.read() == TOO_MANY_TOKENS_SQL
++    _, err = capsys.readouterr()
++    assert err.startswith("[ERROR] Failed to format")
++
++
++def test_cli_outfile_keeps_file_on_format_error(tmpdir, capsys):
++    in_file = tmpdir.join("in.sql")
++    in_file.write(TOO_MANY_TOKENS_SQL)
++    out_file = tmpdir.join("out.sql")
++    out_file.write("select 1")
++
++    result = sqlparse.cli.main([str(in_file), '-o', str(out_file), '--reindent'])
++
++    assert result == 1
++    assert out_file.read() == "select 1"
++    _, err = capsys.readouterr()
++    assert err.startswith("[ERROR] Failed to format")

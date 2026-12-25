@@ -1,0 +1,112 @@
+diff --git a/python_multipart/multipart.py b/python_multipart/multipart.py
+index 032c343..f4e2cea 100644
+--- a/python_multipart/multipart.py
++++ b/python_multipart/multipart.py
+@@ -122,6 +122,7 @@ class MultipartState(IntEnum):
+     PART_DATA_END = 10
+     END_BOUNDARY = 11
+     END = 12
++    BOUNDARY_PADDING = 13
+ 
+ 
+ if TYPE_CHECKING:
+@@ -142,6 +143,7 @@ if TYPE_CHECKING:
+     PART_DATA_END = MultipartState.PART_DATA_END
+     END_BOUNDARY = MultipartState.END_BOUNDARY
+     END = MultipartState.END
++    BOUNDARY_PADDING = MultipartState.BOUNDARY_PADDING
+ 
+ # Flags for the multipart parser.
+ FLAG_PART_BOUNDARY = 1
+@@ -1466,6 +1468,13 @@ class MultipartParser(BaseParser):
+                     elif c == HYPHEN:
+                         flags |= FLAG_LAST_BOUNDARY
+ 
++                    # RFC 2046 forbids lines starting with the boundary in a part, so this can't be data.
++                    elif c in b" \t":
++                        data_callback("part_data", i - boundary_length)
++                        delete_mark("part_data")
++                        index = 0
++                        state = BOUNDARY_PADDING
++
+                     # Otherwise, we reset our index, since this isn't either a
+                     # newline or a hyphen.
+                     else:
+@@ -1530,6 +1539,21 @@ class MultipartParser(BaseParser):
+                     # the start of the boundary itself.
+                     i -= 1
+ 
++            elif state == BOUNDARY_PADDING:
++                if index == 0 and c == CR:
++                    index = 1
++                elif index == 1 and c == LF:
++                    self.callback("part_end")
++                    self.callback("part_begin")
++                    current_header_count = 0
++                    current_header_size = 0
++                    index = 0
++                    state = HEADER_FIELD_START
++                elif index == 1 or c not in b" \t":
++                    msg = "Did not find CRLF after boundary padding at %d" % (i,)
++                    self.logger.warning(msg)
++                    raise MultipartParseError(msg, offset=i)
++
+             elif state == END_BOUNDARY:
+                 if index == boundary_length - 1:
+                     if c != HYPHEN:
+diff --git a/tests/test_data/http/boundary_padding.http b/tests/test_data/http/boundary_padding.http
+new file mode 100644
+index 0000000..0cec201
+--- /dev/null
++++ b/tests/test_data/http/boundary_padding.http
+@@ -0,0 +1,9 @@
++------boundary
++Content-Disposition: form-data; name="a"
++
++first
++------boundary 	 
++Content-Disposition: form-data; name="b"
++
++second
++------boundary--
+diff --git a/tests/test_data/http/boundary_padding.yaml b/tests/test_data/http/boundary_padding.yaml
+new file mode 100644
+index 0000000..9f8869d
+--- /dev/null
++++ b/tests/test_data/http/boundary_padding.yaml
+@@ -0,0 +1,10 @@
++boundary: ----boundary
++expected:
++  - name: a
++    type: field
++    data: !!binary |
++      Zmlyc3Q=
++  - name: b
++    type: field
++    data: !!binary |
++      c2Vjb25k
+diff --git a/tests/test_multipart.py b/tests/test_multipart.py
+index 131ed83..e2ad6ca 100644
+--- a/tests/test_multipart.py
++++ b/tests/test_multipart.py
+@@ -821,6 +821,7 @@ single_byte_tests = [
+     "almost_match_boundary_without_final_hyphen",
+     "single_field_single_file",
+     "crlf_dense_part_data",
++    "boundary_padding",
+ ]
+ 
+ EPILOGUE_TEST_HEAD = (
+@@ -1357,6 +1358,12 @@ class TestFormParser(unittest.TestCase):
+         with self.assertRaisesRegex(MultipartParseError, "Maximum header size exceeded"):
+             self.f.write(payload)
+ 
++    @parametrize("rest", [b"x", b"\rx"])
++    def test_multipart_boundary_padding_without_crlf(self, rest: bytes) -> None:
++        self.make("poc")
++        with self.assertRaisesRegex(MultipartParseError, "after boundary padding"):
++            self.f.write(b'--poc\r\nContent-Disposition: form-data; name="a"\r\n\r\nfirst\r\n--poc ' + rest)
++
+     def test_octet_stream(self) -> None:
+         files: list[File] = []
+ 

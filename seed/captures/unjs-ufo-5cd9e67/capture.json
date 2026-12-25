@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "withoutBase() can return a protocol-relative URL to another host",
+  "problem": "Removing the base `/legacy` from `/legacy//evil.com` leaves `//evil.com`, which a browser reads as another site. The leading slashes should collapse into one.",
+  "repo": {
+    "url": "https://github.com/unjs/ufo",
+    "commit": "a7b94e69ff6159de8ddfd4940c90db4708c0d67e"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run test/base.test.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/ufo/commit/5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f"
+  },
+  "tags": [
+    "ufo",
+    "url",
+    "open-redirect"
+  ],
+  "created_at": "2026-12-25T00:17:22.110Z",
+  "window": false
+}

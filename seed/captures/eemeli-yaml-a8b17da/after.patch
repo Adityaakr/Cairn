@@ -1,0 +1,1519 @@
+diff --git a/bin.js b/bin.js
+index b581361..6bbc565 100755
+--- a/bin.js
++++ b/bin.js
+@@ -1,5 +1,9 @@
+ #!/usr/bin/env node
+ 
++/* global console, process */
++/* eslint-disable @typescript-eslint/no-floating-promises */
++/* eslint-disable no-restricted-imports */
++
+ import { UserError, cli, help } from './dist/cli.js'
+ 
+ cli(process.stdin, error => {
+diff --git a/src/compose/compose-doc.ts b/src/compose/compose-doc.ts
+index 5df947b..dabf214 100644
+--- a/src/compose/compose-doc.ts
++++ b/src/compose/compose-doc.ts
+@@ -15,17 +15,14 @@ import type { ComposeErrorHandler } from './composer.ts'
+ import { resolveEnd } from './resolve-end.ts'
+ import { resolveProps } from './resolve-props.ts'
+ 
+-export function composeDoc<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+->(
++export function composeDoc<Value extends DocValue = DocValue>(
+   options: ParseOptions & DocumentOptions & SchemaOptions,
+   directives: Directives,
+   { offset, start, value, end }: CST.Document,
+   onError: ComposeErrorHandler
+-): Document.Parsed<Value, Strict> {
++): Document.Parsed<Value> {
+   const opts = Object.assign({ _directives: directives }, options)
+-  const doc = new Document(undefined, opts) as Document.Parsed<Value, Strict>
++  const doc = new Document(undefined, opts) as Document.Parsed<Value>
+   const ctx: ComposeContext = {
+     atKey: false,
+     atRoot: true,
+diff --git a/src/compose/composer.ts b/src/compose/composer.ts
+index 5a408b8..eb2ca91 100644
+--- a/src/compose/composer.ts
++++ b/src/compose/composer.ts
+@@ -74,13 +74,10 @@ function parsePrelude(prelude: string[]) {
+  * const docs = new Composer().compose(tokens)
+  * ```
+  */
+-export class Composer<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+-> {
++export class Composer<Value extends DocValue = DocValue> {
+   private directives: Directives
+-  private doc: Document.Parsed<Value, Strict> | null = null
+-  private docs: Document.Parsed<Value, Strict>[] = []
++  private doc: Document.Parsed<Value> | null = null
++  private docs: Document.Parsed<Value>[] = []
+   private options: ParseOptions & DocumentOptions & SchemaOptions
+   private atDirectives = false
+   private prelude: string[] = []
+@@ -99,7 +96,7 @@ export class Composer<
+     else this.errors.push(new YAMLParseError(pos, code, message))
+   }
+ 
+-  private decorate(doc: Document.Parsed<Value, Strict>, afterDoc: boolean) {
++  private decorate(doc: Document.Parsed<Value>, afterDoc: boolean) {
+     const { comment, afterEmptyLine } = parsePrelude(this.prelude)
+     if (comment) {
+       const dc = doc.value
+@@ -160,7 +157,7 @@ export class Composer<
+     tokens: Iterable<Token>,
+     forceDoc = false,
+     endOffset = -1
+-  ): Document.Parsed<Value, Strict>[] {
++  ): Document.Parsed<Value>[] {
+     this.docs = []
+     for (const token of tokens) this.next(token)
+     return this.end(forceDoc, endOffset)
+@@ -180,7 +177,7 @@ export class Composer<
+         this.atDirectives = true
+         break
+       case 'document': {
+-        const doc = composeDoc<Value, Strict>(
++        const doc = composeDoc<Value>(
+           this.options,
+           this.directives,
+           token,
+@@ -258,17 +255,14 @@ export class Composer<
+    * @param forceDoc - If the stream contains no document, still emit a final document including any comments and directives that would be applied to a subsequent document.
+    * @param endOffset - Should be set if `forceDoc` is also set, to set the document range end and to indicate errors correctly.
+    */
+-  end(forceDoc = false, endOffset = -1): Document.Parsed<Value, Strict>[] {
++  end(forceDoc = false, endOffset = -1): Document.Parsed<Value>[] {
+     if (this.doc) {
+       this.decorate(this.doc, true)
+       this.docs.push(this.doc)
+       this.doc = null
+     } else if (forceDoc) {
+       const opts = Object.assign({ _directives: this.directives }, this.options)
+-      const doc = new Document(undefined, opts) as Document.Parsed<
+-        Value,
+-        Strict
+-      >
++      const doc = new Document(undefined, opts) as Document.Parsed<Value>
+       if (this.atDirectives)
+         this.onError(
+           endOffset,
+diff --git a/src/doc/Document.ts b/src/doc/Document.ts
+index 88002be..090aca1 100644
+--- a/src/doc/Document.ts
++++ b/src/doc/Document.ts
+@@ -29,19 +29,14 @@ export type Replacer = any[] | ((key: any, value: any) => unknown)
+ export declare namespace Document {
+   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+   /** @ts-ignore The typing of directives fails in TS <= 4.2 */
+-  interface Parsed<
+-    Value extends DocValue = DocValue,
+-    Strict extends boolean = true
+-  > extends Document<Value, Strict> {
++  interface Parsed<Value extends DocValue = DocValue> extends Document<Value> {
++    clone(): Parsed<Value>
+     directives: Directives
+     range: Range
+   }
+ }
+ 
+-export class Document<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+-> {
++export class Document<Value extends DocValue = DocValue> {
+   /** A comment before this Document */
+   commentBefore: string | null = null
+ 
+@@ -51,7 +46,7 @@ export class Document<
+   /** The document value. */
+   value: Value
+ 
+-  directives: Strict extends true ? Directives | undefined : Directives
++  directives?: Directives
+ 
+   /** Errors encountered during parsing. */
+   errors: YAMLError[] = []
+@@ -137,8 +132,8 @@ export class Document<
+    *
+    * Custom Node values that inherit from `Object` still refer to their original instances.
+    */
+-  clone(): Document<Value, Strict> {
+-    const copy: Document<Value, Strict> = Object.create(Document.prototype)
++  clone(): Document<Value> {
++    const copy: Document<Value> = Object.create(Document.prototype)
+     copy.commentBefore = this.commentBefore
+     copy.comment = this.comment
+     copy.errors = this.errors.slice()
+@@ -160,10 +155,7 @@ export class Document<
+    * `name` will be used as a prefix for a new unique anchor.
+    * If `name` is undefined, the generated anchor will use 'a' as a prefix.
+    */
+-  createAlias(
+-    node: Strict extends true ? DocValue : Node,
+-    name?: string
+-  ): Alias {
++  createAlias(node: DocValue, name?: string): Alias {
+     if (!node.anchor) {
+       const prev = anchorNames(this)
+       node.anchor =
+@@ -231,35 +223,58 @@ export class Document<
+   /**
+    * Returns item at `key`, or `undefined` if not found.
+    */
+-  get(key: any): Strict extends true ? Node | Pair | null | undefined : any {
++  get(
++    key: any
++  ): Value extends YAMLSeq
++    ? ReturnType<Value['at']>
++    : Value extends YAMLMap
++      ? ReturnType<Value['get']>
++      : Value extends YAMLSet
++        ? ReturnType<Value['get']>
++        : Node | Pair | null | undefined {
+     if (this.value instanceof YAMLMap || this.value instanceof YAMLSet) {
++      // @ts-expect-error TS type narrowing is wrong here.
+       return this.value.get(key)
+     }
+     if (this.value instanceof YAMLSeq) {
++      // @ts-expect-error TS type narrowing is wrong here.
+       if (Number.isInteger(key)) return this.value.at(key)
+       throw new TypeError(`Expected an integer, not ${JSON.stringify(key)}.`)
+     }
++    // @ts-expect-error TS type narrowing is wrong here.
+     return undefined
+   }
+ 
+   /**
+    * Returns pair at `key`, or `undefined` if not found.
+    */
+-  getPair(key: any): Strict extends true ? Pair | undefined : any {
++  getPair(
++    key: any
++  ): Value extends YAMLMap
++    ? ReturnType<Value['getPair']>
++    : Value extends YAMLSeq
++      ? Value[number] extends Pair
++        ? ReturnType<Value['at']>
++        : Pair | undefined
++      : Pair | undefined {
++    // @ts-expect-error TS type narrowing is wrong here.
+     if (this.value instanceof YAMLMap) return this.value.getPair(key)
+     if (this.value instanceof YAMLSeq) {
+       if (!Number.isInteger(key)) {
+         throw new TypeError(`Expected an integer, not ${JSON.stringify(key)}.`)
+       }
+       const pair = this.value.at(key)
++      // @ts-expect-error TS type narrowing is wrong here.
+       if (pair instanceof Pair) return pair
+       throw new TypeError(`Value at ${key} is not a Pair`)
+     }
++    // @ts-expect-error TS type narrowing is wrong here.
+     return undefined
+   }
+ 
+   /**
+-   * Sets a value in this document's top-level collection. For `!!set`, `value` is ignored.
++   * Sets a value in this document's top-level collection.
++   * For `!!set`, `value` is ignored.
+    */
+   set(key: any, value: any): void {
+     if (this.value instanceof YAMLSet) {
+diff --git a/src/doc/NodeCreator.ts b/src/doc/NodeCreator.ts
+index 5b1de55..51ae2d7 100644
+--- a/src/doc/NodeCreator.ts
++++ b/src/doc/NodeCreator.ts
+@@ -18,7 +18,7 @@ export class NodeCreator {
+ 
+   #anchorPrefix: string
+   #aliasObjects: unknown[] = []
+-  #doc?: Document<DocValue, boolean>
++  #doc?: Document<DocValue>
+   #flow: boolean
+   #onTagObj?: (tagObj: ScalarTag | CollectionTag) => void
+   #prevAnchors: Set<string> | null = null
+@@ -26,13 +26,13 @@ export class NodeCreator {
+     new Map()
+ 
+   constructor(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     options?: CreateNodeOptions,
+     replacer?: Replacer
+   )
+   constructor(schema: Schema, options?: CreateNodeOptions)
+   constructor(
+-    docOrSchema: Document<DocValue, boolean> | Schema,
++    docOrSchema: Document<DocValue> | Schema,
+     options: CreateNodeOptions = {},
+     replacer?: Replacer
+   ) {
+diff --git a/src/doc/anchors.ts b/src/doc/anchors.ts
+index 04f3f2e..35eb1ed 100644
+--- a/src/doc/anchors.ts
++++ b/src/doc/anchors.ts
+@@ -16,9 +16,7 @@ export function anchorIsValid(anchor: string): true {
+   return true
+ }
+ 
+-export function anchorNames(
+-  root: Document<DocValue, boolean> | Node
+-): Set<string> {
++export function anchorNames(root: Document<DocValue> | Node): Set<string> {
+   const anchors = new Set<string>()
+   visit(root, {
+     Value(_key, node) {
+diff --git a/src/nodes/Alias.ts b/src/nodes/Alias.ts
+index 717933c..35fc13f 100644
+--- a/src/nodes/Alias.ts
++++ b/src/nodes/Alias.ts
+@@ -89,7 +89,7 @@ export class Alias implements NodeBase {
+   }
+ 
+   /** A plain JavaScript representation of the resolved value of this alias. */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): any {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): any {
+     if (!doc?.schema) throw new TypeError('A document argument is required')
+     ctx ??= new ToJSContext()
+ 
+diff --git a/src/nodes/Pair.ts b/src/nodes/Pair.ts
+index 16723c6..13b20d6 100644
+--- a/src/nodes/Pair.ts
++++ b/src/nodes/Pair.ts
+@@ -33,7 +33,7 @@ export class Pair<
+   }
+ 
+   toJS(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx: ToJSContext
+   ): ReturnType<typeof addPairToJSMap> {
+     const pair = ctx.mapAsMap ? new Map() : {}
+diff --git a/src/nodes/Scalar.ts b/src/nodes/Scalar.ts
+index 23aff31..016b289 100644
+--- a/src/nodes/Scalar.ts
++++ b/src/nodes/Scalar.ts
+@@ -73,7 +73,7 @@ export class Scalar<T = unknown> implements NodeBase {
+    * Used for YAML 1.1 !!merge << handling.
+    */
+   declare addToJSMap?: (
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx: ToJSContext | undefined,
+     map: MapLike,
+     value: unknown,
+diff --git a/src/nodes/YAMLMap.ts b/src/nodes/YAMLMap.ts
+index dbd35da..b646909 100644
+--- a/src/nodes/YAMLMap.ts
++++ b/src/nodes/YAMLMap.ts
+@@ -219,13 +219,13 @@ export class YAMLMap<
+    * @returns Instance of Type, Map, or Object
+    */
+   toJS<T extends MapLike = Map<any, any>>(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx: ToJSContext | undefined,
+     Type: { new (): T }
+   ): T
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): any
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): any
+   toJS<T extends MapLike>(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx?: ToJSContext,
+     Type?: { new (): T }
+   ) {
+diff --git a/src/nodes/YAMLSeq.ts b/src/nodes/YAMLSeq.ts
+index ae5bf86..c395124 100644
+--- a/src/nodes/YAMLSeq.ts
++++ b/src/nodes/YAMLSeq.ts
+@@ -182,7 +182,7 @@ export class YAMLSeq<
+   }
+ 
+   /** A plain JavaScript representation of this node. */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): any[] {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): any[] {
+     ctx ??= new ToJSContext()
+     if (this.anchor) {
+       const res: unknown[] = []
+diff --git a/src/nodes/YAMLSet.ts b/src/nodes/YAMLSet.ts
+index 56faae1..b92b49a 100644
+--- a/src/nodes/YAMLSet.ts
++++ b/src/nodes/YAMLSet.ts
+@@ -136,7 +136,7 @@ export class YAMLSet<
+   }
+ 
+   /** A plain JavaScript representation of this set. */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): Set<any> {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): Set<any> {
+     ctx ??= new ToJSContext()
+     const set = new Set()
+     if (this.anchor) ctx.setAnchor(this, set)
+diff --git a/src/nodes/addPairToJSMap.ts b/src/nodes/addPairToJSMap.ts
+index 0546e92..af80f8a 100644
+--- a/src/nodes/addPairToJSMap.ts
++++ b/src/nodes/addPairToJSMap.ts
+@@ -8,7 +8,7 @@ import type { Node } from './types.ts'
+ import type { MapLike } from './YAMLMap.ts'
+ 
+ export function addPairToJSMap(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   map: MapLike,
+   { key, value }: Pair,
+@@ -45,7 +45,7 @@ export function addPairToJSMap(
+ }
+ 
+ function stringifyKey(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   key: Node,
+   jsKey: unknown
+diff --git a/src/nodes/types.ts b/src/nodes/types.ts
+index a0f60c7..b4915b3 100644
+--- a/src/nodes/types.ts
++++ b/src/nodes/types.ts
+@@ -65,7 +65,7 @@ export interface NodeBase {
+   clone(schema?: Schema): this
+ 
+   /** A plain JavaScript representation of this node. */
+-  toJS(doc: Document<DocValue, boolean>, opt?: ToJSContext): any
++  toJS(doc: Document<DocValue>, opt?: ToJSContext): any
+ 
+   toString(
+     ctx?: StringifyContext,
+diff --git a/src/public-api.ts b/src/public-api.ts
+index b22f2ee..81eccd5 100644
+--- a/src/public-api.ts
++++ b/src/public-api.ts
+@@ -36,13 +36,10 @@ function parseOptions(options: ParseOptions) {
+  *   EmptyStream and contain additional stream information. In
+  *   TypeScript, you should use `'empty' in docs` as a type guard for it.
+  */
+-export function parseAllDocuments<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+->(
++export function parseAllDocuments<Value extends DocValue = DocValue>(
+   source: string,
+   options: ParseOptions & DocumentOptions & SchemaOptions = {}
+-): Document.Parsed<Value, Strict>[] | EmptyStream {
++): Document.Parsed<Value>[] | EmptyStream {
+   const { lineCounter, prettyErrors } = parseOptions(options)
+   const parser = new Parser(lineCounter?.addNewLine)
+   const composer = new Composer(options)
+@@ -54,7 +51,7 @@ export function parseAllDocuments<
+       doc.warnings.forEach(prettifyError(source, lineCounter))
+     }
+ 
+-  type DocType = Document.Parsed<Value, Strict>
++  type DocType = Document.Parsed<Value>
+   if (docs.length > 0) return docs as DocType[]
+   return Object.assign<
+     DocType[],
+@@ -64,18 +61,15 @@ export function parseAllDocuments<
+ }
+ 
+ /** Parse an input string into a single YAML.Document */
+-export function parseDocument<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+->(
++export function parseDocument<Value extends DocValue = DocValue>(
+   source: string,
+   options: ParseOptions & DocumentOptions & SchemaOptions = {}
+-): Document.Parsed<Value, Strict> {
++): Document.Parsed<Value> {
+   const { lineCounter, prettyErrors } = parseOptions(options)
+   const parser = new Parser(lineCounter?.addNewLine)
+   const composer = new Composer(options)
+ 
+-  type DocType = Document.Parsed<Value, Strict>
++  type DocType = Document.Parsed<Value>
+   // `doc` is always set by compose.end(true) at the very latest
+   let doc: DocType = null as any
+   for (const _doc of composer.compose(
+diff --git a/src/schema/yaml-1.1/merge.ts b/src/schema/yaml-1.1/merge.ts
+index f8247ee..7eaf6e9 100644
+--- a/src/schema/yaml-1.1/merge.ts
++++ b/src/schema/yaml-1.1/merge.ts
+@@ -32,10 +32,7 @@ export const merge: ScalarTag & {
+   stringify: () => MERGE_KEY
+ }
+ 
+-export const isMergeKey = (
+-  doc: Document<DocValue, boolean>,
+-  key: unknown
+-): boolean =>
++export const isMergeKey = (doc: Document<DocValue>, key: unknown): boolean =>
+   (merge.identify(key) ||
+     (key instanceof Scalar &&
+       (!key.type || key.type === Scalar.PLAIN) &&
+@@ -43,7 +40,7 @@ export const isMergeKey = (
+   Boolean(doc.schema.tags.some(tag => tag.tag === merge.tag && tag.default))
+ 
+ export function addMergeToJSMap(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   map: MapLike,
+   value: unknown,
+@@ -58,7 +55,7 @@ export function addMergeToJSMap(
+ }
+ 
+ function mergeValue(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   map: MapLike,
+   value: unknown,
+@@ -90,7 +87,7 @@ function mergeValue(
+ }
+ 
+ function getMergeSource(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   value: unknown
+ ) {
+diff --git a/src/schema/yaml-1.1/omap.ts b/src/schema/yaml-1.1/omap.ts
+index e1318c9..ad7954c 100644
+--- a/src/schema/yaml-1.1/omap.ts
++++ b/src/schema/yaml-1.1/omap.ts
+@@ -48,7 +48,7 @@ export class YAMLOMap<
+    * The returned value actually has type `Map<unknown, unknown>`,
+    * but TypeScript won't allow widening the signature of a child method.
+    */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): never[] {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): never[] {
+     if (!ctx) return super.toJS(doc) as never[]
+     const map = new Map()
+     if (this.anchor) {
+diff --git a/src/stringify/stringifyDocument.ts b/src/stringify/stringifyDocument.ts
+index d4ab8b3..66eeb0e 100644
+--- a/src/stringify/stringifyDocument.ts
++++ b/src/stringify/stringifyDocument.ts
+@@ -8,7 +8,7 @@ import {
+ import { indentComment, lineComment } from './stringifyComment.ts'
+ 
+ export function stringifyDocument(
+-  doc: Readonly<Document<DocValue, boolean>>,
++  doc: Document<DocValue>,
+   options: ToStringOptions
+ ): string {
+   const lines: string[] = []
+diff --git a/tests/clone.ts b/tests/clone.ts
+index 7fb3f11..d546bf2 100644
+--- a/tests/clone.ts
++++ b/tests/clone.ts
+@@ -24,7 +24,7 @@ describe('doc.clone()', () => {
+     expect(node).toBeInstanceOf(Scalar)
+     expect(node).toMatchObject({ value: 42 })
+ 
+-    const alias = copy.createAlias(node as Scalar, 'foo')
++    const alias = copy.createAlias(node, 'foo')
+     expect(alias).toBeInstanceOf(Alias)
+     expect(alias).toMatchObject({ source: 'foo' })
+   })
+@@ -38,7 +38,7 @@ describe('doc.clone()', () => {
+   })
+ 
+   test('has separate directives from original', () => {
+-    const doc = parseDocument<YAMLMap, false>('foo: bar')
++    const doc = parseDocument<YAMLMap>('foo: bar')
+     const copy = doc.clone()
+     copy.directives.yaml.explicit = true
+     expect(copy.toString()).toBe(source`
+diff --git a/tests/doc/YAML-1.2.spec.ts b/tests/doc/YAML-1.2.spec.ts
+index 7da3215..107a274 100644
+--- a/tests/doc/YAML-1.2.spec.ts
++++ b/tests/doc/YAML-1.2.spec.ts
+@@ -435,7 +435,7 @@ application specific tag: !something |
+       ],
+       warnings: [['Unresolved tag: !something']],
+       special(src) {
+-        const doc = YAML.parseDocument<any, false>(src, { schema: 'yaml-1.1' })
++        const doc = YAML.parseDocument<any>(src, { schema: 'yaml-1.1' })
+         const data = doc.get('picture').value
+         expect(data).toBeInstanceOf(Uint8Array)
+         expect(data.byteLength).toBe(65)
+@@ -1718,9 +1718,7 @@ mapping: !!map
+         }
+       ],
+       special(src) {
+-        const doc = YAML.parseDocument<YAML.YAMLMap<any, YAML.YAMLSeq>, false>(
+-          src
+-        )
++        const doc = YAML.parseDocument<YAML.YAMLMap<string, any>>(src)
+         expect(doc.value.tag).toBeUndefined()
+         const seq = doc.get('sequence')
+         expect(seq.tag).toBe('tag:yaml.org,2002:seq')
+diff --git a/tests/doc/anchors.ts b/tests/doc/anchors.ts
+index 867a67c..db98b35 100644
+--- a/tests/doc/anchors.ts
++++ b/tests/doc/anchors.ts
+@@ -4,11 +4,11 @@ import { _map } from '../_utils.ts'
+ 
+ test('basic', () => {
+   const src = `- &a 1\n- *a\n`
+-  const doc = parseDocument<YAMLSeq, false>(src)
++  const doc = parseDocument<YAMLSeq<Alias>>(src)
+   expect(doc.errors).toHaveLength(0)
+   expect(doc.value).toMatchObject([{ anchor: 'a', value: 1 }, { source: 'a' }])
+   expect(String(doc)).toBe(src)
+-  expect(doc.get(1).resolve(doc)).toBe(doc.get(0))
++  expect(doc.get(1)!.resolve(doc)).toBe(doc.get(0))
+ })
+ 
+ test('re-defined anchor', () => {
+@@ -26,7 +26,7 @@ test('re-defined anchor', () => {
+ 
+ test('circular reference', () => {
+   const src = '&a [ 1, *a ]\n'
+-  const doc = parseDocument<YAMLSeq, false>(src)
++  const doc = parseDocument<YAMLSeq<Alias>>(src)
+   expect(doc.errors).toHaveLength(0)
+   expect(doc.warnings).toHaveLength(0)
+   expect(doc.value).toMatchObject([{ value: 1 }, { source: 'a' }])
+@@ -34,7 +34,7 @@ test('circular reference', () => {
+   const res = doc.toJS()
+   expect(res[1]).toBe(res)
+   expect(String(doc)).toBe(src)
+-  expect(doc.get(1).resolve(doc)).toBe(doc.value)
++  expect(doc.get(1)!.resolve(doc)).toBe(doc.value)
+ })
+ 
+ describe('anchor on tagged collection', () => {
+@@ -58,16 +58,16 @@ describe('anchor on tagged collection', () => {
+ 
+ describe('create', () => {
+   test('node.anchor', () => {
+-    const doc = parseDocument<YAMLSeq, false>('[{ a: A }, { b: B }]')
+-    doc.get(0).anchor = 'AA'
+-    doc.get(0).get('a').anchor = 'a'
+-    doc.get(0).get('a').anchor = ''
+-    doc.get(1).get('b').anchor = 'BB'
++    const doc = parseDocument<YAMLSeq<YAMLMap>>('[{ a: A }, { b: B }]')
++    doc.get(0)!.anchor = 'AA'
++    doc.get(0)!.get('a')!.anchor = 'a'
++    doc.get(0)!.get('a')!.anchor = ''
++    doc.get(1)!.get('b')!.anchor = 'BB'
+     expect(String(doc)).toBe('[ &AA { a: A }, { b: &BB B } ]\n')
+   })
+ 
+   test('doc.createAlias', () => {
+-    const doc = parseDocument<YAMLSeq, false>('[{ a: A }, { b: B }]')
++    const doc = parseDocument<YAMLSeq<any>>('[{ a: A }, { b: B }]')
+     const alias = doc.createAlias(doc.get(0), 'AA')
+     doc.value.push(alias)
+     expect(doc.toJS()).toMatchObject([{ a: 'A' }, { b: 'B' }, { a: 'A' }])
+@@ -98,15 +98,15 @@ describe('create', () => {
+ 
+ describe('errors', () => {
+   test('invalid anchor characters', () => {
+-    const doc = parseDocument<YAMLSeq, false>('[{ a: A }, { b: B }]')
+-    doc.get(0).anchor = 'A A'
++    const doc = parseDocument<YAMLSeq<YAMLMap>>('[{ a: A }, { b: B }]')
++    doc.get(0)!.anchor = 'A A'
+     expect(() => String(doc)).toThrow(
+       'Anchor must not contain whitespace or control characters: "A A"'
+     )
+   })
+ 
+   test('set tag on alias', () => {
+-    const doc = parseDocument<YAMLSeq<YAMLMap>, false>('[{ a: A }, { b: B }]')
++    const doc = parseDocument<YAMLSeq<YAMLMap>>('[{ a: A }, { b: B }]')
+     const node = doc.value[0]
+     const alias = doc.createAlias(node, 'AA')
+     expect(() => {
+@@ -116,9 +116,7 @@ describe('errors', () => {
+   })
+ 
+   test('alias before anchor', () => {
+-    const doc = parseDocument<YAMLSeq<YAMLMap | Alias>, false>(
+-      '[{ a: A }, { b: B }]'
+-    )
++    const doc = parseDocument<YAMLSeq<any>>('[{ a: A }, { b: B }]')
+     const alias = doc.createAlias(doc.get(0), 'AA')
+     doc.value.unshift(alias)
+     expect(() => String(doc)).toThrow(
+@@ -143,7 +141,7 @@ describe('errors', () => {
+ 
+   test('resolution with maxAliasCount:0', () => {
+     const src = `- &a 1\n- *a\n`
+-    const doc = parseDocument<YAMLSeq, false>(src)
++    const doc = parseDocument<YAMLSeq<any>>(src)
+     expect(doc.errors).toHaveLength(0)
+     expect(() => doc.get(1).resolve(doc, { maxAliasCount: 0 })).toThrow(
+       ReferenceError
+@@ -193,9 +191,7 @@ describe('__proto__ as anchor name', () => {
+   })
+ 
+   test('create/stringify', () => {
+-    const doc = parseDocument<YAMLSeq<YAMLMap | Alias>, false>(
+-      '[{ a: A }, { b: B }]'
+-    )
++    const doc = parseDocument<YAMLSeq<any>>('[{ a: A }, { b: B }]')
+     const alias = doc.createAlias(doc.value[0], '__proto__')
+     doc.value.push(alias)
+     expect(doc.toJS()).toMatchObject([{ a: 'A' }, { b: 'B' }, { a: 'A' }])
+@@ -265,7 +261,7 @@ describe('merge <<', () => {
+   })
+ 
+   test('YAML.parseDocument', () => {
+-    const doc = parseDocument<YAMLSeq<YAMLMap>, false>(src, { merge: true })
++    const doc = parseDocument<YAMLSeq<YAMLMap>>(src, { merge: true })
+     expect(
+       doc.value.slice(5).map(it => it.values.values().next().value!.value)
+     ).toMatchObject([
+@@ -305,10 +301,9 @@ describe('merge <<', () => {
+ 
+   describe('create', () => {
+     test('simple case', () => {
+-      const doc = parseDocument<YAMLSeq<YAMLMap>, false>(
+-        '[{ a: A }, { b: B }]',
+-        { merge: true }
+-      )
++      const doc = parseDocument<YAMLSeq<YAMLMap>>('[{ a: A }, { b: B }]', {
++        merge: true
++      })
+       const [a, b] = doc.value
+       const merge = doc.createPair('<<', doc.createAlias(a))
+       b.set(merge)
+@@ -317,10 +312,9 @@ describe('merge <<', () => {
+     })
+ 
+     test('using customTags:["merge"]', () => {
+-      const doc = parseDocument<YAMLSeq<YAMLMap>, false>(
+-        '[{ a: A }, { b: B }]',
+-        { customTags: ['merge'] }
+-      )
++      const doc = parseDocument<YAMLSeq<YAMLMap>>('[{ a: A }, { b: B }]', {
++        customTags: ['merge']
++      })
+       const [a, b] = doc.value
+       const merge = doc.createPair('<<', doc.createAlias(a))
+       b.set(merge)
+@@ -329,10 +323,9 @@ describe('merge <<', () => {
+     })
+ 
+     test('symbol value', () => {
+-      const doc = parseDocument<YAMLSeq<YAMLMap>, false>(
+-        '[{ a: A }, { b: B }]',
+-        { merge: true }
+-      )
++      const doc = parseDocument<YAMLSeq<YAMLMap>>('[{ a: A }, { b: B }]', {
++        merge: true
++      })
+       const [a, b] = doc.value
+       const merge = doc.createPair(Symbol('<<'), doc.createAlias(a))
+       b.set(merge)
+@@ -341,10 +334,9 @@ describe('merge <<', () => {
+     })
+ 
+     test('merge pair of an alias', () => {
+-      const doc = parseDocument<YAMLSeq<YAMLMap>, false>(
+-        '[{ a: A }, { b: B }]',
+-        { merge: true }
+-      )
++      const doc = parseDocument<YAMLSeq<YAMLMap>>('[{ a: A }, { b: B }]', {
++        merge: true
++      })
+       const [a, b] = doc.value
+       const alias = doc.createAlias(a, 'AA')
+       const merge = doc.createPair('<<', alias)
+@@ -355,7 +347,7 @@ describe('merge <<', () => {
+     })
+ 
+     test('merge pair of an alias to a sequence', () => {
+-      const doc = parseDocument<YAMLSeq, false>('[{ a: A }, [], { b: B }]', {
++      const doc = parseDocument<YAMLSeq>('[{ a: A }, [], { b: B }]', {
+         merge: true
+       })
+       const a = doc.get(0) as YAMLMap
+@@ -377,11 +369,14 @@ describe('merge <<', () => {
+     })
+ 
+     test('require map node', () => {
+-      const doc = parseDocument<YAMLSeq, false>('[{ a: A }, { b: B }]', {
+-        merge: true
+-      })
+-      const alias = doc.createAlias(doc.get(0).get('a'))
+-      doc.get(1).set(doc.createPair('<<', alias))
++      const doc = parseDocument<YAMLSeq<YAMLMap<string, any>>>(
++        '[{ a: A }, { b: B }]',
++        {
++          merge: true
++        }
++      )
++      const alias = doc.createAlias(doc.get(0)!.get('a'))
++      doc.get(1)!.set(doc.createPair('<<', alias))
+       expect(String(doc)).toBe('[ { a: &a1 A }, { b: B, <<: *a1 } ]\n')
+       expect(() => doc.toJS()).toThrow(
+         'Merge sources must be maps or map aliases'
+diff --git a/tests/doc/comments.ts b/tests/doc/comments.ts
+index f9c4371..eb15594 100644
+--- a/tests/doc/comments.ts
++++ b/tests/doc/comments.ts
+@@ -17,7 +17,7 @@ describe('parse comments', () => {
+         #comment
+         string
+       `
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       expect(doc.value.commentBefore).toBe('comment\ncomment')
+       expect(String(doc)).toBe(src)
+     })
+@@ -30,7 +30,7 @@ describe('parse comments', () => {
+         #comment
+         string
+       `
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       expect(doc.value.commentBefore).toBe('comment\n \ncomment')
+       expect(String(doc)).toBe(source`
+         ---
+@@ -52,7 +52,7 @@ describe('parse comments', () => {
+   describe('top-level scalar comments', () => {
+     test('plain', () => {
+       const src = '#c0\nvalue #c1\n#c2'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       expect(doc.value.commentBefore).toBe('c0')
+       expect(doc.value.comment).toBe('c1')
+       expect(doc.comment).toBe('c2')
+@@ -62,7 +62,7 @@ describe('parse comments', () => {
+ 
+     test('"quoted"', () => {
+       const src = '#c0\n"value" #c1\n#c2'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       expect(doc.value.commentBefore).toBe('c0')
+       expect(doc.value.comment).toBe('c1')
+       expect(doc.comment).toBe('c2')
+@@ -72,7 +72,7 @@ describe('parse comments', () => {
+ 
+     test('block', () => {
+       const src = '#c0\n>- #c1\n value\n#c2\n'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       expect(doc.value.commentBefore).toBe('c0')
+       expect(doc.value.comment).toBe('c1')
+       expect(doc.comment).toBe('c2')
+@@ -251,7 +251,7 @@ describe('parse comments', () => {
+ 
+   describe('flow collection comments', () => {
+     test('line comment after , in seq', () => {
+-      const doc = YAML.parseDocument<YAML.YAMLSeq, false>(source`
++      const doc = YAML.parseDocument<YAML.YAMLSeq>(source`
+         [ a, #c0
+           b #c1
+         ]`)
+@@ -262,7 +262,7 @@ describe('parse comments', () => {
+     })
+ 
+     test('line comment after , in map', () => {
+-      const doc = YAML.parseDocument<YAML.YAMLMap, false>(source`
++      const doc = YAML.parseDocument<YAML.YAMLMap>(source`
+         { a, #c0
+           b: c, #c1
+           d #c2
+@@ -277,7 +277,7 @@ describe('parse comments', () => {
+     })
+ 
+     test('multi-line comments', () => {
+-      const doc = YAML.parseDocument<YAML.YAMLMap, false>('{ a,\n#c0\n#c1\nb }')
++      const doc = YAML.parseDocument<YAML.YAMLMap>('{ a,\n#c0\n#c1\nb }')
+       expect(doc.value).toMatchObject(
+         _map({
+           a: { key: { value: 'a' }, value: {} },
+@@ -306,21 +306,21 @@ describe('stringify comments', () => {
+   describe('single-line comments', () => {
+     test('plain', () => {
+       const src = 'string'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       doc.value.comment = 'comment'
+       expect(String(doc)).toBe('string #comment\n')
+     })
+ 
+     test('"quoted"', () => {
+       const src = '"string\\u0000"'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       doc.value.comment = 'comment'
+       expect(String(doc)).toBe('"string\\0" #comment\n')
+     })
+ 
+     test('block', () => {
+       const src = '>\nstring\n'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       doc.value.comment = 'comment'
+       expect(String(doc)).toBe('> #comment\nstring\n')
+     })
+@@ -329,21 +329,21 @@ describe('stringify comments', () => {
+   describe('multi-line comments', () => {
+     test('plain', () => {
+       const src = 'string'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       doc.value.comment = 'comment\nlines'
+       expect(String(doc)).toBe('string\n#comment\n#lines\n')
+     })
+ 
+     test('"quoted"', () => {
+       const src = '"string\\u0000"'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       doc.value.comment = 'comment\nlines'
+       expect(String(doc)).toBe('"string\\0"\n#comment\n#lines\n')
+     })
+ 
+     test('block', () => {
+       const src = '>\nstring\n'
+-      const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++      const doc = YAML.parseDocument<YAML.Scalar>(src)
+       doc.value.comment = 'comment\nlines'
+       expect(String(doc)).toBe('> #comment lines\nstring\n')
+     })
+@@ -371,7 +371,7 @@ describe('stringify comments', () => {
+   describe('seq comments', () => {
+     test('plain', () => {
+       const src = '- value 1\n- value 2\n'
+-      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>, false>(src)
++      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>>(src)
+       doc.value.commentBefore = 'c0'
+       doc.value[0].commentBefore = 'c1'
+       doc.value[1].commentBefore = 'c2'
+@@ -388,7 +388,7 @@ describe('stringify comments', () => {
+ 
+     test('multiline', () => {
+       const src = '- value 1\n- value 2\n'
+-      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>, false>(src)
++      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>>(src)
+       doc.value[0].commentBefore = 'c0\nc1'
+       doc.value[1].commentBefore = ' \nc2\n\nc3'
+       doc.value.comment = 'c4\nc5'
+@@ -408,10 +408,10 @@ describe('stringify comments', () => {
+ 
+     test('seq-in-map', () => {
+       const src = 'map:\n  - value 1\n  - value 2\n'
+-      const doc = YAML.parseDocument<
+-        YAML.YAMLMap<YAML.Scalar, YAML.YAMLSeq<YAML.Scalar>>,
+-        false
+-      >(src)
++      const doc =
++        YAML.parseDocument<
++          YAML.YAMLMap<YAML.Scalar, YAML.YAMLSeq<YAML.Scalar>>
++        >(src)
+       const { key, value: seq } = doc.value.getPair('map')!
+       key.commentBefore = 'c0'
+       key.comment = 'c1'
+@@ -432,9 +432,7 @@ describe('stringify comments', () => {
+     })
+ 
+     test('custom stringifier', () => {
+-      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>, false>(
+-        '- a\n- b\n'
+-      )
++      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>>('- a\n- b\n')
+       doc.value.commentBefore = 'c0'
+       doc.value[0].commentBefore = 'c1'
+       doc.value[1].commentBefore = 'c2\nc3'
+@@ -453,10 +451,8 @@ describe('stringify comments', () => {
+   describe('map entry comments', () => {
+     test('plain', () => {
+       const src = 'key1: value 1\nkey2: value 2\n'
+-      const doc = YAML.parseDocument<
+-        YAML.YAMLMap<YAML.Scalar, YAML.Scalar>,
+-        false
+-      >(src)
++      const doc =
++        YAML.parseDocument<YAML.YAMLMap<YAML.Scalar, YAML.Scalar>>(src)
+       const p1 = doc.getPair('key1')!
+       p1.key.commentBefore = 'c0'
+       const p2 = doc.getPair('key2')!
+@@ -477,10 +473,8 @@ describe('stringify comments', () => {
+ 
+     test('multiline', () => {
+       const src = 'key1: value 1\nkey2: value 2\n'
+-      const doc = YAML.parseDocument<
+-        YAML.YAMLMap<YAML.Scalar, YAML.Scalar>,
+-        false
+-      >(src)
++      const doc =
++        YAML.parseDocument<YAML.YAMLMap<YAML.Scalar, YAML.Scalar>>(src)
+       const p1 = doc.getPair('key1')!
+       p1.key.commentBefore = 'c0\nc1'
+       const p2 = doc.getPair('key2')!
+@@ -665,7 +659,7 @@ describe('blank lines', () => {
+   })
+ 
+   test('before first node in document with directives', () => {
+-    const doc = YAML.parseDocument<YAML.Scalar, false>('str\n')
++    const doc = YAML.parseDocument<YAML.Scalar>('str\n')
+     doc.value.spaceBefore = true
+     expect(doc.toString({ directives: true })).toBe('---\n\nstr\n')
+   })
+@@ -1037,9 +1031,7 @@ map:
+ 
+   describe('newlines as comments', () => {
+     test('seq', () => {
+-      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>, false>(
+-        '- v1\n- v2\n'
+-      )
++      const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>>('- v1\n- v2\n')
+       const [v1, v2] = doc.value
+       v1.commentBefore = '\n'
+       v1.comment = '\n'
+@@ -1056,10 +1048,10 @@ map:
+     })
+ 
+     test('map', () => {
+-      const doc = YAML.parseDocument<
+-        YAML.YAMLMap<YAML.Scalar, YAML.Scalar>,
+-        false
+-      >('k1: v1\nk2: v2')
++      const doc =
++        YAML.parseDocument<YAML.YAMLMap<YAML.Scalar, YAML.Scalar>>(
++          'k1: v1\nk2: v2'
++        )
+       const p1 = doc.getPair('k1')!
+       p1.key.commentBefore = '\n'
+       p1.value!.commentBefore = '\n'
+diff --git a/tests/doc/createNode.ts b/tests/doc/createNode.ts
+index a3f6b61..397a843 100644
+--- a/tests/doc/createNode.ts
++++ b/tests/doc/createNode.ts
+@@ -312,7 +312,7 @@ describe('circular references', () => {
+     const baz: any = {}
+     const map = { foo: { bar: { baz } } }
+     baz.map = map
+-    const doc = new Document<any, false>(map)
++    const doc = new Document<any>(map)
+     expect(doc.get('foo').get('bar').get('baz').get('map')).toMatchObject({
+       source: 'a1'
+     })
+diff --git a/tests/doc/foldFlowLines.ts b/tests/doc/foldFlowLines.ts
+index 20a3c29..23143d1 100644
+--- a/tests/doc/foldFlowLines.ts
++++ b/tests/doc/foldFlowLines.ts
+@@ -303,7 +303,7 @@ describe('end-to-end', () => {
+ 
+       Unfolded paragraph.
+     `
+-    const doc = YAML.parseDocument<YAML.Scalar, false>(src)
++    const doc = YAML.parseDocument<YAML.Scalar>(src)
+     expect(doc.value.value).toBe(source`
+       Text on a line that should get folded with a line width of 20 characters.
+ 
+@@ -331,7 +331,7 @@ describe('end-to-end', () => {
+         fold twice
+       - plain with comment # that won't get folded
+     `
+-    const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>, false>(src)
++    const doc = YAML.parseDocument<YAML.YAMLSeq<YAML.Scalar>>(src)
+     expect(doc.value[0].value).toBe(
+       'plain value with enough length to fold twice'
+     )
+diff --git a/tests/doc/parse.ts b/tests/doc/parse.ts
+index c703de0..8cac78b 100644
+--- a/tests/doc/parse.ts
++++ b/tests/doc/parse.ts
+@@ -253,12 +253,12 @@ describe('flow collection keys', () => {
+   })
+ 
+   test('empty scalar as last flow collection value (#550)', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('{c:}')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('{c:}')
+     expect(doc.value).toMatchObject(_map({ c: { value: null } }))
+   })
+ 
+   test('plain key with no space before flow collection value (#550)', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('{c:[]}')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('{c:[]}')
+     expect(doc.value).toMatchObject(_map({ c: _seq() }))
+   })
+ })
+@@ -374,7 +374,7 @@ describe('empty(ish) nodes', () => {
+   })
+ 
+   test('empty node position', () => {
+-    const doc = YAML.parseDocument<any, false>('\r\na: # 123\r\n')
++    const doc = YAML.parseDocument<any>('\r\na: # 123\r\n')
+     const empty = doc.get('a')
+     expect(empty.range).toEqual([5, 5, 12])
+   })
+@@ -422,13 +422,13 @@ describe('maps with no values', () => {
+   })
+ 
+   test('pair in flow seq has correct range (#573)', () => {
+-    const doc = YAML.parseDocument<any, false>('[a:]')
++    const doc = YAML.parseDocument<any>('[a:]')
+     expect(doc.range).toEqual([0, 4, 4])
+     expect(doc.get(0).range).toEqual([1, 3, 3])
+   })
+ 
+   test('implicit scalar key after explicit key with no value', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('? - 1\nx:\n')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('? - 1\nx:\n')
+     expect(doc.value).toMatchObject(
+       _map([
+         [_seq(1), null],
+@@ -438,7 +438,7 @@ describe('maps with no values', () => {
+   })
+ 
+   test('implicit flow collection key after explicit key with no value', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('? - 1\n[x]: y\n')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('? - 1\n[x]: y\n')
+     expect(doc.value).toMatchObject(
+       _map([
+         [_seq(1), null],
+@@ -450,7 +450,7 @@ describe('maps with no values', () => {
+ 
+ describe('odd indentations', () => {
+   test('Block map with empty explicit key (#551)', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('?\n? a')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('?\n? a')
+     expect(doc.errors).toHaveLength(0)
+     expect(doc.value).toMatchObject(
+       _map([
+@@ -461,28 +461,28 @@ describe('odd indentations', () => {
+   })
+ 
+   test('Block map with unindented !!null explicit key', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('?\n!!null')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('?\n!!null')
+     expect(doc.errors).not.toHaveLength(0)
+   })
+ 
+   test('unindented block scalar header in mapping value (#553)', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('a:\n|\n x')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('a:\n|\n x')
+     expect(doc.errors).not.toHaveLength(0)
+   })
+ 
+   test('unindented flow collection in mapping value', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('a:\n{x}')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('a:\n{x}')
+     expect(doc.errors).not.toHaveLength(0)
+   })
+ 
+   test('comment after top-level block scalar with indentation indicator (#547)', () => {
+-    const doc = YAML.parseDocument<YAML.Scalar, false>('|1\n x\n#c')
++    const doc = YAML.parseDocument<YAML.Scalar>('|1\n x\n#c')
+     expect(doc.errors).toHaveLength(0)
+     expect(doc.value).toMatchObject({ value: 'x\n' })
+   })
+ 
+   test('tab after indent spaces for flow-in-block (#604)', () => {
+-    const doc = YAML.parseDocument<YAML.YAMLMap, false>('foo:\n \tbar')
++    const doc = YAML.parseDocument<YAML.YAMLMap>('foo:\n \tbar')
+     expect(doc.errors).toHaveLength(0)
+     expect(doc.toJS()).toMatchObject({ foo: 'bar' })
+   })
+@@ -735,7 +735,7 @@ describe('keepSourceTokens', () => {
+     })
+ 
+     test(`${type}: included when set`, () => {
+-      const doc = YAML.parseDocument<any, false>(src, {
++      const doc = YAML.parseDocument<any>(src, {
+         keepSourceTokens: true
+       })
+       expect(doc.value.srcToken).toMatchObject({ type })
+@@ -750,7 +750,7 @@ describe('keepSourceTokens', () => {
+   test('allow for CST modifications (#903)', () => {
+     const src = 'foo:\n  [ 42 ]'
+     const tokens = Array.from(new YAML.Parser().parse(src))
+-    const docs = new YAML.Composer<any, false>({
++    const docs = new YAML.Composer<any>({
+       keepSourceTokens: true
+     }).compose(tokens)
+     const doc = Array.from(docs)[0]
+diff --git a/tests/doc/stringify.ts b/tests/doc/stringify.ts
+index 4aea779..1bb4b3d 100644
+--- a/tests/doc/stringify.ts
++++ b/tests/doc/stringify.ts
+@@ -59,14 +59,14 @@ for (const [name, version] of [
+           [1e32, '1e+32\n']
+         ]) {
+           test(`number (${n}) with trailing zeros`, () => {
+-            const doc = new YAML.Document<YAML.Scalar, false>(n, { version })
++            const doc = new YAML.Document<YAML.Scalar>(n, { version })
+             doc.value.minFractionDigits = 2
+             expect(doc.toString()).toBe(exp)
+           })
+         }
+ 
+         test('scientific float ignores minFractionDigits', () => {
+-          const doc = new YAML.Document<YAML.Scalar, false>(3, { version })
++          const doc = new YAML.Document<YAML.Scalar>(3, { version })
+           doc.value.format = 'EXP'
+           doc.value.minFractionDigits = 2
+           expect(String(doc)).toBe('3e+0\n')
+@@ -74,17 +74,17 @@ for (const [name, version] of [
+       })
+ 
+       test('integer with HEX format', () => {
+-        const doc = new YAML.Document<YAML.Scalar, false>(42, { version })
++        const doc = new YAML.Document<YAML.Scalar>(42, { version })
+         doc.value.format = 'HEX'
+         expect(String(doc)).toBe('0x2a\n')
+       })
+       test('float with HEX format', () => {
+-        const doc = new YAML.Document<YAML.Scalar, false>(4.2, { version })
++        const doc = new YAML.Document<YAML.Scalar>(4.2, { version })
+         doc.value.format = 'HEX'
+         expect(String(doc)).toBe('4.2\n')
+       })
+       test('negative integer with HEX format', () => {
+-        const doc = new YAML.Document<YAML.Scalar, false>(-42, { version })
++        const doc = new YAML.Document<YAML.Scalar>(-42, { version })
+         doc.value.format = 'HEX'
+         const exp = version === '1.2' ? '-42\n' : '-0x2a\n'
+         expect(String(doc)).toBe(exp)
+@@ -97,14 +97,14 @@ for (const [name, version] of [
+         expect(YAML.stringify(Object(BigInt('-42')), { version })).toBe('-42\n')
+       })
+       test('BigInt with HEX format', () => {
+-        const doc = new YAML.Document<YAML.Scalar, false>(BigInt('42'), {
++        const doc = new YAML.Document<YAML.Scalar>(BigInt('42'), {
+           version
+         })
+         doc.value.format = 'HEX'
+         expect(String(doc)).toBe('0x2a\n')
+       })
+       test('BigInt with OCT format', () => {
+-        const doc = new YAML.Document<YAML.Scalar, false>(BigInt('42'), {
++        const doc = new YAML.Document<YAML.Scalar>(BigInt('42'), {
+           version
+         })
+         doc.value.format = 'OCT'
+@@ -112,7 +112,7 @@ for (const [name, version] of [
+         expect(String(doc)).toBe(exp)
+       })
+       test('negative BigInt with OCT format', () => {
+-        const doc = new YAML.Document<YAML.Scalar, false>(BigInt('-42'), {
++        const doc = new YAML.Document<YAML.Scalar>(BigInt('-42'), {
+           version
+         })
+         doc.value.format = 'OCT'
+@@ -160,10 +160,10 @@ blah blah\n`)
+ 
+       test('long line in map', () => {
+         const foo = 'fuzz'.repeat(16)
+-        const doc = new YAML.Document<
+-          YAML.YAMLMap<YAML.Scalar, YAML.Scalar>,
+-          false
+-        >({ foo }, { version })
++        const doc = new YAML.Document<YAML.YAMLMap<YAML.Scalar, YAML.Scalar>>(
++          { foo },
++          { version }
++        )
+         for (const pair of doc.value.values.values())
+           pair.value!.type = Scalar.QUOTE_DOUBLE
+         expect(
+@@ -176,7 +176,7 @@ blah blah\n`)
+ 
+       test('long line in sequence', () => {
+         const foo = 'fuzz'.repeat(16)
+-        const doc = new YAML.Document<YAML.YAMLSeq<YAML.Scalar>, false>([foo], {
++        const doc = new YAML.Document<YAML.YAMLSeq<YAML.Scalar>>([foo], {
+           version
+         })
+         for (const node of doc.value) node.type = Scalar.QUOTE_DOUBLE
+@@ -191,8 +191,7 @@ blah blah\n`)
+       test('long line in sequence in map', () => {
+         const foo = 'fuzz'.repeat(16)
+         const doc = new YAML.Document<
+-          YAML.YAMLMap<YAML.Scalar, YAML.YAMLSeq<YAML.Scalar>>,
+-          false
++          YAML.YAMLMap<YAML.Scalar, YAML.YAMLSeq<YAML.Scalar>>
+         >({ foo: [foo] }, { version })
+         const seq = doc.value.get('foo')!
+         for (const node of seq) node.type = Scalar.QUOTE_DOUBLE
+@@ -345,7 +344,7 @@ z:
+   })
+ 
+   test('pushing non-Pair item', () => {
+-    const doc = new YAML.Document<YAML.YAMLMap, false>({ x: 3, y: 4 })
++    const doc = new YAML.Document<YAML.YAMLMap>({ x: 3, y: 4 })
+     expect(String(doc)).toBe('x: 3\ny: 4\n')
+     // @ts-expect-error This should fail.
+     expect(() => doc.value.push('TEST')).toThrow(TypeError)
+@@ -369,7 +368,7 @@ z:
+ 
+   describe('No extra whitespace for empty values', () => {
+     const getDoc = () =>
+-      new YAML.Document<YAML.YAMLMap, false>({
++      new YAML.Document<YAML.YAMLMap>({
+         a: null,
+         b: null
+       })
+@@ -388,7 +387,7 @@ z:
+     test('Block map, with value.commentBefore', () => {
+       const doc = getDoc()
+       doc.set('a', new Scalar(null))
+-      doc.get('a').commentBefore = 'c'
++      doc.get('a')!.commentBefore = 'c'
+       expect(doc.toString({ nullStr: '' })).toBe('a:\n  #c\nb:\n')
+     })
+ 
+@@ -409,7 +408,7 @@ z:
+       const doc = getDoc()
+       doc.value.flow = true
+       doc.set('a', new Scalar(null))
+-      doc.get('a').commentBefore = 'c'
++      doc.get('a')!.commentBefore = 'c'
+       expect(doc.toString({ nullStr: '' })).toBe(
+         '{\n  a:\n    #c\n    ,\n  b:\n}\n'
+       )
+@@ -513,8 +512,8 @@ z:
+       expect(String(doc)).toBe(src)
+     })
+     test('explicit tag on empty mapping', () => {
+-      const doc = new YAML.Document<YAML.DocValue, false>({ key: {} })
+-      doc.get('key').tag = '!tag'
++      const doc = new YAML.Document<YAML.YAMLMap>({ key: {} })
++      doc.get('key')!.tag = '!tag'
+       expect(String(doc)).toBe(source`
+         key: !tag {}
+       `)
+@@ -1139,53 +1138,61 @@ describe('lineWidth', () => {
+ 
+ describe('collectionStyle', () => {
+   test('collectionStyle: undefined', () => {
+-    const doc = new YAML.Document<YAML.YAMLMap, false>({ foo: ['bar'] })
++    const doc = new YAML.Document<YAML.YAMLMap<string, YAML.YAMLSeq>>({
++      foo: ['bar']
++    })
+     expect(doc.toString()).toBe('foo:\n  - bar\n')
+ 
+     doc.value.flow = false
+-    doc.get('foo').flow = true
++    doc.get('foo')!.flow = true
+     expect(doc.toString()).toBe('foo: [ bar ]\n')
+ 
+     doc.value.flow = true
+-    doc.get('foo').flow = false
++    doc.get('foo')!.flow = false
+     expect(doc.toString()).toBe('{ foo: [ bar ] }\n')
+   })
+ 
+   test("collectionStyle: 'any'", () => {
+-    const doc = new YAML.Document<YAML.YAMLMap, false>({ foo: ['bar'] })
++    const doc = new YAML.Document<YAML.YAMLMap<string, YAML.YAMLSeq>>({
++      foo: ['bar']
++    })
+     expect(doc.toString({ collectionStyle: 'any' })).toBe('foo:\n  - bar\n')
+ 
+     doc.value.flow = false
+-    doc.get('foo').flow = true
++    doc.get('foo')!.flow = true
+     expect(doc.toString({ collectionStyle: 'any' })).toBe('foo: [ bar ]\n')
+ 
+     doc.value.flow = true
+-    doc.get('foo').flow = false
++    doc.get('foo')!.flow = false
+     expect(doc.toString({ collectionStyle: 'any' })).toBe('{ foo: [ bar ] }\n')
+   })
+ 
+   test("collectionStyle: 'block'", () => {
+-    const doc = new YAML.Document<YAML.YAMLMap, false>({ foo: ['bar'] })
++    const doc = new YAML.Document<YAML.YAMLMap<string, YAML.YAMLSeq>>({
++      foo: ['bar']
++    })
+     expect(doc.toString({ collectionStyle: 'block' })).toBe('foo:\n  - bar\n')
+ 
+     doc.value.flow = false
+-    doc.get('foo').flow = true
++    doc.get('foo')!.flow = true
+     expect(doc.toString({ collectionStyle: 'block' })).toBe('foo:\n  - bar\n')
+ 
+     doc.value.flow = true
+-    doc.get('foo').flow = false
++    doc.get('foo')!.flow = false
+     expect(doc.toString({ collectionStyle: 'block' })).toBe('foo:\n  - bar\n')
+   })
+ 
+   test("collectionStyle: 'flow'", () => {
+-    const doc = new YAML.Document<YAML.YAMLMap, false>({ foo: ['bar'] })
++    const doc = new YAML.Document<YAML.YAMLMap<string, YAML.YAMLSeq>>({
++      foo: ['bar']
++    })
+     expect(doc.toString({ collectionStyle: 'flow' })).toBe('{ foo: [ bar ] }\n')
+ 
+-    doc.get('foo').flow = true
++    doc.get('foo')!.flow = true
+     expect(doc.toString({ collectionStyle: 'flow' })).toBe('{ foo: [ bar ] }\n')
+ 
+     doc.value.flow = true
+-    doc.get('foo').flow = false
++    doc.get('foo')!.flow = false
+     expect(doc.toString({ collectionStyle: 'flow' })).toBe('{ foo: [ bar ] }\n')
+   })
+ })
+@@ -1238,7 +1245,7 @@ describe('Scalar options', () => {
+         defaultStringType: Scalar.QUOTE_DOUBLE,
+         defaultKeyType: Scalar.QUOTE_SINGLE
+       } as const
+-      const doc = new YAML.Document<YAML.YAMLMap, false>({ foo: null })
++      const doc = new YAML.Document<YAML.YAMLMap>({ foo: null })
+       const key = doc.getPair('foo')!.key as Scalar
+       key.type = Scalar.BLOCK_LITERAL
+       expect(doc.toString(opt)).toBe('? "foo"\n')
+@@ -1380,7 +1387,7 @@ describe('Document markers in top-level scalars', () => {
+   })
+ 
+   test("'foo\\n...'", () => {
+-    const doc = new YAML.Document<YAML.Scalar, false>('foo\n...')
++    const doc = new YAML.Document<YAML.Scalar>('foo\n...')
+     doc.value.type = Scalar.QUOTE_SINGLE
+     const str = String(doc)
+     expect(str).toBe("'foo\n\n  ...'\n")
+@@ -1388,7 +1395,7 @@ describe('Document markers in top-level scalars', () => {
+   })
+ 
+   test('"foo\\n..."', () => {
+-    const doc = new YAML.Document<YAML.Scalar, false>('foo\n...')
++    const doc = new YAML.Document<YAML.Scalar>('foo\n...')
+     doc.value.type = Scalar.QUOTE_DOUBLE
+     const str = doc.toString({ doubleQuotedMinMultiLineLength: 0 })
+     expect(str).toBe('"foo\n\n  ..."\n')
+diff --git a/tests/doc/types.ts b/tests/doc/types.ts
+index 89416a8..8186e7b 100644
+--- a/tests/doc/types.ts
++++ b/tests/doc/types.ts
+@@ -20,7 +20,7 @@ import { source } from '../_utils.ts'
+ const parseDocument = <T extends DocValue = DocValue>(
+   source: string,
+   options?: ParseOptions & DocumentOptions & SchemaOptions
+-) => origParseDocument<T, false>(source, options)
++) => origParseDocument<T>(source, options)
+ 
+ describe('tags', () => {
+   describe('implicit tags', () => {
+@@ -208,7 +208,7 @@ describe('number types', () => {
+ - 3.1e+2
+ - 5.1_2_3E-1
+ - 4.02`
+-      const doc = parseDocument<YAMLSeq>(src, {
++      const doc = parseDocument<YAMLSeq<number>>(src, {
+         intAsBigInt: true,
+         version: '1.1'
+       })
+@@ -234,7 +234,7 @@ describe('number types', () => {
+         0.5123,
+         4.02
+       ])
+-      expect(doc.get(0).toJS()).toBe(10n)
++      expect(doc.get(0)!.toJS()).toBe(10n)
+     })
+ 
+     test('Version 1.2', () => {
+@@ -951,9 +951,9 @@ date (00:00:00Z): 2002-12-14\n`)
+ 
+     test('explicit creation', () => {
+       const src = '- { a: A, b: B }\n- { b: X }\n'
+-      const doc = parseDocument(src, { version: '1.1' })
+-      const alias = doc.createAlias(doc.get(0), 'a')
+-      doc.get(1).set(doc.createPair('<<', alias))
++      const doc = parseDocument<YAMLSeq<YAMLMap>>(src, { version: '1.1' })
++      const alias = doc.createAlias(doc.get(0)!, 'a')
++      doc.get(1)!.set(doc.createPair('<<', alias))
+       expect(doc.toString()).toBe('- &a { a: A, b: B }\n- { b: X, <<: *a }\n')
+       expect(doc.toJS()).toMatchObject([
+         { a: 'A', b: 'B' },
+@@ -963,9 +963,9 @@ date (00:00:00Z): 2002-12-14\n`)
+ 
+     test('creation by duck typing', () => {
+       const src = '- { a: A, b: B }\n- { b: X }\n'
+-      const doc = parseDocument(src, { version: '1.1' })
+-      const alias = doc.createAlias(doc.get(0), 'a')
+-      doc.get(1).set(doc.createPair('<<', alias))
++      const doc = parseDocument<YAMLSeq<YAMLMap>>(src, { version: '1.1' })
++      const alias = doc.createAlias(doc.get(0)!, 'a')
++      doc.get(1)!.set(doc.createPair('<<', alias))
+       expect(doc.toString()).toBe('- &a { a: A, b: B }\n- { b: X, <<: *a }\n')
+       expect(doc.toJS()).toMatchObject([
+         { a: 'A', b: 'B' },
+diff --git a/tests/node-to-js.ts b/tests/node-to-js.ts
+index 170cd30..d6da4fa 100644
+--- a/tests/node-to-js.ts
++++ b/tests/node-to-js.ts
+@@ -9,8 +9,8 @@ describe('scalars', () => {
+   })
+ 
+   test('plain in map', () => {
+-    const doc = parseDocument<YAMLMap, false>('key: 42')
+-    expect(doc.get('key').toJS(doc)).toBe(42)
++    const doc = parseDocument<YAMLMap>('key: 42')
++    expect(doc.get('key')!.toJS(doc)).toBe(42)
+   })
+ })
+ 
+@@ -21,44 +21,44 @@ describe('collections', () => {
+   })
+ 
+   test('map in seq', () => {
+-    const doc = parseDocument<YAMLSeq, false>('- key: 42')
+-    expect(doc.get(0).toJS(doc)).toMatchObject({ key: 42 })
++    const doc = parseDocument<YAMLSeq<YAMLMap>>('- key: 42')
++    expect(doc.get(0)!.toJS(doc)).toMatchObject({ key: 42 })
+   })
+ })
+ 
+ describe('alias', () => {
+   test('simple', () => {
+-    const doc = parseDocument<YAMLMap, false>(source`
++    const doc = parseDocument<YAMLMap>(source`
+       one: &a 42
+       two: *a
+     `)
+-    expect(doc.get('two').toJS(doc)).toBe(42)
++    expect(doc.get('two')!.toJS(doc)).toBe(42)
+   })
+ 
+   test('repeated identifier', () => {
+-    const doc = parseDocument<YAMLMap, false>(source`
++    const doc = parseDocument<YAMLMap>(source`
+       one: &a 13
+       two: &a 42
+       three: *a
+       four: &a 99
+     `)
+-    expect(doc.get('three').toJS(doc)).toBe(42)
++    expect(doc.get('three')!.toJS(doc)).toBe(42)
+   })
+ 
+   test('nested aliases', () => {
+-    const doc = parseDocument<YAMLMap, false>(source`
++    const doc = parseDocument<YAMLMap>(source`
+       one: &a 42
+       two: &b { key: *a }
+       three: *b
+     `)
+-    expect(doc.get('three').toJS(doc)).toMatchObject({ key: 42 })
++    expect(doc.get('three')!.toJS(doc)).toMatchObject({ key: 42 })
+   })
+ 
+   test('missing anchor', () => {
+-    const doc = parseDocument<YAMLMap, false>(source`
++    const doc = parseDocument<YAMLMap>(source`
+       one: &a 42
+       two: *b
+     `)
+-    expect(() => doc.get('two').toJS(doc)).toThrow(ReferenceError)
++    expect(() => doc.get('two')!.toJS(doc)).toThrow(ReferenceError)
+   })
+ })

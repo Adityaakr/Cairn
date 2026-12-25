@@ -1,0 +1,33 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index 19004d9..ea98aba 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -328,8 +328,10 @@ export function withoutBase(input: string, base: string) {
+   if (nextChar && nextChar !== "/" && nextChar !== "?") {
+     return input;
+   }
+-  const trimmed = input.slice(_base.length);
+-  return trimmed[0] === "/" ? trimmed : "/" + trimmed;
++  // Collapse leading slashes to prevent protocol-relative URL injection
++  // e.g. withoutBase("/legacy//evil.com", "/legacy") must not return "//evil.com"
++  const trimmed = input.slice(_base.length).replace(/^\/+/, "");
++  return "/" + trimmed;
+ }
+ 
+ /**
+diff --git a/test/base.test.ts b/test/base.test.ts
+index 8fcaf56..a862ad5 100644
+--- a/test/base.test.ts
++++ b/test/base.test.ts
+@@ -62,6 +62,11 @@ describe("withoutBase", () => {
+     },
+     { base: "/admin", input: "/admin-dashboard", out: "/admin-dashboard" },
+     { base: "/admin/", input: "/admin/dashboard", out: "/dashboard" },
++    // Collapse leading "//" to prevent protocol-relative URL injection
++    { base: "/legacy", input: "/legacy//evil.com", out: "/evil.com" },
++    { base: "/legacy/", input: "/legacy//evil.com", out: "/evil.com" },
++    { base: "/legacy", input: "/legacy///evil.com", out: "/evil.com" },
++    { base: "/legacy", input: "/legacy//", out: "/" },
+   ];
+ 
+   for (const t of tests) {

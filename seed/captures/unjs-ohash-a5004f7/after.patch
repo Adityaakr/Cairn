@@ -1,0 +1,35 @@
+diff --git a/src/utils/diff.ts b/src/utils/diff.ts
+index d68876c..803908a 100644
+--- a/src/utils/diff.ts
++++ b/src/utils/diff.ts
+@@ -43,7 +43,7 @@ function _diff(h1: DiffHashedObject, h2: DiffHashedObject): DiffEntry[] {
+ }
+ 
+ function _toHashedObject(obj: any, key = ""): DiffHashedObject {
+-  if (obj && typeof obj !== "object") {
++  if (obj === null || typeof obj !== "object") {
+     return new DiffHashedObject(key, obj, serialize(obj));
+   }
+   const props: Record<string, DiffHashedObject> = {};
+diff --git a/test/utils.test.ts b/test/utils.test.ts
+index 8a0dc47..a3bb217 100644
+--- a/test/utils.test.ts
++++ b/test/utils.test.ts
+@@ -48,4 +48,17 @@ describe("diff", () => {
+       ]
+     `);
+   });
++
++  it("formats falsy primitive changes", () => {
++    expect(diff(true, false)).toMatchInlineSnapshot(`
++      [
++        "Changed \`\` from \`true\` to \`false\`",
++      ]
++    `);
++    expect(diff("value", null)).toMatchInlineSnapshot(`
++      [
++        "Changed \`\` from \`"value"\` to \`null\`",
++      ]
++    `);
++  });
+ });

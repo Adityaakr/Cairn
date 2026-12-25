@@ -1,0 +1,63 @@
+diff --git a/src/server/exec.spec.ts b/src/server/exec.spec.ts
+index e7c2fdd4..fe8f40e6 100644
+--- a/src/server/exec.spec.ts
++++ b/src/server/exec.spec.ts
+@@ -1,4 +1,7 @@
+ import { describe, expect, it } from 'vitest';
++import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
+ import { exec, ExecError } from './exec';
+ 
+ describe('exec', () => {
+@@ -64,6 +67,20 @@ describe('exec', () => {
+     expect(result.exitCode).toBe(0);
+   });
+ 
++  it.skipIf(process.platform === 'win32')('runs a relative command from the working directory', async () => {
++    const cwd = mkdtempSync(join(tmpdir(), 'es-toolkit-exec-'));
++
++    try {
++      writeFileSync(join(cwd, 'script.sh'), '#!/bin/sh\necho local\n', { mode: 0o755 });
++
++      const result = await exec('./script.sh', [], { spawnOptions: { cwd } });
++
++      expect(result.stdout).toBe('local\n');
++    } finally {
++      rmSync(cwd, { recursive: true, force: true });
++    }
++  });
++
+   it('rejects with ExecError when the command cannot be spawned', async () => {
+     await expect(exec('NON_EXISTENT_COMMAND')).rejects.toMatchInlineSnapshot(
+       `[Error: spawn NON_EXISTENT_COMMAND ENOENT]`
+diff --git a/src/server/exec.ts b/src/server/exec.ts
+index 95ae67dc..801a07cb 100644
+--- a/src/server/exec.ts
++++ b/src/server/exec.ts
+@@ -1,6 +1,5 @@
+ import type { ChildProcess, SpawnOptions } from 'node:child_process';
+ import { spawn } from 'node:child_process';
+-import { normalize as normalizePath } from 'node:path';
+ import type { Readable } from 'node:stream';
+ 
+ interface ExecOptions {
+@@ -25,7 +24,7 @@ interface ExecResult {
+  * process result when execution finishes. By default, it throws an {@link ExecError} when the
+  * process exits with a non-zero exit code.
+  *
+- * @param _command - The command to execute.
++ * @param command - The command to execute.
+  * @param args - The arguments passed to the command.
+  * @param options - The options object.
+  * @param options.signal - An optional AbortSignal used to abort the process.
+@@ -53,8 +52,7 @@ interface ExecResult {
+  * console.log(result.exitCode);
+  * // => 1 when there are changes
+  */
+-export async function exec(_command: string, args: string[] = [], options: ExecOptions = {}): Promise<ExecResult> {
+-  const command = normalizePath(_command);
++export async function exec(command: string, args: string[] = [], options: ExecOptions = {}): Promise<ExecResult> {
+   const signal = parseAbortSignal(options);
+ 
+   const resolver = Promise.withResolvers<void>();

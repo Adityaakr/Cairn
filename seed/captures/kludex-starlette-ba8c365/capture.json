@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "The Allow header on a 405 lists methods in a different order each run",
+  "problem": "The route keeps its methods in a set and joins them as they come. The order depends on the hash seed, so the same app can answer with a different `Allow` header. It should be sorted.",
+  "repo": {
+    "url": "https://github.com/Kludex/starlette",
+    "commit": "2cbdcfb54fa54032862ba05df12b2921c897118b"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --all-extras --group dev"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_routing.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/starlette/commit/ba8c365e85829c0ba09fe435c55bf55d57182fbf"
+  },
+  "tags": [
+    "starlette",
+    "http-headers"
+  ],
+  "created_at": "2026-12-25T00:17:22.157Z",
+  "window": false
+}

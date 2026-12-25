@@ -49,6 +49,20 @@ async function prove(c: Candidate) {
     };
     const kept = new Set([...after[0]!.passed, ...after[0]!.failed]);
     const gone = [...(original?.passed ?? []), ...(original?.failed ?? [])].filter((name) => !kept.has(name));
+    if (before.every((r) => r.exitCode === 0) && existsSync(join(dir, "tsconfig.json"))) {
+      // Tests that pass on both sides may still hold a type error that only the compiler sees.
+      const tsc = () => run(["node_modules/.bin/tsc", "--noEmit"], { cwd: dir, work, network: false });
+      const fresh = [await tsc(), await tsc()];
+      if (fresh.every((r) => r.exitCode === 0)) {
+        git("checkout", "-q", "-f", c.parent);
+        git("checkout", "-q", c.commit, "--", ...c.tests.filter((t) => inFix.includes(t)));
+        const old = [await tsc(), await tsc()];
+        const side = (r: RunResult): SideRun => ({ exitCode: r.exitCode, ms: r.ms, passed: [], failed: [] });
+        if (old.every((r) => r.exitCode !== 0 && !r.timedOut)) return finish("verified", "the type check fails twice on the old code and passes twice on the new code", {
+          ...proof, kind: "types", command: ["npx", "tsc", "--noEmit"], before: old.map(side), after: fresh.map(side), failure: old[0]!.output.slice(-3000),
+        });
+      }
+    }
     if (before.some((r) => r.exitCode === 0)) return finish("rejected", before.every((r) => r.exitCode === 0) ? "the final tests already pass on the old code" : "flaky: the old code passed once and failed once", proof);
     if (after.some((r) => r.exitCode !== 0)) return finish("rejected", after.every((r) => r.exitCode !== 0) ? "the final tests still fail on the new code" : "flaky: the new code passed once and failed once", { ...proof, afterFailure: after[0]!.raw.output.slice(-1500) });
     if (gone.length) return finish("rejected", `${gone.length} test(s) disappeared between the two runs`, { ...proof, gone });

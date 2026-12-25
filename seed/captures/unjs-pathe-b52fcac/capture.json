@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "resolve() strips the double slash from Windows network paths",
+  "problem": "A UNC path such as `\\\\server\\share\\file` should resolve to `//server/share/file`. `resolve` collapses repeated slashes and returns a path with one, which points somewhere else.",
+  "repo": {
+    "url": "https://github.com/unjs/pathe",
+    "commit": "55a21be8a14b70ec67098d3f68f54a34f3796fd4"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run test/index.spec.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/pathe/commit/b52fcacc59717a1e4a8783d4bbfae7fa81b4db07"
+  },
+  "tags": [
+    "pathe",
+    "windows",
+    "paths"
+  ],
+  "created_at": "2026-12-25T00:17:22.369Z",
+  "window": false
+}

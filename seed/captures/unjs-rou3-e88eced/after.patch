@@ -1,0 +1,720 @@
+diff --git a/.agents/regexp.md b/.agents/regexp.md
+index d82cbbb..488f226 100644
+--- a/.agents/regexp.md
++++ b/.agents/regexp.md
+@@ -58,6 +58,7 @@ Inverse of `routeToRegExp`: parses an anchored, PCRE-compatible regex (or source
+ - **Segments:** `(?<x>[^/]+)`, `[^/]+?` (in a mixed segment) / legacy `[^/]*` → `:x`; `\/(?<x>[^/]+(?:\/[^/]+)*)` → `:x+` (`VALUE_CATCH_ALL` rewrites it, lazy too, to the `[\s\S]+` older versions emitted before parsing; all now needing a value in each segment; a named `[\s\S]*` is a `:x(.*)`, above), in an optional unit `:x*` (same route as `{/:x+}?`; 0.11's empty-capable `[\s\S]*` one is a `{/:x(.*)}?` now, above); 0.11's closed `**:x` ending `(?:\/\/|(?<x>…)\/?)` → `(?<x>[\s\S]+)` (`REQUIRED_VALUE`, the 0.10 `(?:\/|…)` one → `[\s\S]*`); an in-segment optional lone param comes back as `pre-:x?` (`mergeGroup`); an unnamed `[\s\S]*` (lazy too) → `*`, and an unnamed `[^/]*` (the single-segment `*` of 0.11 and older) → `([^\x2f]*)` (a constraint can't hold `/`): the same paths as 0.11's regexes, `/foo/*`'s `(?:\/(?<_0>[^/]*))??` → `{/([^\x2f]*)}?`, and at the root (`/*`, `/*/:x?`) as a leading group, `{/([^\x2f]*)}?` (see below). Captures follow 0.12's router, which ranks a constraint above a plain `:x`: after an optional param (`/:x?/*` → `/:x?{/([^\x2f]*)}?`) `/a` gives `0`, not `x`. Throws where no route matches the same paths: a whole last-segment `[^/]*` before a plain `\/?` (hand-written; it matches `""` on `/foo/`, where a route's last segment can't be empty), and an optional group ending the route after an empty segment and optional params only (0.11's `/a//*`, `//*`, `//:x?/*`: the route without it ends in the empty segment, i.e. drops it); `(pat)` → `(pat)`; `(?<x>pat)` → `:x(pat)`; route-syntax literals re-escaped; a word char or non-ASCII char after a bare `:name` is escaped (`:x\abc`, `:x\é`; a `-` ends a name, so it stays bare); a group after a bare `:name` gives the name its body without a `/` (`(?<x>[^/]+?)(?<_0>\d+)` → `:x([^\x2f]+?)(\d+)`, which `getParamRegexp` emits back as `[^/]+?`: the regex for `{:x}(\d+)`, see `joinGroup`); a constraint body holding a capturing group or a `--` / `&&` in a class (`classSetOp`, the check `addRoute` runs) throws, and so does a `*` right after a `*` (would read as `**`): `addRoute` rejects both. Optional units classify by inner shape into `:x?` / `:x*` / `**` / merged `{…}?` groups. Equivalent outputs come back in one spelling (`/a{/:x+}?` → `/a/:x*`, `/a{/**}?` → `/a/**`, and so does `/a{/*}?` (`KNOWN_NON_EQUIVALENT`: only the `**`'s deprecated `_` alias differs) and `/a{/([\s\S]*)}?`, an over-matching constraint with the same regex).
+ - **Unnamed captures** (`(?<_N>…)`) are told apart by the raw group name (`matchNamedGroup`'s `unnamed`, `UNNAMED`), never the decoded one: a param `:_0` is emitted escaped (`__rou3_esc___0`) and decodes to the same `_0`. An optional one stays unnamed: `(?:\/(?<_0>pat))?` → `{/(pat)}?` on the previous segment, or starting the route with none (`{/(pat)}?/b`, absolute, see [syntax.md](syntax.md#leading-)) (`:_0(pat)?` would be a param keyed `_0`, not `0`; inside a group (`{…}` can't nest), or a body with no constraint form like `[^/]+`, it throws). Other root optionals of whole segments with nothing to merge onto lead the route the same way (`^(?:\/a)?\/b` → `{/a}?/b`); a root in-segment one (`^(?:foo)?`), text after a leading group (`^(?:\/a)?(?:b)?\/c`) and a group in a group (`^(?:\/a(?:\/b)?)?\/c`, also after a segment) throw: `addRoute` rejects those routes.
+ - **Percent-encoding:** `%XX` comes back as written (`/caf%C3%A9`, never decoded: `%2F`, `%25` would change the route), and `reverseSegment`'s `literal` throws on a char (read by code point) `encodeLiteral` would change (`é`, space, `\{`, `\?`, `\^`) or a U+FFFD-U+FFFF placeholder, naming its encoded form: route text is encoded, so no route has it (see [syntax.md](syntax.md#percent-encoding)).
++- **Dot segments:** a literal `.` / `..` segment (`%2e` too) comes back escaped (`literalDots`: `\/\.\.\/` → `\.\.`); unescaped, `addRoute` would resolve it (see [syntax.md](syntax.md#dot-segments)).
+ - **Reject by default:** `reverseSegment()` is a whitelist; look-arounds and other `(?…)` constructs, backreferences / metaclass escapes outside a constraint, bare regex operators, constraint bodies with `/`, flags `i`/`m`/`s`/`u`/`v` (`g`/`y`/`d` ignored), unanchored input, and group names that decode to no valid param name all throw. Constraint bodies are opaque and kept verbatim.
+ - **Legacy inputs** (older look-behind, pre-trailing-slash-change two-slash, 0.9.x `\/?` endings with `.*` / `.+` catch-alls, 0.10's closed endings for an empty-capable `:x` / `**:x`, 0.11's empty-capable `:x*` forms and `ROOT_REPEAT`) are accepted and read as the route they were emitted for, which may now match fewer paths (0.11's non-root `:x*` and mid-route `**:x` come back as an optional / plain `:x(.*)`, which matches their paths exactly, see above); pinned in `regexp-to-route.test.ts`.
+ - **Round-trip:** `routeToRegExp(regExpToRoute(re)).source === re.source` for every non-fallback fixture, and the reversed route must route like the original. Alternation fallbacks and look-ahead forms throw. Known non-equivalences are listed in `KNOWN_NON_EQUIVALENT` (stale-guarded).
+diff --git a/.agents/syntax.md b/.agents/syntax.md
+index 6ed5227..ab0b06c 100644
+--- a/.agents/syntax.md
++++ b/.agents/syntax.md
+@@ -1,6 +1,6 @@
+ # Pattern syntax
+ 
+-`addRoute` pipeline: `absolutePattern` (see [below](#leading-)) → `checkConstraints` → `starGroups` (a `(.*)` group is a `*`, a `:name(.*)` one keyed by name, see [matching.md](matching.md#greedy-)) → `expandGroupDelimiters` → `encodeEscapes` / `splitRoute` → `expandModifiers` (`:x+` → `**:x`, `:x*` → `**:x` + the route without it, see [matching.md](matching.md#empty-segments-and-normalization); `pre-:x?` → `pre-:x` + `pre-`, but after a capture it stays for `getParamRegexp`, see [below](#params-sharing-a-segment)) → `splitStar` (a `*` inside a segment: its segment-local pieces around a `**`, see [matching.md](matching.md#greedy-)) → per segment `segmentKey` (static key) or `getParamRegexp` / `addName`, both percent-encoding literal text (`encodeLiteral`, see [below](#percent-encoding)). Each helper bails early when its trigger is absent (`\`, `�`, a tab / LF / CR, `(.*)`, `{`, trailing `?`/`+`/`*`, `(`/`{`/`}`, an encode-set char), so plain routes skip the scanners. Keep those guards.
++`addRoute` pipeline: `absolutePattern` (see [below](#leading-)) → `checkConstraints` → `dotSegments` (see [below](#dot-segments)) → `starGroups` (a `(.*)` group is a `*`, a `:name(.*)` one keyed by name, see [matching.md](matching.md#greedy-)) → `expandGroupDelimiters` → `encodeEscapes` / `splitRoute` → `expandModifiers` (`:x+` → `**:x`, `:x*` → `**:x` + the route without it, see [matching.md](matching.md#empty-segments-and-normalization); `pre-:x?` → `pre-:x` + `pre-`, but after a capture it stays for `getParamRegexp`, see [below](#params-sharing-a-segment)) → `splitStar` (a `*` inside a segment: its segment-local pieces around a `**`, see [matching.md](matching.md#greedy-)) → per segment `segmentKey` (static key) or `getParamRegexp` / `addName`, both percent-encoding literal text (`encodeLiteral`, see [below](#percent-encoding)). Each helper bails early when its trigger is absent (`\`, `�`, a tab / LF / CR, a dot segment, `(.*)`, `{`, trailing `?`/`+`/`*`, `(`/`{`/`}`, an encode-set char), so plain routes skip the scanners. Keep those guards.
+ 
+ ## Leading `/`
+ 
+@@ -14,6 +14,16 @@ A relative pattern gets a `/` (`foo/:id` is `/foo/:id`; URLPattern never matches
+ - `regExpToRoute`: a root optional of whole segments with no segment to merge onto comes back as a leading group (`^(?:\/(?<_0>\d+))?\/b` → `{/(\d+)}?/b`; `mergeGroup`). Only at the top level and only when the body has no `\/` before it (`/{/a}?` is an empty first segment, then the group). The result's groups are expanded like `addRoute` does, so text after it throws (`^(?:\/a)?(?:b)?\/c`); a body holding a group throws in `mergeGroup` (`^(?:\/a(?:\/b)?)?\/c` would be `{/a{/b}?}?/c`, after a segment too).
+ - Types (`InferRouteParams`) need nothing: they read names, not segments. A greedy `*` in a leading group is a catch-all as anywhere (`{/*}?/b` is `/*/b` or `/b`).
+ 
++## Dot segments
++
++`.` / `..` segments (`%2e` too, any case: what `new URL()` reads as one) are resolved like `new URL()` resolves a path, as URLPattern canonicalizes a pattern (WPT `/foo/../bar` is `/bar`). `dotSegments()` (`operations/_utils.ts`) is the one rule, used by `addRoute`, `removeRoute` and `routeToRegExp` right after `absolutePattern` (and `checkConstraints`, so every `/` splits a segment: no constraint holds one), on the text as written, before anything else reads it; errors quote the pattern as written. It bails with one `DOT_SEGMENT` test.
++
++- A `..` at the root stays there (`/../a` is `/a`); one ending the pattern leaves a `/` (`/a/b/..` is `/a/`, the same route as `/a`). Empty segments are segments (`/a//../b` is `/a/b`, `/a/..//b` is `//b`).
++- A segment holding an escape is text (`/\.\./bar` is the static key `..`, `\%2e` keeps a `%2e`). URLPattern resolves those too (an escape only makes text there, and its input never holds a dot segment), but a literal is the one way to match a raw `..` the caller didn't normalize. `..x`, `...` and `..:x` are no dot segments.
++- **Reserved:** URLPattern canonicalizes each fixed-text part alone, the `/` before a `:name` / `*` / `(…)` being the param's, so next to dynamic syntax it gives no path (`/:id/..` is `/:id/`, `/a/../:id` `//:id`, `/a/./*` `/a//*`, `/a{/..}?/b` `/a{/}?/b`, `/a/..:x` `/{:x}`). So these throw (`DOT_SEGMENT_NEXT_TO`): a `..` removing a segment that is not plain text (`isText`: `segmentKey` gives a static key, no `{` / `}` or raw `?`; a leading group's first piece too, `{a}/..`), a dot segment right before a segment starting with `:` / `*` / `(`, and (`expandGroupDelimiters`, per expansion) one left in or next to a `{…}` group (`/a{/..}?/b`, `/a/{..}/b`, `/a/{.}./b`). Where the whole-path result is URLPattern's, it is resolved: plain text on both sides (`/:id/a/../b` is `/:id/b`, `/a/../b-:id` is `/b-:id`, `/a/./{b}?` is `/a/{b}?`), and a group's `/`-split text (`/a{/b/../c}?` is `/a{/c}?`).
++- `regExpToRoute` escapes a literal dot segment (`literalDots`: `\/\.\/` is `\.`), so the route round-trips.
++- Derived APIs (overlap, `routeNodeKeys`, the compiler) read the tree; identities (`routeId`, `expandedRouteId`) are of the resolved pattern, so `/docs/../api` and `/api` are one route.
++
+ ## Escapes
+ 
+ Any `\x` outside a constraint is a literal `x`, as in URLPattern (`/foo\.bar` matches `/foo.bar`, `\\` is a `\`). Inside a constraint it is regex (`(\d+)`). One escape model, in `operations/_utils.ts`, used by the router and `routeToRegExp` alike (#227):
+@@ -51,6 +61,7 @@ Syntax with no defined meaning throws `rou3: <what> (<route as written>)` (`inva
+ - A modifier on a `(.*)` / `:name(.*)` (a catch-all, like `*?`): `starGroups` leaves a `(.*)*` / `:name(.*)*` (rejected as a group or constrained param with a `*`) and writes the others as `*?` / `*+`, which `getParamRegexp` rejects. `MISPLACED_MODIFIER` names catch-alls.
+ - `getParamRegexp` (depth 0): an invalid name after `:` (it reads the `\w`, `$` and non-ASCII run, so `:`, `:0`, `:1st`, `:café` and `:id$` all throw `invalid param name` naming the run); a group that is empty or starts with `?`; a raw `?` / `+` quantifier (a `?` ending the segment right after a `:name` / `:name(…)`, `PARAM_MODIFIER`, is the in-place optional); a `*` right after a name, group or `*` (ambiguous with a modifier; `a**b`, `x**`: a mid-segment `**`, which `splitStar` already reports with this message, while a segment starting with `**` is read as `*` by `splitRoute`, `/**.md` = `/*.md`). Two `*`s apart in a segment (`file-*-*`) are two catch-alls (`oneCatchAll`).
+ - `_add`, static segment: an unescaped `?` (`/foo?`, `/a/b?/c`, `\:x?`): lookup paths never hold a query string, so it could never match. `\?` is a literal; `+` / `*` stay literal in a static segment (`/c++`). Shares `MISPLACED_MODIFIER` (where each goes: `?` after `:name` / `:name(…)`, `+` / `*` after a whole-segment `:name`, none after `**:name`; and the escape) with the modifier errors and the mid-segment `**` (one message, bundle size).
++- `dotSegments` / `expandGroupDelimiters`: a `.` / `..` segment next to a param, catch-all or group (see [above](#dot-segments)).
+ - `addName()`: a name that is not `[A-Za-z_]\w*` (quoted as written: a `**:name` runs to its segment's end, so the quote drops the `\` `scanFirstGroup` puts before a name char outside a constraint, `/a/**:x{s}?` names `"xs"`, and decodes `encodeEscapes`' placeholders, `/a/**:x\:y` names `"x\:y"`; a hand-written `\` + name char there is dropped too, the two can't be told apart); a name repeated within one expansion (a bare `**` counts as `_`, its deprecated alias): `rou3: duplicate param name "x" (…)`. `getParamRegexp` records its names here while scanning, before any regex is built.
+ 
+ `routeToRegExp` validates by calling `addRoute` on a throwaway router, so every error is the router's. Deliberately accepted: stray `)`, `+` / `*` in static segments (`/c++`), `\b` / `\B` in a constraint (a segment end and a `/` are both non-word). Known gap: a lone `(` / `)` inside a class in a constraint (`:x([(])`, `:x([)])`) is mis-parsed (a pair throws, above); escape it (`:x([\(])`).
+diff --git a/AGENTS.md b/AGENTS.md
+index 2fa2440..a602535 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -25,6 +25,7 @@ Read the relevant doc before changing that area:
+ - Lookup ignores at most one trailing slash; middle empty segments are meaningful. The one reader of that slash is a trailing `*` over zero segments, for its capture only: `/a/*` matches `/a` (no key; optional, as in 0.11, unlike URLPattern) and `/a/` (`""`).
+ - `*` is URLPattern's greedy catch-all (`(.*)`, also inside a segment), `**` the same plus zero segments; one catch-all per route (`*`, `**`, `:x+`, `:x*`, `(.*)`, `:x(.*)`). A written `(.*)` group is that `*` and a `:name(.*)` a `*` keyed by `name` (`starGroups`, before anything else reads the pattern). On a shared node `**` < `*` < `**:name` (containment). See [matching.md](.agents/matching.md#greedy-).
+ - Literal pattern text is percent-encoded once, at insert, like URLPattern (`encodeLiteral`, see [syntax.md](.agents/syntax.md#percent-encoding)); lookup paths are never decoded or encoded (callers pass `new URL().pathname`). Encode only after syntax is parsed.
++- `.` / `..` pattern segments (`%2e` too) are resolved at insert like `new URL()` resolves a path (`dotSegments`, see [syntax.md](.agents/syntax.md#dot-segments)), as URLPattern does; an escaped one is literal, and next to a param, catch-all or group they throw. Lookup paths are resolved only with `normalize`.
+ - A `:name` never captures `""`, and no segment a `:name+`, `:name*` or `**:name` takes is empty (URLPattern's `[^/]+(?:/[^/]+)*`; a user-written `**:name` is the same catch-all as `:name+`); `*`, `**`, `:name(.*)` (a `*` keyed by name) and constraints may take empty segments (see [matching.md](.agents/matching.md#empty-segments-and-normalization)).
+ - Unnamed captures (`*`, a bare `**`, unnamed groups) are keyed `"0"`, `"1"`, … in pattern order over the whole pattern, as in URLPattern (the pieces a `*` inside a segment is split into share one key); a bare `**` over zero segments leaves its key out. The router also reports a bare `**` as `_` (deprecated alias, no regex group; see [matching.md](.agents/matching.md#unnamed-captures)).
+ - Optional features (overlap, regexp, `routeNodeKeys`, `regExpToRoute`) must stay tree-shakeable; `test/bench/bundle.test.ts` budgets the core bundle.
+diff --git a/README.md b/README.md
+index ec7cebd..9977ed4 100644
+--- a/README.md
++++ b/README.md
+@@ -208,6 +208,16 @@ Groups can't be nested or repeated (`{...}+` and `{...}*` throw).
+ - `/{/:lang}?/docs` starts with an empty segment: it matches `//docs` and `//en/docs`.
+ - Text right after a leading `{/…}?` throws (`{/a}?b`, `{/:id}?.png`, `{/a}?{.json}?`): without the group, the route would not start with `/`. Follow the group with `/`, another `{/…}` group, or nothing.
+ 
++### Dot segments
++
++`.` and `..` segments in a pattern are resolved like `new URL()` resolves a path, as in URLPattern: `/docs/../api/:id` is `/api/:id`, `/a/./b` is `/a/b`, and a `..` at the root stays there (`/../a` is `/a`). Percent-encoded dots count too (`%2e`, `.%2E`, `%2e%2e`). Escape a dot to keep the segment literal: `/raw/\\.\\./etc` matches `/raw/../etc` (lookup paths are never resolved unless you pass [`normalize`](#path-normalization)).
++
++URLPattern resolves each part of a pattern on its own, so next to a param its result is no longer a path (`/:id/..` stays `/:id/`, `/a/../:id` becomes `//:id`). rou3 throws instead when:
++
++- a `..` would remove a segment that isn't plain text (`/:id/..`, `/*/..`, `/a/{b}?/..`);
++- a `.` or `..` comes right before a segment that starts with a param, a catch-all or a regex group (`/a/../:id`, `/a/./*`);
++- a `.` or `..` segment is inside a `{...}` group or touches one (`/a{/..}?/b`, `/a/{..}/b`, `/a/..{x}?`).
++
+ ### Escaping
+ 
+ Escape `:`, `*`, `?`, `+`, `(`, `)`, `{` and `}` with a backslash to match them literally. Outside a regex constraint, any escaped character is literal (`\\.` is `.`, `\\\\` is `\`), as in URLPattern. A `\` can't escape `/` or end a segment.
+@@ -251,6 +261,7 @@ Every API sees the encoded text: `removeRoute`, `routeToRegExp`, `routeNodeKeys`
+ - A `\/`.
+ - Text right after a leading `{/…}?` group (`{/a}?b`).
+ - A tab, newline or carriage return (write `%09`, `%0A`, `%0D`).
++- A `.` or `..` segment next to a param, catch-all or group (`/:id/..`, `/a/../:id`, `/a{/..}?/b`, see [dot segments](#dot-segments)).
+ - A character from U+FFFD to U+FFFF (used internally).
+ - In a regex constraint:
+   - a capturing group, also in a class (`/:x((a))`, `/:x([(a)])`): use `(?:…)`, or escape a class paren (`[\\(]`);
+@@ -273,7 +284,7 @@ rou3 matches HTTP request paths segment by segment in a tree. That leads to a fe
+ | Optional segment after a catch-all (`/*/:x?` on `/x/y`) | The catch-all takes it: `{ 0: "x/y" }`        | Segments after a catch-all match from the end: `{ 0: "x", x: "y" }`                                    |
+ | Optional segment before a trailing `*` (`/a/:x?/*` on `/a/b`) | The `*` takes it: `{ 0: "b" }` (as in rou3 0.11) | The optional segment takes it: `{ x: "b" }` (`routeToRegExp` too)                                       |
+ | Patterns without a leading `/` (`users/:id`) | Relative: never match a pathname                         | Read as `/users/:id`                                                                                    |
+-| `.` and `..` segments                     | Resolved                                                    | Not resolved in input paths unless `{ normalize: true }`                                                |
++| `.` and `..` segments                     | Resolved                                                    | Resolved in patterns (an escaped one is literal; next to a param or group they throw, see [dot segments](#dot-segments)). Not resolved in input paths unless `{ normalize: true }` |
+ | Case                                      | Can be case-insensitive                                     | Always case-sensitive                                                                                   |
+ | Input paths                               | Any URL; percent-encoded for you                            | Must start with `/` and be percent-encoded already (`new URL().pathname`); never decoded               |
+ | Param names                               | Unicode identifiers                                         | ASCII `[A-Za-z_]\w*`; a non-ASCII char or `$` right after one throws                                    |
+@@ -289,6 +300,7 @@ rou3 matches HTTP request paths segment by segment in a tree. That leads to a fe
+ | `/a/*{/b}?` on `/a/x/b` (optional group after a catch-all)          | `{ 0: "x/b" }`                   | `{ 0: "x" }`; likewise `/:a+/:b?` on `/x/y` gives `{ a: "x", b: "y" }`                                       |
+ | `{/:a}?/*` on `/b` (optional segment before a trailing `*`)          | `{ 0: "b" }`                     | `{ a: "b" }`                                                                                                 |
+ | `/:x?/a/*` on `/a/a/b` (optional segment before a static one)        | `{ x: "a", 0: "b" }` (left to right, as `routeToRegExp` gives) | `{ 0: "a/b" }`: a static segment beats a param, so the route without the optional one wins (`**` too) |
++| `/\\.\\./bar` (escaped dot segment)                                 | Resolved: `/bar`                 | Literal: matches `/../bar` only. URLPattern can't write a literal dot segment (its input paths have none) |
+ | `{v2}?/api` (leading group without `/`)                              | Matches `/api` only (`v2/api` is relative) | Each variant gets a `/`: matches `/v2/api` and `/api`                                              |
+ | `/*{.webp}?` on `/a.webp` (optional text after a greedy capture)     | `{ 0: "a.webp" }`                | `{ 0: "a" }`: the route with the group wins                                                                  |
+ | `/*-{:x}?(y)` on `/a--y` (group holding a param, before more of its segment) | `{ 0: "a-", 1: "y" }`    | `{ 0: "a", x: "-", 1: "y" }`. A group holding only a param that ends its segment is that param, as in URLPattern (`/*-{:x}?` is `/*-:x?`, `/a/*{:x}?` is `/a/*:x?`) |
+@@ -358,7 +370,7 @@ findRoute(router, "GET", "/raw//"); // params: { "0": "" } (the trailing slash i
+ 
+ ### Path normalization
+ 
+-`.` and `..` segments are **not** resolved by default. If your input paths may contain them, enable `normalize`:
++`.` and `..` segments in input paths are **not** resolved by default (in patterns they are, see [dot segments](#dot-segments)). If your input paths may contain them, enable `normalize`:
+ 
+ ```js
+ findRoute(router, "GET", "/foo/bar/../baz", { normalize: true }); // matches "/foo/baz"
+@@ -474,8 +486,8 @@ addRoute(router, "GET", "/path/:name", { b: true });
+ removeRoute(router, "GET", "/path/:name"); // "/path/:id" is still registered
+ ```
+ 
+-- **Pass the pattern as you registered it.** Only spellings the tree can't tell apart are equivalent (`/a/` and `/a`, `/**.md` and `/*.md`): `/path/*` doesn't remove `/path/:name`, and `/ab` doesn't remove `/a{b}`.
+-- **Errors:** `removeRoute` throws the same `rou3:` error as `addRoute` for a reserved group or modifier: `{...}+` / `{...}*`, text right after a leading `{/…}?` (`{/a}?b`), or a misplaced `+` / `*` (`/a/pre-:x+`). Other [invalid patterns](#invalid-patterns) can't have been added, so they remove nothing (`{oops/x`).
++- **Pass the pattern as you registered it.** Only spellings the tree can't tell apart are equivalent (`/a/` and `/a`, `/**.md` and `/*.md`, `/docs/../api` and `/api`): `/path/*` doesn't remove `/path/:name`, and `/ab` doesn't remove `/a{b}`.
++- **Errors:** `removeRoute` throws the same `rou3:` error as `addRoute` for a reserved group or modifier: `{...}+` / `{...}*`, text right after a leading `{/…}?` (`{/a}?b`), a misplaced `+` / `*` (`/a/pre-:x+`), or a `.` / `..` segment next to a param or group (`/:id/..`). Other [invalid patterns](#invalid-patterns) can't have been added, so they remove nothing (`{oops/x`).
+ 
+ ## Compiler
+ 
+@@ -660,7 +672,7 @@ It understands the regexes `routeToRegExp` emits, and every one of them round-tr
+ - A constraint that can match `/` (`:x(.+)`, `:x([^.]+)`) can span several segments in the regex (`/a/:x(.+)` matches `/a/b/c`), while the router splits the path into segments first. A `(.*)` / `:x(.*)` is a `*`, matched exactly.
+ - The empty path `""`: the router treats it as `/` (with no trailing slash for a `*`: `/*` doesn't match it). The regex matches it only for root routes whose first segment is optional (`/**`, `/:x*`, `/:x?`), not for `/` itself.
+ - In PCRE and Perl, `$` also matches before a final `\n`, so there the regex also matches `<path>\n`.
+-- `.` and `..` are not resolved. Normalize the path first if your router uses `normalize: true`.
++- `.` and `..` in the path are not resolved (in the pattern they are, as in `addRoute`). Normalize the path first if your router uses `normalize: true`.
+ 
+ **Params.** Unnamed captures are named `_0`, `_1`, … in the regex (`"0"`, `"1"`, … in the router). A regex can't capture one group under two names, so there is no group for the router's deprecated `_` alias of a bare `**`: read the numbered one. A `**:name` / `:name+` / `:name*` is `[^/]+(?:\/[^/]+)*`, as in URLPattern. When optional segments meet a constrained optional, or several optional segments follow a catch-all, the regex can assign a segment to a different param than the router (`/a/:x?/:y(\d+)?` on `/a/1` sets `x`, the router sets `y`). The set of matched paths is still the same.
+ 
+diff --git a/src/_group-delimiters.ts b/src/_group-delimiters.ts
+index a739985..5950138 100644
+--- a/src/_group-delimiters.ts
++++ b/src/_group-delimiters.ts
+@@ -1,4 +1,10 @@
+-import { absolutePattern, invalidSyntax, MISPLACED_MODIFIER } from "./operations/_utils.ts";
++import {
++  absolutePattern,
++  DOT_SEGMENT,
++  DOT_SEGMENT_NEXT_TO,
++  invalidSyntax,
++  MISPLACED_MODIFIER,
++} from "./operations/_utils.ts";
+ 
+ /** `[pre, body, suf, mod]` split of a `{...}` group, or `undefined`. */
+ export type GroupDelimiter = [pre: string, body: string, suf: string, mod: string | undefined];
+@@ -98,6 +104,10 @@ export function expandGroupDelimiters(path: string, input: string = path): strin
+ 
+   const full = joinGroup(joinGroup(pre, body, input), suf, input);
+   const expanded = mod ? [full, joinGroup(pre, suf, input)] : [full];
++  // A `.` / `..` segment left after `dotSegments` is in a group or touches
++  // one (`/a{/..}?/b`, `/a/{.}./b`): URLPattern resolves the group's text on
++  // its own (`/a{/}?/b`), no path rule
++  if (expanded.some((e) => DOT_SEGMENT.test(e))) invalidSyntax(DOT_SEGMENT_NEXT_TO, input);
+   if (pre) return expanded;
+   // After a leading `{/…}?`: `/`, another `{/…}` group or nothing
+   if (mod && body.charCodeAt(0) === 47 /* '/' */ && suf && !/^\{?\//.test(suf)) {
+diff --git a/src/operations/_utils.ts b/src/operations/_utils.ts
+index 5e1ee07..280351f 100644
+--- a/src/operations/_utils.ts
++++ b/src/operations/_utils.ts
+@@ -237,6 +237,55 @@ export function absolutePattern(path: string): string {
+   return /^[/{]/.test(path) ? path : `/${path}`;
+ }
+ 
++/**
++ * `path` with its `.` / `..` segments (`%2e` too, any case) resolved like
++ * `new URL()` resolves a path, as URLPattern canonicalizes a pattern:
++ * `/foo/../bar` is `/bar`, `/a/./b` is `/a/b`, a `..` at the root stays
++ * there, and one ending the path leaves a `/` (`/a/b/..` is `/a/`). A segment
++ * with an escape is text (`/\.\./bar`). URLPattern resolves each part of a
++ * pattern on its own, so next to dynamic syntax its result is no path
++ * (`/:id/..` is `/:id/`, `/a/../:id` is `//:id`, the `/` before a `:name`
++ * being the param's): a `..` removing anything but plain text and a dot
++ * segment right before a `:name` / `*` / `(…)` segment throw, and so does
++ * one in a `{…}` group (`DOT_SEGMENT` in `expandGroupDelimiters`). Shared by
++ * `addRoute`, `removeRoute` and `routeToRegExp`; after `checkConstraints`, so
++ * every `/` splits segments (a group's `/` too: `/a{/b/../c}?` is
++ * `/a{/c}?`, as in URLPattern).
++ */
++export function dotSegments(path: string): string {
++  if (!DOT_SEGMENT.test(path)) return path;
++  const s = path.split("/");
++  const out = [s[0]];
++  // The last segment was a dot segment
++  let dot = false;
++  for (let i = 1; i < s.length; i++) {
++    const m = /^(?:\.|%2e)(\.|%2e)?$/i.exec(s[i]);
++    if (m) {
++      // A leading-group pattern's first piece is no root (`{a}/..`)
++      if (m[1] && (out.length > 1 || out[0]) && !isText(out.pop()!)) {
++        invalidSyntax(DOT_SEGMENT_NEXT_TO, path);
++      }
++      dot = true;
++      continue;
++    }
++    if (dot && /^[:*(]/.test(s[i])) invalidSyntax(DOT_SEGMENT_NEXT_TO, path);
++    out.push(s[i]);
++    dot = false;
++  }
++  if (dot) out.push("");
++  return out.join("/");
++}
++
++/** A segment of plain text: no param, catch-all, group or raw `?`. */
++const isText = (segment: string) =>
++  typeof segmentKey((segment = encodeEscapes(segment))) === "string" &&
++  !/[{}]|(^|[^\\])\?/.test(segment);
++
++/** A `.` / `..` segment (`%2e` too) somewhere in a pattern. */
++export const DOT_SEGMENT: RegExp = /(?:^|\/)(?:\.|%2e){1,2}(?=\/|$)/i;
++
++export const DOT_SEGMENT_NEXT_TO = "`.` / `..` segment next to a param, catch-all or group";
++
+ /**
+  * Throws a `rou3:` error for pattern syntax with no meaning (yet), quoting the
+  * route as written.
+diff --git a/src/operations/add.ts b/src/operations/add.ts
+index 8614a3d..5a87f37 100644
+--- a/src/operations/add.ts
++++ b/src/operations/add.ts
+@@ -7,6 +7,7 @@ import {
+   absolutePattern,
+   checkConstraints,
+   decodeEscapes,
++  dotSegments,
+   encodeEscapes,
+   encodeLiteral,
+   expandedRouteId,
+@@ -42,12 +43,16 @@ export type { Unnamed };
+  * Literal text is percent-encoded (`/café` is `/caf%C3%A9`), and a pattern
+  * without a leading `/` gets one.
+  *
++ * `.` / `..` segments are resolved like `new URL()` resolves a path
++ * (`/foo/../bar` is `/bar`, see README "Dot segments").
++ *
+  * @throws a `rou3:` error quoting the pattern when its syntax has no meaning
+  * (see README "Invalid patterns"): for example an unclosed `(` or `{`, a
+  * misplaced modifier (`*?`, `/foo?`), an invalid or repeated param name (`/:0`,
+  * `/a/:x/:x`), a second catch-all (`/*\/x/*`), a capturing group, anchor,
+- * look-around or backreference in a regex constraint, or a raw tab, LF or CR
+- * (URLPattern drops it; write `%09`, `%0A`, `%0D`).
++ * look-around or backreference in a regex constraint, a raw tab, LF or CR
++ * (URLPattern drops it; write `%09`, `%0A`, `%0D`), or a `.` / `..` segment
++ * next to a param, catch-all or group (`/:id/..`, `/a/../:id`).
+  */
+ export function addRoute<T>(
+   ctx: RouterContext<T>,
+@@ -58,9 +63,11 @@ export function addRoute<T>(
+   method = method.toUpperCase();
+   path = absolutePattern(path);
+   checkConstraints(path);
+-  const [route, unnamed] = starGroups(path);
++  // `.` / `..` segments resolved (errors quote `path`, as written)
++  const resolved = dotSegments(path);
++  const [route, unnamed] = starGroups(resolved);
+   // A `:name(.*)` keys its `*`: an identity of its own (not the `*` route's)
+-  _add(ctx, method, route, data, unnamed && expandedRouteId(path), path, unnamed);
++  _add(ctx, method, route, data, unnamed && expandedRouteId(resolved), path, unnamed);
+ }
+ 
+ /**
+diff --git a/src/operations/remove.ts b/src/operations/remove.ts
+index 57d93c0..242f4af 100644
+--- a/src/operations/remove.ts
++++ b/src/operations/remove.ts
+@@ -2,6 +2,7 @@ import { expandGroupDelimiters } from "../_group-delimiters.ts";
+ import type { RouterContext, Node } from "../types.ts";
+ import {
+   absolutePattern,
++  dotSegments,
+   encodeEscapes,
+   expandedRouteId,
+   expandModifiers,
+@@ -18,18 +19,20 @@ import {
+  * It removes everything that call added (every variant of an optional pattern,
+  * and duplicate registrations), and leaves other routes alone, even ones on the
+  * same tree node (`/a/:id` and `/a/:name`). Pass the pattern as it was added:
+- * only spellings the router can't tell apart are equivalent (`/a/` and `/a`).
++ * only spellings the router can't tell apart are equivalent (`/a/` and `/a`,
++ * `/docs/../api` and `/api`).
+  *
+  * @throws the `addRoute` error for a reserved group or modifier (`{...}+`,
+- * `/a/pre-:x+`). Other malformed patterns remove nothing.
++ * `/a/pre-:x+`, `/:id/..`). Other malformed patterns remove nothing.
+  */
+ export function removeRoute<T>(ctx: RouterContext<T>, method: string = "", path: string): void {
+   // Normalize exactly like `addRoute`, or removal targets a different route
+   method = method.toUpperCase();
+-  path = absolutePattern(path);
++  const input = absolutePattern(path);
++  path = dotSegments(input);
+   const [route, named] = starGroups(path);
+   // As in `addRoute`: a `:name(.*)` has an identity of its own
+-  _removeRoute(ctx, method, route, named && expandedRouteId(path), path);
++  _removeRoute(ctx, method, route, named && expandedRouteId(path), input);
+ }
+ 
+ /**
+diff --git a/src/regexp-to-route.ts b/src/regexp-to-route.ts
+index 001e6a8..571a6eb 100644
+--- a/src/regexp-to-route.ts
++++ b/src/regexp-to-route.ts
+@@ -340,7 +340,7 @@ function parseSegments(src: string, atEnd: boolean, dot: boolean, inGroup = fals
+   // after plain text, and compiled in place (this regex) after a capture
+   // (not before more groups: `b:x?{.:y}?` is no route).
+   return segments.map((segment) =>
+-    segment.replace(/^([^{]+)\{(:[A-Za-z_]\w*(?:\([^)]*\))?)\}\?$/, "$1$2?"),
++    literalDots(segment).replace(/^([^{]+)\{(:[A-Za-z_]\w*(?:\([^)]*\))?)\}\?$/, "$1$2?"),
+   );
+ }
+ 
+@@ -440,7 +440,7 @@ function reverseSegment(seg: string, part?: boolean): string {
+     }
+     i += literal(i);
+   }
+-  return out;
++  return part ? out : literalDots(out);
+ }
+ 
+ // Look-behind trailing-slash suffix `routeToRegExp` still emits for a few
+@@ -794,3 +794,11 @@ function segmentEnd(src: string, start: number): number {
+   }
+   return i;
+ }
++
++/**
++ * A literal `.` / `..` segment (`%2e` too) escaped: unescaped, `addRoute`
++ * resolves it (`/a/../b` is `/b`, see `dotSegments`).
++ */
++function literalDots(segment: string): string {
++  return /^(?:\.|%2e){1,2}$/i.test(segment) ? segment.replace(/[.%]/g, "\\$&") : segment;
++}
+diff --git a/src/regexp.ts b/src/regexp.ts
+index 8fcb988..7edf558 100644
+--- a/src/regexp.ts
++++ b/src/regexp.ts
+@@ -4,6 +4,7 @@ import { createRouter } from "./context.ts";
+ import { addRoute, getParamRegexp, skipGroup, type Unnamed } from "./operations/add.ts";
+ import {
+   absolutePattern,
++  dotSegments,
+   encodeEscapes,
+   expandModifiers,
+   PARAM_MODIFIER,
+@@ -48,8 +49,9 @@ const STAR_SEGMENT = "*/";
+  * for `*` and `**`, an optional trailing `*`), so it can guard a scope outside
+  * the router. The one exception is a regex constraint that can match `/`
+  * (`(.+)`): the router applies it to one segment, while the regex lets it span
+- * several, so the regex matches more paths, never fewer. `.` and `..`
+- * (`normalize`) and the empty path are not modeled.
++ * several, so the regex matches more paths, never fewer. `.` and `..` in the
++ * path (`normalize`) and the empty path are not modeled; in `route` they are
++ * resolved, as in `addRoute`.
+  *
+  * The output is PCRE-compatible (`grep -P`, PHP `preg_*`, Perl), and most routes
+  * also work in RE2-family engines (RE2, Go, Rust `regex`). Some optional
+@@ -72,8 +74,9 @@ export function routeToRegExp(route: string = "/"): RegExp {
+   // Validate with the router itself: every pattern it rejects (see
+   // `addRoute`) throws here with the same error.
+   addRoute(createRouter(), "", route);
+-  // `(.*)` is a `*`, `:name(.*)` one keyed by `name` (see `starGroups`)
+-  const [path, unnamed] = starGroups(route);
++  // `(.*)` is a `*`, `:name(.*)` one keyed by `name` (see `starGroups`), after
++  // `.` / `..` segments are resolved
++  const [path, unnamed] = starGroups(dotSegments(route));
+   return toRegExp(path, route, unnamed);
+ }
+ 
+diff --git a/test/_regexp-cases.ts b/test/_regexp-cases.ts
+index 868a68d..397056d 100644
+--- a/test/_regexp-cases.ts
++++ b/test/_regexp-cases.ts
+@@ -286,7 +286,7 @@ export const regexpCases: Record<string, RegExpCase> = {
+     ],
+     noMatch: ["/a/x", "/a//"],
+   },
+-  "/{/(\\d+)}?/.": {
++  "/{/(\\d+)}?/\\.": {
+     regex: /^\/(?:\/(?<_0>\d+))?\/\.\/?$/,
+     match: [
+       ["//12/.", { "0": "12" }],
+diff --git a/test/bench/bundle.test.ts b/test/bench/bundle.test.ts
+index 2f35d30..f63158e 100644
+--- a/test/bench/bundle.test.ts
++++ b/test/bench/bundle.test.ts
+@@ -223,8 +223,12 @@ describe("benchmark", () => {
+     // +47B raw / +33B gzip: a tab / LF / CR in a pattern throws (URLPattern
+     // drops it, the router encoded it), in `checkConstraints`' early bail and
+     // sharing the U+FFFD-U+FFFF check and message.
+-    expect(bytes).toBeLessThanOrEqual(13294); // <13.30kb
+-    expect(gzipSize).toBeLessThanOrEqual(5721); // <5.73kb
++    // +496B raw / +204B gzip: `.` / `..` segments in a pattern are resolved
++    // like `new URL()` resolves a path, as in URLPattern (`dotSegments`,
++    // behind one `test`), and throw next to a param, catch-all or group
++    // (also inside a `{…}` group, checked per expansion).
++    expect(bytes).toBeLessThanOrEqual(13790); // <13.79kb
++    expect(gzipSize).toBeLessThanOrEqual(5925); // <5.93kb
+   });
+ });
+ 
+diff --git a/test/regexp-to-route.test.ts b/test/regexp-to-route.test.ts
+index 0e98bf8..9d997e5 100644
+--- a/test/regexp-to-route.test.ts
++++ b/test/regexp-to-route.test.ts
+@@ -656,7 +656,7 @@ describe("regExpToRoute", () => {
+     // No `:_0(…)?`: that is a param named `_0` (key `"_0"`, not `"0"`).
+     const cases: [RegExp, string][] = [
+       [/^\/a(?:\/(?<_0>\d+))?\/?$/, "/a{/(\\d+)}?"],
+-      [/^\/(?:\/(?<_0>\d+))?\/\.\/?$/, "/{/(\\d+)}?/."],
++      [/^\/(?:\/(?<_0>\d+))?\/\.\/?$/, "/{/(\\d+)}?/\\."],
+       [/^\/(?<y>[^/]+)(?:\/(?<_0>\d+))?\/?$/, "/:y{/(\\d+)}?"],
+       [/^\/a(?:\/(?<_0>.*?))??\/?$/, "/a{/(.*)}?"],
+       [/^\/a(?:\/(?<_0>\d+))?\/b\/?$/, "/a{/(\\d+)}?/b"],
+diff --git a/test/route-node-keys.test.ts b/test/route-node-keys.test.ts
+index c8bb915..5145837 100644
+--- a/test/route-node-keys.test.ts
++++ b/test/route-node-keys.test.ts
+@@ -240,6 +240,8 @@ describe("routeNodeKeys", () => {
+       const collisions: string[] = [];
+       const reachable = new Set<string>();
+       for (const segment of segments) {
++        // A `.` / `..` segment is resolved: no node of its own
++        if (segment === "." || segment === "..") continue;
+         // Skip anything addRoute rejects or that expands to several nodes —
+         // this test is about the static-key encoding, not modifier expansion.
+         const node = classifySegment(segment);
+diff --git a/test/router.test.ts b/test/router.test.ts
+index c24010e..3f95008 100644
+--- a/test/router.test.ts
++++ b/test/router.test.ts
+@@ -3,9 +3,12 @@ import type { RouterContext } from "../src/types.ts";
+ import { createRouter, formatTree } from "./_utils.ts";
+ import {
+   addRoute,
++  compareRoutes,
+   findOverlappingRoutes,
+   findRoute,
++  regExpToRoute,
+   removeRoute,
++  routeNodeKeys,
+   routeToRegExp,
+ } from "../src/index.ts";
+ import { compileRouter, compileRouterToString } from "../src/compiler.ts";
+@@ -1050,6 +1053,216 @@ describe("Router: percent-encoded literal text", () => {
+   });
+ });
+ 
++// `.` / `..` segments in a pattern are resolved like `new URL()` resolves a
++// path, as URLPattern canonicalizes a pattern: [pattern, the route it is,
++// URLPattern differs]. URLPattern keeps a relative pattern relative.
++const DOT_SEGMENT_CASES: [string, string, urlPatternDiffers?: boolean][] = [
++  ["/foo/../bar", "/bar"],
++  ["/foo/./bar", "/foo/bar"],
++  ["/..", "/"],
++  ["/.", "/"],
++  ["/a/..", "/"],
++  ["/a/.", "/a/"],
++  ["/a/b/..", "/a/"],
++  ["/a/b/../..", "/"],
++  ["/../a", "/a"],
++  ["/a/../../b", "/b"],
++  ["/a/b/c/../../d", "/a/d"],
++  ["/a/.././b", "/b"],
++  ["/a/../", "/"],
++  // Empty segments are segments
++  ["/a//../b", "/a/b"],
++  ["/a/..//b", "//b"],
++  ["/a/.//b", "/a//b"],
++  // Percent-encoded dots, any case
++  ["/a/%2e%2e/b", "/b"],
++  ["/a/.%2E/b", "/b"],
++  ["/a/%2E./b", "/b"],
++  ["/a/%2e/b", "/a/b"],
++  // Relative patterns get a `/` first
++  ["foo/../bar", "/bar", true],
++  ["../foo", "/foo", true],
++  ["./foo", "/foo", true],
++  // Next to dynamic syntax, where it removes or precedes plain text only
++  ["/:id/./x", "/:id/x"],
++  ["/:id/.", "/:id/"],
++  ["/:id/a/..", "/:id/"],
++  ["/:id/a/../b", "/:id/b"],
++  ["/a/../b/:id", "/b/:id"],
++  ["/a/./b-:id", "/a/b-:id"],
++  ["/a/../b/*", "/b/*"],
++  ["/x/**/a/../b", "/x/**/b"],
++  ["/x/:p+/a/../b", "/x/:p+/b"],
++  ["/a/../b/:id(\\d+)/c/./d", "/b/:id(\\d+)/c/d"],
++  ["/a/../b{.json}?", "/b{.json}?"],
++  ["/a/./{b}?", "/a/{b}?"],
++  ["/a/../{/b}?", "/{/b}?"],
++  ["/a/{b}?/./c", "/a/{b}?/c"],
++  ["/a{/b/../c}?", "/a{/c}?"],
++  ["/a/../b/*-{:x}?", "/b/*-{:x}?"],
++];
++
++// Where URLPattern resolves each part of the pattern on its own, so the
++// result is no path (`/:id/..` is `/:id/`, `/a/../:id` `//:id`, `/a{/..}?/b`
++// `/a{/}?/b`): a `..` removing a segment that isn't plain text, a dot segment
++// right before a `:name` / `*` / `(…)` segment, or one in a `{…}` group
++const DOT_SEGMENT_INVALID = [
++  "/:id/..",
++  "/a/:id/../b",
++  "/a/b-:id/..",
++  "/*/..",
++  "/a/**/..",
++  "/a/:x?/..",
++  "/a/:p+/..",
++  "/a/(\\d+)/..",
++  "/a/{b}?/..",
++  "/a{/b}?/../c",
++  "{/a}?/../b",
++  "/a/../:id",
++  "/a/./:id",
++  "/../:id",
++  "/./:id",
++  "/a/../*",
++  "/a/../**:x",
++  "/a/./:x+",
++  "/a/../(\\d+)",
++  "/a/b/../:id(\\d+)",
++  "/a/b/../:id?",
++  "/a/%2e%2e/:id",
++  "/a/{..}?/b",
++  "/a{/..}?/b",
++  "/a/{/b/..}?/c",
++  "/a/..{x}?/b",
++  "/a/{.}./b",
++  "/a/{..}/b",
++  "{/..}?/a",
++  "{..}?/a",
++];
++
++const DOT_SEGMENT_PATHS = [
++  "/",
++  "//",
++  "/a",
++  "/a/",
++  "/b",
++  "/b/",
++  "//b",
++  "/a//b",
++  "/a/b",
++  "/a/c",
++  "/a/d",
++  "/a/b/c",
++  "/a/b-1",
++  "/bar",
++  "/foo",
++  "/foo/bar",
++  "/foo/../bar",
++  "/a/../b",
++  "/1/x",
++  "/1/b",
++  "/1/",
++  "/b/1",
++  "/b/x/y",
++  "/b/1/c/d",
++  "/b/x/c/d",
++  "/b.json",
++  "/b/x-1",
++  "/x/b",
++  "/x/y/z/b",
++  "/x/y/b",
++];
++
++describe("Router: `.` / `..` segments in patterns", () => {
++  const match = (pattern: string, path: string) => {
++    const router = createRouter([pattern]);
++    const found = findRoute(router, "GET", path);
++    const result = found && { params: { ...found.params } };
++    const aot = new Function(`return ${compileRouterToString(router)}`)();
++    for (const [label, m] of [
++      ["JIT", compileRouter(router)("GET", path)],
++      ["AOT", aot("GET", path)],
++    ]) {
++      expect(m && { params: { ...m.params } }, `${label} ${pattern} on ${path}`).toEqual(result);
++    }
++    return result;
++  };
++
++  for (const [pattern, route] of DOT_SEGMENT_CASES) {
++    it(`${pattern} is ${route}`, () => {
++      for (const path of DOT_SEGMENT_PATHS) {
++        expect(match(pattern, path), `${pattern} on ${path}`).toEqual(match(route, path));
++      }
++      expect(routeToRegExp(pattern).source).toBe(routeToRegExp(route).source);
++      expect(routeNodeKeys(pattern)).toEqual(routeNodeKeys(route));
++      expect(compareRoutes(pattern, route)).toBe("equal");
++      // Removal by either spelling
++      for (const [add, remove] of [
++        [pattern, route],
++        [route, pattern],
++      ]) {
++        const router = createRouter([add]);
++        removeRoute(router, "GET", remove);
++        expect(formatTree(router.root), `${add} - ${remove}`).toBe("<root>");
++        expect(router.static, `${add} - ${remove}`).toEqual({});
++      }
++    });
++  }
++
++  it("keeps a segment with an escape literal", () => {
++    expect(match("/\\.\\./bar", "/../bar")).toEqual({ params: {} });
++    expect(match("/\\.\\./bar", "/bar")).toBeUndefined();
++    expect(match("/a/\\./b", "/a/./b")).toEqual({ params: {} });
++    expect(match("/a/.\\./b", "/a/../b")).toEqual({ params: {} });
++    expect(match("/a/\\%2e\\%2e/b", "/a/%2e%2e/b")).toEqual({ params: {} });
++    expect(match("/a/\\%2e\\%2e/b", "/b")).toBeUndefined();
++    expect(routeToRegExp("/\\.\\./bar").test("/../bar")).toBe(true);
++    expect(routeToRegExp("/\\.\\./bar").test("/bar")).toBe(false);
++    // Other dot runs are plain text
++    for (const p of ["/a/.../b", "/a/..x/b", "/a/x../b", "/a/.x/b"]) {
++      expect(match(p, p), p).toEqual({ params: {} });
++    }
++    expect(match("/a/..:x", "/a/..b")).toEqual({ params: { x: "b" } });
++    // `regExpToRoute` gives a literal one back escaped
++    for (const [route, reversed] of [
++      ["/\\.\\./bar", "/\\.\\./bar"],
++      ["/a/\\%2e\\%2E/b", "/a/\\%2e\\%2E/b"],
++      ["/a{/(\\d+)}?/\\.", "/a{/(\\d+)}?/\\."],
++      ["/a/:x/\\.", "/a/:x/\\."],
++    ]) {
++      const re = routeToRegExp(route);
++      expect(regExpToRoute(re), route).toBe(reversed);
++      expect(routeToRegExp(reversed).source, route).toBe(re.source);
++    }
++  });
++
++  for (const pattern of DOT_SEGMENT_INVALID) {
++    it(`throws for ${pattern}`, () => {
++      const error = /^rou3: `\.` \/ `\.\.` segment next to a param, catch-all or group \(/;
++      expect(() => addRoute(createRouter([]), "GET", pattern)).toThrow(error);
++      // Quoting the pattern as written
++      expect(() => addRoute(createRouter([]), "GET", pattern)).toThrow(`(${pattern})`);
++      expect(() => routeToRegExp(pattern)).toThrow(error);
++      expect(() => routeNodeKeys(pattern)).toThrow(error);
++      expect(() => removeRoute(createRouter([]), "GET", pattern)).toThrow(error);
++    });
++  }
++
++  it.skipIf(typeof (globalThis as any).URLPattern !== "function")(
++    "resolves like the runtime's URLPattern",
++    () => {
++      const URLPattern = (globalThis as any).URLPattern;
++      const canonical = (p: string) => new URLPattern({ pathname: p }).pathname;
++      for (const [pattern, route, differs] of DOT_SEGMENT_CASES) {
++        if (differs) {
++          expect(canonical(pattern), pattern).not.toBe(canonical(route));
++        } else {
++          expect(canonical(pattern), pattern).toBe(canonical(route));
++        }
++      }
++    },
++  );
++});
++
+ describe("Router insert", () => {
+   it("should be able to insert nodes correctly into the tree", () => {
+     const router = createRouter([
+diff --git a/test/scenarios/encoding.json b/test/scenarios/encoding.json
+index ef04056..9385a29 100644
+--- a/test/scenarios/encoding.json
++++ b/test/scenarios/encoding.json
+@@ -295,6 +295,33 @@
+       "routes": [{ "path": "/ok/:caf\\é", "name": "ok" }],
+       "cases": [{ "path": "/ok/x%C3%A9", "match": "ok", "params": { "caf": "x" } }],
+       "invalid": ["/:café", "/x/:id$", "/a/�", "/a￿", "/a￾/b", "/a\\/b", "/a\\", "/what?", "/:x(é", "/tag/{oops"]
++    },
++    {
++      "name": "`.` / `..` segments in patterns",
++      "description": "README Path normalization: a pattern's `.` / `..` segments (`%2e` too) are resolved like `new URL()` resolves a path, as in URLPattern; an escaped one is text; next to a param, catch-all or group they throw",
++      "routes": [
++        { "path": "/docs/../api/:id", "name": "api" },
++        { "path": "/static/./assets/*", "name": "assets" },
++        { "path": "/v1/%2e%2e/health", "name": "health" },
++        { "path": "/raw/\\.\\./etc", "name": "literal" },
++        { "path": "/users/:id/./posts/latest/..", "name": "posts" }
++      ],
++      "cases": [
++        { "path": "/api/1", "match": "api", "params": { "id": "1" } },
++        { "path": "/docs/api/1", "match": null },
++        { "path": "/docs/../api/1", "match": null },
++        { "path": "/docs/../api/1", "normalize": true, "match": "api", "params": { "id": "1" } },
++        { "path": "/static/assets/app.js", "match": "assets", "params": { "0": "app.js" } },
++        { "path": "/static/./assets/app.js", "match": null },
++        { "path": "/health", "match": "health", "params": {} },
++        { "path": "/v1/health", "match": null },
++        { "path": "/raw/../etc", "match": "literal", "params": {} },
++        { "path": "/etc", "match": null },
++        { "path": "/users/1/posts", "match": "posts", "params": { "id": "1" } },
++        { "path": "/users/1/posts/", "match": "posts", "params": { "id": "1" } },
++        { "path": "/users/1/posts/latest", "match": null }
++      ],
++      "invalid": ["/users/:id/..", "/docs/../:id", "/static/./*", "/a/{..}?/b", "/a{/b/..}?/c", "/a/{b}?/../c"]
+     }
+   ]
+ }
+diff --git a/test/wpt.test.ts b/test/wpt.test.ts
+index f1d0cf0..ac0d446 100644
+--- a/test/wpt.test.ts
++++ b/test/wpt.test.ts
+@@ -273,10 +273,6 @@ const KNOWN_DIFFS = diffs<Result | Split>({
+   // reads it as absolute
+   'foo/bar → /foo/bar (from "https://example.com/foo/bar") [no match]': {},
+ 
+-  // `.`/`..` in a pattern — URLPattern resolves them (`/foo/../bar` is
+-  // `/bar`); rou3 reads them as literal segments
+-  "/foo/../bar → /bar [match]": null,
+-
+   // Trailing slash on a no-match case — rou3 ignores one trailing `/`, so
+   // `/foo/bar/` is `/foo/bar` (a second one is an empty last segment)
+   "/foo/bar → /foo/bar/ [no match]": {},

@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Spaces after a multipart boundary merge two form fields into one",
+  "problem": "RFC 2046 allows spaces and tabs between a boundary and its line break. The parser treats such a line as data, so the next field ends up inside the value of the one before it.",
+  "repo": {
+    "url": "https://github.com/Kludex/python-multipart",
+    "commit": "66e4fa49edd931ad1669674078844b1cbf2c0456"
+  },
+  "licence": "Apache-2.0",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --group dev"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_multipart.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/Kludex/python-multipart/commit/17334ce86f735935be953d0c0ee40930dd7e26ea"
+  },
+  "tags": [
+    "python-multipart",
+    "http",
+    "parser"
+  ],
+  "created_at": "2026-12-25T00:17:22.483Z",
+  "window": false
+}

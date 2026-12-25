@@ -9,7 +9,7 @@ import { captureSchema, type CaptureInput } from "@cairn/format";
 interface Title { title: string; problem: string; licence: string; tags: string[] }
 interface Result {
   id: string; repo: string; commit: string; parent: string; author: string;
-  outcome: string; command?: string[]; install?: string[]; runtime?: string;
+  outcome: string; kind?: "types"; command?: string[]; install?: string[]; runtime?: string;
 }
 
 const EMAIL = /[\w.%+-]+@(?!pytest\.|example\.)[\w-]+(\.[\w-]+)*\.[a-z]{2,}/;
@@ -23,7 +23,7 @@ for (const line of readFileSync(results, "utf8").split("\n").filter(Boolean)) {
   if (!entry || !r.command || existsSync(join(out, r.id, "capture.json"))) continue;
   const python = r.runtime!.startsWith("python");
   const bin = r.command.findIndex((part) => /^(vitest|jest)$/.test(part.split("/").at(-1)!));
-  const command = python ? ["python", ...r.command.slice(1)] : ["npx", r.command[bin]!.split("/").at(-1)!, ...r.command.slice(bin + 1)];
+  const command = r.kind === "types" ? r.command : python ? ["python", ...r.command.slice(1)] : ["npx", r.command[bin]!.split("/").at(-1)!, ...r.command.slice(bin + 1)];
   const url = `https://github.com/${r.repo}/commit/${r.commit}`;
   const capture: CaptureInput = {
     format: "cairn.capture/1",
@@ -36,7 +36,7 @@ for (const line of readFileSync(results, "utf8").split("\n").filter(Boolean)) {
       // Test dependencies only. The dev group would bring in linters the check never runs.
       ...(python ? { install: r.install!.join(" ") } : {}),
     },
-    check: { command: command.join(" "), kind: "test" },
+    check: { command: command.join(" "), kind: r.kind ?? "test" },
     after: { patch: "after.patch" },
     contributor: { handle: "cairn-miner", kind: "machine" },
     source: { kind: "mined", url },

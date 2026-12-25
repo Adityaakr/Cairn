@@ -170,5 +170,215 @@
       "ast",
       "codegen"
     ]
+  },
+  "unjs-mlly-abef19c": {
+    "title": "Commas inside generics are read as extra export names",
+    "problem": "`findExports` splits `export const a = new Map<string, number>()` at the comma, because it does not track angle brackets in a value. Part of the generic then shows up as an exported name.",
+    "licence": "MIT",
+    "tags": [
+      "mlly",
+      "parser",
+      "esm"
+    ]
+  },
+  "toss-es-toolkit-e37c4e7": {
+    "title": "exec() drops the leading ./ and cannot find a local command",
+    "problem": "`exec` normalises the command path before it starts the process. `./script` becomes `script`, which is looked up on the PATH instead of in the working directory.",
+    "licence": "MIT",
+    "tags": [
+      "es-toolkit",
+      "child-process"
+    ]
+  },
+  "unjs-ufo-5cd9e67": {
+    "title": "withoutBase() can return a protocol-relative URL to another host",
+    "problem": "Removing the base `/legacy` from `/legacy//evil.com` leaves `//evil.com`, which a browser reads as another site. The leading slashes should collapse into one.",
+    "licence": "MIT",
+    "tags": [
+      "ufo",
+      "url",
+      "open-redirect"
+    ]
+  },
+  "kludex-starlette-ba8c365": {
+    "title": "The Allow header on a 405 lists methods in a different order each run",
+    "problem": "The route keeps its methods in a set and joins them as they come. The order depends on the hash seed, so the same app can answer with a different `Allow` header. It should be sorted.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "starlette",
+      "http-headers"
+    ]
+  },
+  "andialbrecht-sqlparse-20caed8": {
+    "title": "The sqlparse CLI empties the file when formatting fails",
+    "problem": "With `--in-place` or `--outfile`, the CLI opens the target for writing before it formats. If formatting raises an error, the file has already been truncated.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "sqlparse",
+      "cli",
+      "data-loss"
+    ]
+  },
+  "unjs-pathe-b52fcac": {
+    "title": "resolve() strips the double slash from Windows network paths",
+    "problem": "A UNC path such as `\\\\server\\share\\file` should resolve to `//server/share/file`. `resolve` collapses repeated slashes and returns a path with one, which points somewhere else.",
+    "licence": "MIT",
+    "tags": [
+      "pathe",
+      "windows",
+      "paths"
+    ]
+  },
+  "kludex-python-multipart-17334ce": {
+    "title": "Spaces after a multipart boundary merge two form fields into one",
+    "problem": "RFC 2046 allows spaces and tabs between a boundary and its line break. The parser treats such a line as data, so the next field ends up inside the value of the one before it.",
+    "licence": "Apache-2.0",
+    "tags": [
+      "python-multipart",
+      "http",
+      "parser"
+    ]
+  },
+  "unjs-ohash-a5004f7": {
+    "title": "diff() prints 0, null and false as if they were objects",
+    "problem": "The check for primitive values starts with `obj &&`, so `0`, an empty string, `false` and `null` are treated as objects.",
+    "licence": "MIT",
+    "tags": [
+      "ohash",
+      "diff"
+    ]
+  },
+  "cacjs-cac-26938a2": {
+    "title": "An omitted array option comes back as [undefined]",
+    "problem": "Options with an array type are transformed even when the user never passed them, so the parsed result holds a list with one `undefined` in it. The option should be absent.",
+    "licence": "MIT",
+    "tags": [
+      "cac",
+      "cli"
+    ]
+  },
+  "formkit-tempo-c450222": {
+    "title": "tzDate() uses the wrong offset around daylight saving changes",
+    "problem": "The offset is looked up at the same clock time on the device, not at the target moment in the target zone. Dates near a clock change come out an hour off.",
+    "licence": "MIT",
+    "tags": [
+      "tempo",
+      "dates",
+      "timezones"
+    ]
+  },
+  "gvergnaud-ts-pattern-d631722": {
+    "title": "Spreading a P.array pattern changes the original pattern",
+    "problem": "Spreading an array pattern uses `Object.assign(pattern, ...)`, which edits the pattern itself. Using the same pattern again in a fixed position then matches differently.",
+    "licence": "MIT",
+    "tags": [
+      "ts-pattern",
+      "mutation"
+    ]
+  },
+  "jshttp-cookie-3bed080": {
+    "title": "cookie.serialize() rejects sameSite and priority in another case",
+    "problem": "`sameSite: 'Lax'` or `priority: 'High'` throws an invalid option error, because the value is compared with lowercase names as it is.",
+    "licence": "MIT",
+    "tags": [
+      "cookie",
+      "http-headers"
+    ]
+  },
+  "antfu-collective-ni-0766bb0": {
+    "title": "Updating a CRLF package.json changes its line endings and indentation",
+    "problem": "The indentation pattern matches line breaks as well as spaces, so a file with Windows line endings gives the wrong indent. The file is then written back with Unix line endings.",
+    "licence": "MIT",
+    "tags": [
+      "ni",
+      "windows",
+      "package-json"
+    ]
+  },
+  "lepture-mistune-18af19b": {
+    "title": "Definition lists indented by one to three spaces are read as paragraphs",
+    "problem": "Markdown blocks may be indented by up to three spaces. The definition list pattern only accepts a colon at the very start of the line.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "mistune",
+      "markdown"
+    ]
+  },
+  "marshmallow-code-marshmallow-5761bea": {
+    "title": "A marshmallow Pluck field ignores an empty data_key",
+    "problem": "`Pluck` reads `data_key or field_name`, so an empty string, which is a valid key, falls back to the field name and loading fails with `Unknown field.`",
+    "licence": "MIT",
+    "tags": [
+      "marshmallow",
+      "validation"
+    ]
+  },
+  "python-attrs-attrs-97f8d17": {
+    "title": "attrs turns a forward-referenced ClassVar into a field",
+    "problem": "`ForwardRef('ClassVar[str]')` is not recognised as a class variable, because only plain strings and real annotations are checked.",
+    "licence": "MIT",
+    "tags": [
+      "attrs",
+      "typing",
+      "annotations"
+    ]
+  },
+  "python-poetry-tomlkit-cb9cb4c": {
+    "title": "tomlkit writes the __str__ of a string enum instead of its value",
+    "problem": "`dumps()` calls `str(s)` on string subclasses, which runs an overridden `__str__`. A string enum is written under its display name, and the value does not survive a round trip.",
+    "licence": "MIT",
+    "tags": [
+      "tomlkit",
+      "toml",
+      "enum"
+    ]
+  },
+  "pallets-werkzeug-884437a": {
+    "title": "url_for builds an absolute URL when a relative one was asked for",
+    "problem": "With neither subdomain nor host matching turned on, the condition that allows a relative URL can never be true, so `build()` returns `http://app.test/` instead of `/`.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "werkzeug",
+      "routing",
+      "url"
+    ]
+  },
+  "tinylibs-tinybench-a50a757": {
+    "title": "Invalid concurrency limits in tinybench are accepted without an error",
+    "problem": "A threshold of `-1`, `0` or `0.5` makes no sense as a number of parallel runs, but it is normalised and used. It should be refused with a message that names the option.",
+    "licence": "MIT",
+    "tags": [
+      "tinybench",
+      "validation"
+    ]
+  },
+  "unjs-rou3-e88eced": {
+    "title": "rou3 routes with . or .. segments never match the resolved path",
+    "problem": "A pattern such as `/foo/../bar` should resolve to `/bar`, as URLPattern does. The upstream change makes that work, and it also renames or drops test cases that existed before.",
+    "licence": "MIT",
+    "tags": [
+      "rou3",
+      "routing",
+      "urlpattern"
+    ]
+  },
+  "honojs-hono-ac84656": {
+    "title": "Hono types a callable Standard Schema by the wrong side",
+    "problem": "The upstream change corrects a type, and its test file is part of the normal test run. That run does not look at types, so it is green with and without the change.",
+    "licence": "MIT",
+    "tags": [
+      "hono",
+      "typescript",
+      "standard-schema"
+    ]
+  },
+  "eemeli-yaml-a8b17da": {
+    "title": "The Strict generic flag makes yaml's document types hard to use",
+    "problem": "The upstream change is about types only. The tests it touches pass on the old code as well, so they cannot show that anything was fixed.",
+    "licence": "ISC",
+    "tags": [
+      "yaml",
+      "typescript"
+    ]
   }
 }
