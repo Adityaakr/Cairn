@@ -1,24 +1,28 @@
-import { windowState } from "./record.ts";
+import { inWindow } from "./record.ts";
 import type { Store, StoredRecord } from "./store.ts";
 
-/** What anyone may read on day one: the write-up. The rest is the runnable task. */
-const WRITE_UP = (path: string) => path === "record.json" || path === "instruction.md" || /^solution\/.+\.(?:patch|diff)$/.test(path);
+/** What anyone may read on day one: the write-up and its proof. The rest is the runnable task. */
+function isWriteUp(path: string, s: StoredRecord): boolean {
+  if (path === "record.json" || path === "instruction.md" || path === "solution/change.patch") return true;
+  // With a hidden test, the logs can name what it checks.
+  return path.startsWith("proof/") && s.record.hardening === null;
+}
 
-export function split(records: StoredRecord[], now = Date.now()) {
+export function split(records: StoredRecord[]) {
   const verified = records.filter((s) => s.record.status === "verified");
   return {
-    fresh: verified.filter((s) => windowState(s.record, now).in_window),
-    free: verified.filter((s) => !windowState(s.record, now).in_window),
+    fresh: verified.filter((s) => inWindow(s.record)),
+    free: verified.filter((s) => !inWindow(s.record)),
   };
 }
 
 export function publicFiles(store: Store, s: StoredRecord): { files: Record<string, string>; withheld: string[] } {
   const all = store.files(s.record.id);
-  if (!windowState(s.record).in_window) return { files: all, withheld: [] };
+  if (!inWindow(s.record)) return { files: all, withheld: [] };
   const names = Object.keys(all);
   return {
-    files: Object.fromEntries(names.filter(WRITE_UP).map((n) => [n, all[n]!])),
-    withheld: names.filter((n) => !WRITE_UP(n)),
+    files: Object.fromEntries(names.filter((n) => isWriteUp(n, s)).map((n) => [n, all[n]!])),
+    withheld: names.filter((n) => !isWriteUp(n, s)),
   };
 }
 

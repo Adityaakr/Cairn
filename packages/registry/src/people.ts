@@ -1,3 +1,4 @@
+import type { Contributor } from "@cairn/format";
 import type { StoredRecord } from "./store.ts";
 
 export interface RecordRef {
@@ -10,62 +11,87 @@ export interface RecordRef {
 
 export interface Profile {
   handle: string;
-  machine: boolean;
-  /** Verified records shared straight from a session. */
+  kind: Contributor["kind"];
+  url: string | null;
+  /** Verified records shared straight from a session, or filed by a machine contributor. */
   contributions: RecordRef[];
   /** Open records this person's change closed. */
   solves: RecordRef[];
-  /** Open records this person asked. */
+  /** Records this person asked. */
   asks: RecordRef[];
   attempts: { total: number; verified: number; rejected: number };
-  /**
-   * What the person is credited for. `earnings_usd` stays null until a sale is
-   * recorded somewhere: the registry never estimates money.
-   */
-  credit: { verified_records: number; tool_calls: number; dollars: number; earnings_usd: null };
+  credit: Credit;
 }
 
-const ref = (s: StoredRecord, at = s.record.created_at): RecordRef => ({
-  id: s.record.id,
-  title: s.record.title,
-  repo: s.record.repo,
-  status: s.record.status,
+/**
+ * What a person is credited for. Effort is summed over the records where it was
+ * measured, and `measured` says how many those are. `earnings_usd` stays null
+ * until a sale is recorded somewhere: the registry never estimates money.
+ */
+export interface Credit {
+  verified_records: number;
+  measured: number;
+  tool_calls: number;
+  cost_usd: number;
+  earnings_usd: null;
+}
+
+const ref = ({ record }: StoredRecord, at = record.created_at): RecordRef => ({
+  id: record.id,
+  title: record.title,
+  repo: record.repo.url,
+  status: record.status,
   at,
 });
 
-const same = (a: string | null, b: string) => a?.toLowerCase() === b.toLowerCase();
+const same = (a: string | null | undefined, b: string) => a?.toLowerCase() === b.toLowerCase();
+const isAnswered = (s: StoredRecord) => s.record.source.kind === "ask";
 
-export function handles(records: StoredRecord[]): string[] {
-  const seen = new Map<string, string>();
-  for (const s of records) {
-    for (const h of [s.record.contributor, s.record.asked_by, ...s.answers.map((a) => a.handle)]) {
-      if (h && !seen.has(h.toLowerCase())) seen.set(h.toLowerCase(), h);
-    }
+/** Every known person, by lowercase handle. */
+export function people(records: StoredRecord[]): Map<string, Contributor> {
+  const seen = new Map<string, Contributor>();
+  const add = (c: Contributor) => {
+    if (!seen.has(c.handle.toLowerCase())) seen.set(c.handle.toLowerCase(), c);
+  };
+  for (const { record } of records) {
+    add(record.contributor);
+    if (record.asked_by) add(record.asked_by);
   }
-  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+  for (const { answers } of records) for (const a of answers) add({ handle: a.handle, kind: "person", url: null });
+  return seen;
 }
 
 export function profile(records: StoredRecord[], handle: string): Profile | null {
-  const known = handles(records).find((h) => same(h, handle));
-  if (!known) return null;
-  const shared = records.filter((s) => s.record.status === "verified" && same(s.record.contributor, handle) && !s.record.asked_by);
-  const solved = records.filter((s) => s.answers.some((a) => a.status === "verified" && same(a.handle, handle)));
+  const who = people(records).get(handle.toLowerCase());
+  if (!who) return null;
+  const verified = records.filter((s) => s.record.status === "verified" && same(s.record.contributor.handle, handle));
+  const shared = verified.filter((s) => !isAnswered(s));
+  const solved = verified.filter(isAnswered);
   const answers = records.flatMap((s) => s.answers).filter((a) => same(a.handle, handle));
-  const credited = [...shared, ...solved];
-  const sum = (key: "tool_calls" | "dollars") => round(credited.reduce((n, s) => n + (s.record.difficulty?.[key] ?? 0), 0));
+  const measured = verified.map((s) => s.record.difficulty).filter((d) => d !== null && (d.tool_calls !== null || d.cost_usd !== null));
   return {
-    handle: known,
-    machine: records.some((s) => s.record.machine && same(s.record.contributor, handle)),
+    ...who,
     contributions: shared.map((s) => ref(s)),
-    solves: solved.map((s) => ref(s, s.answers.find((a) => a.status === "verified")?.finished_at ?? s.record.created_at)),
-    asks: records.filter((s) => same(s.record.asked_by, handle)).map((s) => ref(s)),
+    solves: solved.map((s) => ref(s, s.record.proof?.ran_at)),
+    asks: records.filter((s) => same(asker(s), handle)).map((s) => ref(s)),
     attempts: {
       total: answers.length,
       verified: answers.filter((a) => a.status === "verified").length,
       rejected: answers.filter((a) => a.status === "rejected").length,
     },
-    credit: { verified_records: credited.length, tool_calls: sum("tool_calls"), dollars: sum("dollars"), earnings_usd: null },
+    credit: {
+      verified_records: verified.length,
+      measured: measured.length,
+      tool_calls: measured.reduce((n, d) => n + (d!.tool_calls ?? 0), 0),
+      cost_usd: round(measured.reduce((n, d) => n + (d!.cost_usd ?? 0), 0)),
+      earnings_usd: null,
+    },
   };
+}
+
+/** On an open record the asker is its contributor. Once answered, they move to `asked_by`. */
+function asker({ record }: StoredRecord): string | null {
+  return record.status === "open" ? record.contributor.handle : (record.asked_by?.handle ?? null);
 }
 
 export interface Row {
@@ -107,14 +133,13 @@ export function scoreboard(records: StoredRecord[]) {
     });
   };
 
-  const shared = new Map<string, { name: string; records: number; machine: boolean }>();
-  for (const { record } of records) {
-    if (record.status !== "verified" || !record.contributor || record.asked_by) continue;
-    const key = record.contributor.toLowerCase();
-    const row = shared.get(key) ?? { name: record.contributor, records: 0, machine: false };
+  const shared = new Map<string, { name: string; kind: Contributor["kind"]; records: number }>();
+  for (const s of records) {
+    if (s.record.status !== "verified" || isAnswered(s)) continue;
+    const { handle, kind } = s.record.contributor;
+    const row = shared.get(handle.toLowerCase()) ?? { name: handle, kind, records: 0 };
     row.records++;
-    row.machine ||= record.machine;
-    shared.set(key, row);
+    shared.set(handle.toLowerCase(), row);
   }
   return {
     solvers: board((a) => a.handle),

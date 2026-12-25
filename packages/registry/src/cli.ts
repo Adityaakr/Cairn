@@ -51,18 +51,18 @@ if (values.help) {
 async function serveCommand() {
   const port = Number(values.port ?? process.env.PORT ?? 8787);
   const host = values.host;
-  const engine = await loadEngine();
+  const { engine, reason } = await loadEngine();
   const local = ["127.0.0.1", "localhost", "::1"].includes(host);
   const { app } = createApp({
     store: new Store(records),
-    verify: engine.verify,
+    engine,
     buyerKeys: list(process.env.CAIRN_BUYER_KEYS),
     webOrigins: process.env.CAIRN_WEB_ORIGINS ? list(process.env.CAIRN_WEB_ORIGINS) : ["http://localhost:3000", "http://127.0.0.1:3000"],
     hosts: local ? ["127.0.0.1", "localhost", "[::1]"] : [],
   });
   const server = serve({ fetch: app.fetch, port, hostname: host }, (info) => {
     console.log(`Cairn registry on http://${host}:${info.port}, reading ${records}`);
-    if (!engine.verify) console.log(`Answers are off: ${engine.reason}`);
+    if (!engine) console.log(`Asking and answering are off: ${reason}`);
   });
   server.on("error", (err: NodeJS.ErrnoException) => {
     console.error(err.code === "EADDRINUSE" ? `Port ${port} is taken. Pass --port to use another.` : err.message);

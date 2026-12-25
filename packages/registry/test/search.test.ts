@@ -2,30 +2,30 @@ import { expect, test } from "vitest";
 import { SearchIndex } from "../src/search.ts";
 import { Store } from "../src/store.ts";
 import { normaliseError, terms } from "../src/text.ts";
-import { daysAgo, tempDir, writeRecord } from "./helpers.ts";
+import { COMMIT, daysAgo, tempDir, writeRecord } from "./helpers.ts";
 
 function library() {
   const dir = tempDir();
   writeRecord(dir, {
     id: "lint-default-project",
     title: "Lint stops because more than 80 files match its default project",
-    repo: "https://github.com/acme/tools",
-    check: "npm run check",
-    error: "Parsing error: Too many files (>80) have matched the default project.\nHaving many files run with the default project is known to cause performance issues",
+    repo: { url: "https://github.com/acme/tools", commit: COMMIT },
+    check: { command: "npm run check", kind: "test", held_files: [] },
+    failure: "Parsing error: Too many files (>80) have matched the default project.\nHaving many files run with the default project is known to cause performance issues",
   });
   writeRecord(dir, {
     id: "esm-extension",
     title: "Import fails without a file extension",
-    check: "npx vitest run",
-    error: "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/ci/app/dist/utils' imported from /home/ci/app/dist/index.js",
+    check: { command: "npx vitest run", kind: "test", held_files: [] },
+    failure: "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/ci/app/dist/utils' imported from /home/ci/app/dist/index.js",
   });
   writeRecord(dir, {
     id: "pydantic-validator",
     title: "Validator decorator removed in the new major version",
-    language: "python",
-    repo: "https://github.com/acme/api",
-    check: "pytest -q",
-    error: "pydantic.errors.PydanticUserError: `@root_validator` is deprecated",
+    environment: { language: "python", runtime: { name: "python", version: "3.12" }, package_manager: "uv" },
+    repo: { url: "https://github.com/acme/api", commit: COMMIT },
+    check: { command: "pytest -q", kind: "test", held_files: [] },
+    failure: "pydantic.errors.PydanticUserError: `@root_validator` is deprecated",
   });
   return new Store(dir);
 }
@@ -33,7 +33,7 @@ function library() {
 test("finds a record from the same error on another machine", () => {
   const hits = new SearchIndex(library()).search("\u001b[31mError\u001b[0m [ERR_MODULE_NOT_FOUND]: Cannot find module '/srv/sam/x/lib/utils' imported from /srv/sam/x/lib/index.js:14:3");
   expect(hits[0]?.id).toBe("esm-extension");
-  expect(hits[0]?.matched).toContain("error");
+  expect(hits[0]?.matched).toContain("failure");
 });
 
 test("finds by check command, repo and language", () => {
