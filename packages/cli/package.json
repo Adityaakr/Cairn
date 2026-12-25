@@ -24,6 +24,7 @@
     "esbuild": "^0.25.0"
   },
   "dependencies": {
+    "@cairn/engine": "workspace:*",
     "@cairn/format": "workspace:*"
   }
 }

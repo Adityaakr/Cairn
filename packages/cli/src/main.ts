@@ -9,7 +9,7 @@ import { Store } from './core/store.js';
 import { loadProver } from './engine.js';
 import { Registry } from './registry.js';
 import { checkPublic, readPackageVersion } from './submission.js';
-import { CairnError, paint, terminal, type IO } from './ui.js';
+import { CairnError, clean, paint, terminal, type IO } from './ui.js';
 
 const HELP = `Cairn turns the fix your agent just found into a public record anyone can run.
 
@@ -107,7 +107,7 @@ export async function run(argv: string[], overrides: Overrides = {}): Promise<nu
       cwd: overrides.cwd ?? process.cwd(),
       registry: new Registry(registryUrl(store, registry)),
       checkPublic: overrides.checkPublic ?? checkPublic,
-      prove: overrides.prove !== undefined ? overrides.prove : await loadProver(),
+      prove: overrides.prove !== undefined ? overrides.prove : await loadProver(store, (line) => io.out(c.dim(`  ${clean(line)}`))),
     });
 
     if (name === 'init') {

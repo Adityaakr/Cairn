@@ -16,7 +16,8 @@ export const outputs = (dir = at('../../plugins')) => [
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await Promise.all([
     ...outputs().map((options) => build(options)),
-    build({ ...shared, entryPoints: ['src/cairn.entry.ts'], outfile: 'dist/cairn.js', banner: { js: '#!/usr/bin/env node' } }),
+    // The engine is loaded only when a share needs its proof.
+    build({ ...shared, external: ['@cairn/engine'], entryPoints: ['src/cairn.entry.ts'], outfile: 'dist/cairn.js', banner: { js: '#!/usr/bin/env node' } }),
   ]);
   // `cairn init` installs from here, so the published package carries both plugins.
   rmSync(at('dist/plugins'), { recursive: true, force: true });

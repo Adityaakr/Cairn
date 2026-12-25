@@ -60,6 +60,9 @@ importers:
 
   packages/cli:
     dependencies:
+      '@cairn/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@cairn/format':
         specifier: workspace:*
         version: link:../format
