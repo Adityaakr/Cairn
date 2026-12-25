@@ -78,6 +78,30 @@ const AskBody = z.object({
   handle,
 });
 
+/** What `cairn share` sends: a capture, and the diffs it names. Without `after.patch` it is a question. */
+const ShareBody = z
+  .object({
+    capture: captureSchema.extend({ repo: z.strictObject({ url: repoUrl, commit: captureSchema.shape.repo.shape.commit }) }),
+    files: z.strictObject({
+      "before.patch": patch.optional(),
+      // Empty when the fix was to go back to the commit.
+      "after.patch": z.union([z.literal(""), patch]).optional(),
+    }),
+  })
+  .superRefine(({ capture, files }, ctx) => {
+    const issue = (path: string[], message: string) => ctx.addIssue({ code: "custom", path, message });
+    for (const side of ["before", "after"] as const) {
+      const name = `${side}.patch` as const;
+      const state = capture[side];
+      if (state !== null && !("patch" in state && state.patch === name)) issue(["capture", side], `must be null or name ${name}`);
+      else if ((state !== null) !== (files[name] !== undefined)) issue(["files", name], `must be sent when capture.${side} names it, and only then`);
+    }
+    // Mined and machine-filed records come in through Git, where someone reviews them.
+    const kind = capture.after ? "session" : "ask";
+    if (capture.source.kind !== kind) issue(["capture", "source", "kind"], `must be ${kind}`);
+    if (Date.parse(capture.created_at) > Date.now() + 5 * 60_000) issue(["capture", "created_at"], "is in the future");
+  });
+
 const count = z.number().int().nonnegative().nullable().default(null);
 const AnswerBody = z.object({
   handle,
@@ -128,7 +152,7 @@ export function createApp(options: AppOptions) {
     if (!/^application\/json\b/i.test(c.req.header("content-type") ?? "")) throw new HTTPException(415, { message: "Send JSON." });
     await next();
   });
-  app.use(bodyLimit({ maxSize: MAX_BODY + 100_000, onError: (c) => c.json({ error: "That is over the 2 MB limit." }, 413) }));
+  app.use(bodyLimit({ maxSize: 3 * MAX_BODY, onError: (c) => c.json({ error: "That is too large. A change can be 2 MB at most." }, 413) }));
 
   const find = (c: Context): StoredRecord => {
     const stored = store.get(c.req.param("id") ?? "");
@@ -183,6 +207,15 @@ export function createApp(options: AppOptions) {
     return c.json({ query: q, total: hits.length, results: hits.map(({ id, ...hit }) => ({ ...summary(store.get(id)!), ...hit })) });
   });
 
+  app.post("/records", async (c) => {
+    const { capture, files } = await parse(c, ShareBody);
+    const { title, problem, check, environment, source } = capture;
+    refuseSecrets([title, problem, check.command, environment.install, ...environment.setup, source.url, ...Object.values(files)].join("\n"));
+    const { question, done } = needDesk().ask(capture, files["before.patch"] ?? null, files["after.patch"] ?? null);
+    if (c.req.query("wait") === "1") return c.json(await done);
+    return c.json(question, 202, { location: `/questions/${question.id}` });
+  });
+
   app.post("/ask", async (c) => {
     const body = await parse(c, AskBody);
     refuseSecrets([body.title, body.problem, body.check, body.before].join("\n"));
@@ -203,7 +236,7 @@ export function createApp(options: AppOptions) {
     return c.json(question, 202, { location: `/questions/${question.id}` });
   });
 
-  // A question before it is a record: the engine is making sure its check really fails.
+  // A question or a shared fix before it is a record: the engine is still running its check.
   app.get("/questions/:id", (c) => {
     const question = desk?.question(c.req.param("id"));
     if (!question) throw new HTTPException(404, { message: "No question with that id. Ask again if the registry restarted." });

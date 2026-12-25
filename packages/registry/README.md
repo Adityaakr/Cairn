@@ -12,7 +12,8 @@ Cards and records use the field names in [`docs/FORMAT.md`](../../docs/FORMAT.md
 | `GET /records/:id/task` | Every file of the runnable task. Needs a buyer key inside the 90-day window |
 | `GET /search?q=` | Matches on error text, check, repo, language. Same filters, plus `matched` and `coverage` |
 | `POST /ask` | Sends a question: `title`, `repo`, `commit`, `check`, `language`, `handle`, and optionally `problem`, `before` (a diff on the commit), `workdir`, `runtime`, `package_manager`, `install`, `setup`, `tags`. The engine first makes sure the check fails, so this returns 202 and a question id, or the outcome with `?wait=1` |
-| `GET /questions/:id` | Where a question stands: `queued`, `checking`, `open`, `already_open`, `rejected` or `error`, with its `record_id` once it is open |
+| `POST /records` | Shares a fix: `{ "capture": <cairn.capture/1>, "files": { "before.patch"?, "after.patch" } }`. The engine verifies it. With no `after` it opens a question, like `POST /ask`. Returns the same 202 and shape as `/ask` |
+| `GET /questions/:id` | Where something you sent stands: `queued` or `checking`, then `open` or `already_open` for a question, `verified` or `already_shared` for a fix, or `rejected` or `error`. Also `record_id`, `rejection` and `error` |
 | `POST /records/:id/answers` | Submits a change: `handle`, `patch`, and optionally `model`, `note`, `difficulty`. Returns 202, or the verdict with `?wait=1` |
 | `GET /records/:id/answers/:answer` | One answer, with its status and patch |
 | `GET /profiles`, `GET /profiles/:handle` | Contributions, solves, asks and credit |
@@ -23,6 +24,13 @@ Cards and records use the field names in [`docs/FORMAT.md`](../../docs/FORMAT.md
 
 Questions and answers are checked one at a time, in order. The first answer that passes closes the record.
 A failure of the machine is recorded as `error` and never counts against the solver.
+
+### Sharing
+
+- `capture.before` and `capture.after` must be null or name `before.patch` and `after.patch`. Send exactly the files the capture names.
+- An empty `after.patch` means the fix was to go back to the commit.
+- `source.kind` is `session` with a fix and `ask` without one. Mined and machine-filed records come in through Git.
+- Asking, sharing and answering return 503 when the registry has no engine.
 
 ## Files
 

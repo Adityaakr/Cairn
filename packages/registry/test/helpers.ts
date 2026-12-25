@@ -103,8 +103,14 @@ export function writeRecord(root: string, over: Record<string, unknown> & { id: 
  * engine: engine.test.ts runs the real one.
  */
 export const scripted: Engine = {
-  async ask({ capture, out }) {
+  async ask({ capture, after, out }) {
     const { title, repo, check, contributor } = capture as CaptureInput;
+    if (after !== null) {
+      const id = recordId({ title, repo: repo.url, commit: repo.commit, command: check.command, change: after });
+      const over = { id, title, repo, check: { command: check.command, kind: "test", held_files: ["test/a.test.ts"] }, contributor };
+      if (!after.includes("a = 2")) return { record: makeRecord({ ...over, status: "rejected", rejection: { code: "new_fails", message: "The check still fails." } }), dir: null };
+      return { record: makeRecord(over), dir: writeRecord(out, over, {}, after) };
+    }
     const id = recordId({ title, repo: repo.url, commit: repo.commit, command: check.command, change: "" });
     if (check.command === "true") return { record: makeRecord({ id, status: "rejected", rejection: { code: "old_passes", message: "The check passes." } }), dir: null };
     const over = { id, title, status: "open", repo, check: { command: check.command, kind: "test", held_files: ["test/a.test.ts"] }, contributor, source: { kind: "ask" } };

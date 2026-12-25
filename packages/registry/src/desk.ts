@@ -17,15 +17,22 @@ export interface Built {
  * the code. A thrown error is about this machine.
  */
 export interface Engine {
-  /** Rebuild a question and run its check. Resolves to an open record if the check really fails. */
-  ask(input: { capture: CaptureInput; before: string | null; out: string }): Promise<Built>;
+  /**
+   * Rebuild a capture and run its check. With no `after` it is a question, and
+   * resolves to an open record if the check really fails. With `after` it is a
+   * shared fix, and resolves to a verified record if the check goes red to green.
+   * `before` and `after` are diffs on the commit.
+   */
+  ask(input: { capture: CaptureInput; before: string | null; after: string | null; out: string }): Promise<Built>;
   /** Run an open record's check with a proposed change. */
   answer(input: { openDir: string; patch: string; solver: Contributor; difficulty: Answer["difficulty"]; out: string }): Promise<Built>;
 }
 
+/** Something sent in, a question or a shared fix, on its way to being a record. */
 export interface Question {
   id: string;
-  status: "queued" | "checking" | "open" | "already_open" | "rejected" | "error";
+  /** A question ends open or already_open. A shared fix ends verified or already_shared. */
+  status: "queued" | "checking" | "open" | "already_open" | "verified" | "already_shared" | "rejected" | "error";
   record_id: string | null;
   rejection: Rejection | null;
   error: string | null;
@@ -64,12 +71,12 @@ export class Desk {
     for (const a of waiting) this.#queue(() => this.#check(a));
   }
 
-  /** Questions waiting for their first run. Kept in memory: a restart forgets the unfinished ones. */
+  /** Submissions waiting for their first run. Kept in memory: a restart forgets the unfinished ones. */
   question(id: string): Question | undefined {
     return this.#questions.get(id);
   }
 
-  ask(capture: CaptureInput, before: string | null): { question: Question; done: Promise<Question> } {
+  ask(capture: CaptureInput, before: string | null, after: string | null = null): { question: Question; done: Promise<Question> } {
     const question: Question = { id: randomBytes(6).toString("hex"), status: "queued", record_id: null, rejection: null, error: null };
     const set = (change: Partial<Question>): Question => {
       const next = { ...this.#questions.get(question.id)!, ...change };
@@ -83,12 +90,14 @@ export class Desk {
       this.#questions.set(question.id, { ...question, status: "checking" });
       try {
         return await inTemp(async (out) => {
-          const { record, dir } = await this.#engine.ask({ capture, before, out });
+          const { record, dir } = await this.#engine.ask({ capture, before, after, out });
           if (record.status === "rejected") return set({ status: "rejected", rejection: record.rejection });
-          if (record.status !== "open" || !dir) throw new Error("the engine did not return an open record");
-          if (this.#store.get(record.id)) return set({ status: "already_open", record_id: this.#store.get(record.id)!.record.id });
+          const wanted = after === null ? "open" : "verified";
+          if (record.status !== wanted || !dir) throw new Error(`the engine did not return ${wanted === "open" ? "an open" : "a verified"} record`);
+          const known = this.#store.get(record.id);
+          if (known) return set({ status: wanted === "open" ? "already_open" : "already_shared", record_id: known.record.id });
           this.#store.install(dir, record.id);
-          return set({ status: "open", record_id: record.id });
+          return set({ status: wanted, record_id: record.id });
         });
       } catch (err) {
         return set({ status: "error", error: message(err) });

@@ -124,12 +124,76 @@ test("the same question twice lands on one record", async () => {
   expect((await post("/ask?wait=1", { ...question, handle: "someone" })).body).toMatchObject({ status: "already_open", record_id: id });
 });
 
+const share = (capture = {}, files: Record<string, string> = { "after.patch": PATCH }) => ({
+  capture: {
+    format: "cairn.capture/1",
+    title: question.title,
+    repo: { url: question.repo, commit: COMMIT },
+    environment: { language: "typescript" },
+    check: { command: "npm test" },
+    after: { patch: "after.patch" },
+    contributor: { handle: "ada" },
+    source: { kind: "session", harness: "claude-code" },
+    created_at: daysAgo(0),
+    ...capture,
+  },
+  files,
+});
+
+test("a shared fix is verified, listed as a contribution, and kept once", async () => {
+  const { app, get, post, desk } = setup();
+  const res = await app.request("/records", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(share()) });
+  const sent = (await res.json()) as any;
+  expect(res.status).toBe(202);
+  expect(sent).toMatchObject({ status: "queued", record_id: null, rejection: null, error: null });
+  await desk!.idle();
+  const done = (await get(res.headers.get("location")!)).body;
+  expect(done).toMatchObject({ id: sent.id, status: "verified" });
+  expect((await get(`/records/${done.record_id}`)).body).toMatchObject({ status: "verified", contributor: { handle: "ada" }, change_patch: PATCH, repo: { url: "https://github.com/example/project" } });
+  expect((await get("/profiles/ada")).body).toMatchObject({ contributions: [{ id: done.record_id }], solves: [] });
+  expect((await post("/records?wait=1", share())).body).toMatchObject({ status: "already_shared", record_id: done.record_id });
+});
+
+test("a share that does not pass is turned down, and one with no fix opens a question", async () => {
+  const { post, store } = setup();
+  expect((await post("/records?wait=1", share({}, { "after.patch": WRONG }))).body).toMatchObject({ status: "rejected", record_id: null, rejection: { code: "new_fails" } });
+  expect(store.all()).toEqual([]);
+  expect((await post("/records?wait=1", share({ after: null, source: { kind: "ask" } }, {}))).body.status).toBe("open");
+});
+
+test("a share passes both diffs to the engine, and an empty fix means back to the commit", async () => {
+  const askEngine = vi.fn(scripted.ask);
+  const { post } = setup({ engine: { ...scripted, ask: askEngine } });
+  await post("/records?wait=1", share({ before: { patch: "before.patch" } }, { "before.patch": WRONG, "after.patch": "" }));
+  expect(askEngine.mock.calls[0]![0]).toMatchObject({ before: WRONG, after: "" });
+});
+
+test.each([
+  ["a diff the capture does not name", share({}, { "after.patch": PATCH, "before.patch": PATCH })],
+  ["a named diff that is missing", share({ before: { patch: "before.patch" } })],
+  ["a capture that names another file", share({ after: { patch: "../after.patch" } })],
+  ["a folder of files", share({ after: { files: "after" } })],
+  ["an unknown file", share({}, { "after.patch": PATCH, "run.sh": "x" })],
+  ["a fix outside the project", share({}, { "after.patch": PATCH.replaceAll("src/a.ts", "../a.ts") })],
+  ["a private host", share({ repo: { url: "https://git.internal/a/b", commit: COMMIT } })],
+  ["a claim to be an answer", share({ source: { kind: "ask" } })],
+  ["a claim to be mined", share({ source: { kind: "mined" } })],
+  ["a date in the future", share({ created_at: daysAgo(-2) })],
+  ["a secret in the fix", share({}, { "after.patch": PATCH.replace("a = 2", `a = "ghp_${"a1B2".repeat(9)}"`) })],
+])("sharing refuses %s", async (_name, body) => {
+  const askEngine = vi.fn(scripted.ask);
+  const { post } = setup({ engine: { ...scripted, ask: askEngine } });
+  expect((await post("/records", body)).status).toBe(422);
+  expect(askEngine).not.toHaveBeenCalled();
+});
+
 test("without an engine, reading works, and asking and answering say why they cannot", async () => {
   const dir = tempDir();
   writeRecord(dir, { id: "open-one", status: "open" });
   const { get, post } = setup({ engine: null }, dir);
   expect((await get("/records/open-one")).status).toBe(200);
   expect((await post("/ask", question)).status).toBe(503);
+  expect((await post("/records", share())).status).toBe(503);
   expect((await post("/records/open-one/answers", { handle: "ada", patch: PATCH })).status).toBe(503);
 });
 
