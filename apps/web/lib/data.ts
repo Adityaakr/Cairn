@@ -204,7 +204,7 @@ export const getScoreboard = cache(async (): Promise<Scoreboard> =>
       return {
         solvers: board(s.solvers),
         models: board(s.models),
-        contributors: (Array.isArray(s.contributors) ? s.contributors : []).map((c: Raw) => ({ name: String(c.name), records: count(c.records), machine: c.machine === true })),
+        contributors: (Array.isArray(s.contributors) ? s.contributors : []).map((c: Raw) => ({ name: String(c.name), records: count(c.records), machine: c.kind === "machine" || c.machine === true })),
         openRecords: count(s.open_records),
       };
     },

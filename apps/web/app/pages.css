@@ -49,7 +49,7 @@
 }
 
 /* Keeps the dots off the small text on the left. */
-.head-strip:has(+ .rec-top) {
+.page-head.left .head-strip {
   mask: linear-gradient(#000 40%, transparent) intersect, linear-gradient(90deg, transparent 40%, #000 75%);
 }
 
@@ -170,6 +170,204 @@
   background: var(--black);
 }
 
+/* ---------- A question ---------- */
+
+/* The template's contact page: what to know on the left, the form over the picture on the right. */
+.contact {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  border-top: 1px solid var(--line);
+}
+
+.contact-say {
+  display: grid;
+  align-content: space-between;
+  min-width: 0;
+}
+
+.contact-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 60px 24px 40px;
+}
+
+.contact-top h2 {
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.points {
+  border-top: 1px solid var(--line);
+}
+
+.points li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px;
+}
+
+.points li + li {
+  border-top: 1px solid var(--line);
+}
+
+.points h3 {
+  font-size: 18px;
+  line-height: 27px;
+}
+
+.contact-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 60px 4%;
+  border-left: 1px solid var(--line);
+}
+
+.contact-art > img {
+  object-fit: cover;
+}
+
+.contact-dots {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 200px;
+  background: var(--black);
+  mask: linear-gradient(#000 30%, transparent);
+}
+
+.form-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--black);
+}
+
+.form-card .prose {
+  display: grid;
+  gap: 12px;
+}
+
+.form-card .field label {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.form-card .field :is(input, textarea, select) {
+  border-radius: 0;
+}
+
+/* ---------- The scoreboard ---------- */
+
+.table.board th:first-child {
+  width: 110px;
+}
+
+.table .first td {
+  background: linear-gradient(90deg, rgb(234 204 156 / 0.1), rgb(147 215 226 / 0.06));
+}
+
+.table .first .big {
+  background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(90deg, var(--yellow), var(--blue));
+  font-size: 48px;
+  line-height: 54px;
+}
+
+.free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.table .free a {
+  color: var(--black);
+}
+
+.table .free a:hover {
+  text-decoration: none;
+}
+
+.table-box + .cells {
+  border-top: 0;
+}
+
+.rule-cell h3 {
+  margin-top: 28px;
+}
+
+/* ---------- A profile ---------- */
+
+.log {
+  display: grid;
+  grid-template-columns: 1fr 2.6fr;
+  border-top: 1px solid var(--line);
+}
+
+.log-side {
+  min-width: 0;
+  padding: 24px;
+}
+
+.log-side > div {
+  position: sticky;
+  top: calc(var(--nav) + 24px);
+}
+
+.log-side h3 {
+  font-size: 15px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.log > ul {
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+
+.log h4 {
+  margin: 0;
+  color: var(--white);
+  font-size: 16px;
+  line-height: 27px;
+  font-weight: 500;
+}
+
+.log h4 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.log h4 a:focus-visible::after {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.log h4 a:focus-visible {
+  outline: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .log .row:hover {
+    background: linear-gradient(269deg, var(--g1), rgb(133 139 148 / 0.12));
+  }
+}
+
+.fine {
+  max-width: 720px;
+}
+
 /* ---------- Turned-down and empty pages ---------- */
 
 .lost {
@@ -193,6 +391,13 @@
     position: static;
     align-self: auto;
   }
+  .contact {
+    grid-template-columns: 1fr;
+  }
+  .contact-art {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
 }
 
 @media (max-width: 809.98px) {
@@ -213,5 +418,45 @@
   }
   .lost {
     height: 220px;
+  }
+  .contact-top,
+  .contact-art {
+    padding: 40px 16px;
+  }
+  .contact-top h2 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+  .points li,
+  .form-card,
+  .log-side {
+    padding: 16px;
+  }
+  .rule-cell h3 {
+    margin-top: 0;
+  }
+  .table.board th:first-child {
+    width: 60px;
+  }
+  .table .first .big {
+    font-size: 36px;
+    line-height: 42px;
+  }
+  .log {
+    grid-template-columns: 1fr;
+  }
+  .log-side {
+    background: var(--g1);
+  }
+  .log-side > div {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .log > ul {
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 }
