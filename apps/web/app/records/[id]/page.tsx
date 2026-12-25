@@ -242,7 +242,7 @@ export default async function RecordPage({ params }: Props) {
         <p className="small">
           {who && (
             <>
-              {r.status === "open" ? "Asked by " : who.kind === "machine" ? "Filed by the machine contributor " : "Shared by "}
+              {r.status === "open" ? "Asked by " : who.kind === "machine" ? "Filed by the machine contributor " : r.askedBy ? "Solved by " : "Shared by "}
               <Link href={`/u/${encodeURIComponent(who.handle)}`}>{who.handle}</Link>,{" "}
             </>
           )}
