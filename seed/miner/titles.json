@@ -86,16 +86,6 @@
       "async"
     ]
   },
-  "cacjs-cac-c31a68a": {
-    "title": "Inherited object properties show up as parsed command-line options",
-    "problem": "The argument parser builds its result on a plain object, so members that come from `Object.prototype` are read as if the user had passed them as options.",
-    "licence": "MIT",
-    "tags": [
-      "cac",
-      "cli",
-      "prototype-pollution"
-    ]
-  },
   "pallets-click-7e2545f": {
     "title": "Two Click options that normalise to the same name silently shadow each other",
     "problem": "With `token_normalize_func`, two different option names can become the same string. One of them can then never be reached, and Click says nothing about it. It should raise a `TypeError` that names both.",

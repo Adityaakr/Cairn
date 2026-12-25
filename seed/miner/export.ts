@@ -12,6 +12,7 @@ interface Result {
   outcome: string; command?: string[]; install?: string[]; runtime?: string;
 }
 
+const EMAIL = /[\w.%+-]+@(?!pytest\.|example\.)[\w-]+(\.[\w-]+)*\.[a-z]{2,}/;
 const [results, clones, out] = process.argv.slice(2) as [string, string, string];
 if (!results || !clones || !out) throw new Error("usage: export.ts <out.jsonl> <clones> <captures>");
 const titles: Record<string, Title> = JSON.parse(readFileSync(new URL("./titles.json", import.meta.url), "utf8"));
@@ -44,7 +45,11 @@ for (const line of readFileSync(results, "utf8").split("\n").filter(Boolean)) {
     window: false,
   };
   captureSchema.parse(capture);
-  const patch = execFileSync("git", ["-C", join(clones, r.repo.replace("/", "_")), "diff", "--binary", r.parent, r.commit], { maxBuffer: 1 << 28 });
+  const patch = execFileSync("git", ["-C", join(clones, r.repo.replace("/", "_")), "diff", "--binary", r.parent, r.commit], { maxBuffer: 1 << 28, encoding: "utf8" });
+  if (EMAIL.test(patch.replace(/^[^+].*$/gm, ""))) {
+    console.error(`${r.id}: the patch adds an email address, not exported`);
+    continue;
+  }
   mkdirSync(join(out, r.id), { recursive: true });
   writeFileSync(join(out, r.id, "capture.json"), JSON.stringify(capture, null, 2) + "\n");
   writeFileSync(join(out, r.id, "after.patch"), patch);
