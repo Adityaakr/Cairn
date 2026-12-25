@@ -1,0 +1,31 @@
+npm warn Unknown env config "package-import-method". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "manage-package-manager-versions". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.10 /app
+
+ ❯ |es-toolkit| src/server/exec.spec.ts (10 tests | 1 failed) 243ms
+     ✓ captures stdout 33ms
+     ✓ captures stderr 29ms
+     ✓ sets exitCode for non-zero exits when throwOnNonZeroExitCode is false 32ms
+     ✓ throws when exitCode is non-zero and throwOnNonZeroExitCode is true 28ms
+     ✓ supports stdin passed as a string 30ms
+     ✓ supports empty stdin strings 29ms
+     × runs a relative command from the working directory 4ms
+     ✓ rejects with ExecError when the command cannot be spawned 4ms
+     ✓ rejects when aborted via signal 2ms
+     ✓ rejects when timing out 51ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |es-toolkit| src/server/exec.spec.ts > exec > runs a relative command from the working directory
+Error: spawn script.sh ENOENT
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  00:48:51
+   Duration  361ms (transform 19ms, setup 0ms, import 27ms, tests 243ms, environment 0ms)
+
+JSON report written to /out/report

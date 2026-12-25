@@ -1,13 +1,13 @@
 
  RUN  v5.1.2 /app
 
- ✓ test/concurrency-iteration-limit.test.ts (14 tests) 52ms
- ✓ test/with-concurrency.test.ts (45 tests) 1149ms
-   ✓ stress test: random delays and concurrency 543ms
+ ✓ test/concurrency-iteration-limit.test.ts (14 tests) 62ms
+ ✓ test/with-concurrency.test.ts (45 tests) 1203ms
+   ✓ stress test: random delays and concurrency 589ms
 
  Test Files  2 passed (2)
       Tests  59 passed (59)
-   Start at  00:36:49
-   Duration  1.30s (tests 88%, transform 9%, import 2%)
+   Start at  00:49:13
+   Duration  1.72s (tests 69%, transform 23%, import 7%, worker 1%)
 
 JSON report written to /out/report

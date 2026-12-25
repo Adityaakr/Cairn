@@ -1,0 +1,14 @@
+npm warn Unknown env config "package-import-method". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "manage-package-manager-versions". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.10 /app
+
+ ✓ |es-toolkit| src/server/exec.spec.ts (9 tests) 201ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  00:49:31
+   Duration  289ms (transform 13ms, setup 0ms, import 19ms, tests 201ms, environment 0ms)
+
+JSON report written to /out/report

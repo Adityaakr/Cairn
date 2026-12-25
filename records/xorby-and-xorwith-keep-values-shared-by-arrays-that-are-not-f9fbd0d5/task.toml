@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/xorby-and-xorwith-keep-values-shared-by-arrays-that-are-not-f9fbd0d5"
+description = "xorBy and xorWith keep values shared by arrays that are not adjacent"
+keywords = [ "typescript", "test", "es-toolkit", "arrays" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "xorby-and-xorwith-keep-values-shared-by-arrays-that-are-not-f9fbd0d5"
+status = "verified"
+repo = "https://github.com/toss/es-toolkit"
+commit = "8858353fefff7a8c39c63dfc0887827d168b2f7d"
+licence = "MIT"
+check = "npx vitest run src/compat/array/xorBy.spec.ts src/compat/array/xorWith.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

@@ -1,0 +1,93 @@
+diff --git a/src/compat/array/xorBy.ts b/src/compat/array/xorBy.ts
+index 30d8a02614466aa5ba452e35be4fce547b8b14f3..fee45ba52ce1765426e6a435d9a4c587805d37c4 100644
+--- a/src/compat/array/xorBy.ts
++++ b/src/compat/array/xorBy.ts
+@@ -1,10 +1,7 @@
+-import { differenceBy } from './differenceBy.ts';
+-import { intersectionBy } from './intersectionBy.ts';
+ import { last } from './last.ts';
+-import { unionBy } from './unionBy.ts';
+ import { uniq } from './uniq.ts';
+-import { windowed } from '../../array/windowed.ts';
+ import { identity } from '../../function/identity.ts';
++import { normalizeZero } from '../_internal/normalizeZero.ts';
+ import type { ValueIteratee } from '../_internal/ValueIteratee.ts';
+ import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
+ import { iteratee } from '../util/iteratee.ts';
+@@ -106,8 +103,33 @@ export function xorBy<T>(...values: Array<ArrayLike<T> | null | undefined | Valu
+     return uniq(arrays[0]);
+   }
+ 
+-  const union = unionBy(...arrays, mapper);
+-  const intersections = windowed(arrays, 2).map(([arr1, arr2]) => intersectionBy(arr1, arr2, mapper)) as [any];
++  // For each key, remember the first value that produced it and the index of the
++  // array it came from. Once the key shows up in a second array, mark it as shared.
++  const entries = new Map<unknown, { value: T; arrayIndex: number }>();
+ 
+-  return differenceBy(union, unionBy(...intersections, mapper), mapper) as T[];
++  for (let i = 0; i < arrays.length; i++) {
++    const array = arrays[i];
++
++    for (let j = 0; j < array.length; j++) {
++      const value = array[j];
++      const key = mapper(value);
++      const entry = entries.get(key);
++
++      if (entry === undefined) {
++        entries.set(key, { value, arrayIndex: i });
++      } else if (entry.arrayIndex !== i) {
++        entry.arrayIndex = -1;
++      }
++    }
++  }
++
++  const result: T[] = [];
++
++  for (const entry of entries.values()) {
++    if (entry.arrayIndex !== -1) {
++      result.push(normalizeZero(entry.value));
++    }
++  }
++
++  return result;
+ }
+diff --git a/src/compat/array/xorWith.ts b/src/compat/array/xorWith.ts
+index 288a638fb1400a5afbb59b2f7301dba299385776..e01c4d83a7b54445f92a321e217707a68b3181bd 100644
+--- a/src/compat/array/xorWith.ts
++++ b/src/compat/array/xorWith.ts
+@@ -1,10 +1,8 @@
+ import { differenceWith } from './differenceWith.ts';
+-import { intersectionWith } from './intersectionWith.ts';
+ import { last } from './last.ts';
+-import { unionWith } from './unionWith.ts';
+ import { uniq } from './uniq.ts';
++import { uniqWith } from './uniqWith.ts';
+ import { xor } from './xor.ts';
+-import { windowed } from '../../array/windowed.ts';
+ import { isArrayLikeObject } from '../predicate/isArrayLikeObject.ts';
+ 
+ /**
+@@ -103,12 +101,16 @@ export function xorWith<T>(...values: Array<ArrayLike<T> | null | undefined | ((
+     return uniq(arrays[0]);
+   }
+ 
+-  // eslint-disable-next-line
+-  // @ts-ignore
+-  const union = unionWith(...arrays, comparator);
+-  const intersections = windowed(arrays, 2).map(([arr1, arr2]) => intersectionWith(arr1, arr2, comparator));
++  const result: T[] = [];
+ 
+-  // eslint-disable-next-line
+-  // @ts-ignore
+-  return differenceWith(union, unionWith(...intersections, comparator), comparator);
++  for (let i = 0; i < arrays.length; i++) {
++    const others = arrays.filter((_, index) => index !== i) as [any];
++    const unique = differenceWith(arrays[i], ...others, comparator) as T[];
++
++    for (let j = 0; j < unique.length; j++) {
++      result.push(unique[j]);
++    }
++  }
++
++  return uniqWith(result, comparator);
+ }

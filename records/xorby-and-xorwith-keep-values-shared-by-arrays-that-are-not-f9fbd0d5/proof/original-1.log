@@ -1,0 +1,15 @@
+npm warn Unknown env config "package-import-method". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "manage-package-manager-versions". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.10 /app
+
+ ✓ |es-toolkit| src/compat/array/xorBy.spec.ts (10 tests) 5ms
+ ✓ |es-toolkit| src/compat/array/xorWith.spec.ts (12 tests) 3ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  00:49:36
+   Duration  470ms (transform 605ms, setup 0ms, import 707ms, tests 8ms, environment 0ms)
+
+JSON report written to /out/report

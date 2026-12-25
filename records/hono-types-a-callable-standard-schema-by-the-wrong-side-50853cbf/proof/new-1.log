@@ -15,12 +15,12 @@ Error: deny
     at Hono.fetch (/app/src/hono-base.ts:424:17)
     at Hono.request (/app/src/hono-base.ts:449:17)
 
- ✓ |main| src/helper/handler/define-handler.test.ts (57 tests) 46ms
+ ✓ |main| src/helper/handler/define-handler.test.ts (57 tests) 41ms
 
  Test Files  1 passed (1)
       Tests  57 passed (57)
-   Start at  00:33:34
-   Duration  647ms (transform 68%, import 17%, tests 11%, worker 4%)
+   Start at  00:49:56
+   Duration  532ms (transform 65%, import 20%, tests 11%, worker 3%)
 
 JSON report written to /out/report
  % Coverage report from v8

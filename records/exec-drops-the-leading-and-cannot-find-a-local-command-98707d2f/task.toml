@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/exec-drops-the-leading-and-cannot-find-a-local-command-98707d2f"
+description = "exec() drops the leading ./ and cannot find a local command"
+keywords = [ "typescript", "test", "es-toolkit", "child-process" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "exec-drops-the-leading-and-cannot-find-a-local-command-98707d2f"
+status = "verified"
+repo = "https://github.com/toss/es-toolkit"
+commit = "94e87240ab449f32db99c1533d95f1c6e574d67d"
+licence = "MIT"
+check = "npx vitest run src/server/exec.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

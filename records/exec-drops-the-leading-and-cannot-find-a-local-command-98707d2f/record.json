@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "exec-drops-the-leading-and-cannot-find-a-local-command-98707d2f",
+  "title": "exec() drops the leading ./ and cannot find a local command",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/toss/es-toolkit",
+    "commit": "94e87240ab449f32db99c1533d95f1c6e574d67d"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "24"
+    },
+    "package_manager": "yarn",
+    "workdir": ".",
+    "lockfile": "yarn.lock",
+    "install": "YARN_NODE_LINKER=node-modules YARN_ENABLE_SCRIPTS=0 yarn install --immutable",
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run src/server/exec.spec.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "src/server/exec.spec.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "RUN  v4.1.10 /app\n\n ❯ |es-toolkit| src/server/exec.spec.ts (10 tests | 1 failed) 243ms\n     ✓ captures stdout 33ms\n     ✓ captures stderr 29ms\n     ✓ sets exitCode for non-zero exits when throwOnNonZeroExitCode is false 32ms\n     ✓ throws when exitCode is non-zero and throwOnNonZeroExitCode is true 28ms\n     ✓ supports stdin passed as a string 30ms\n     ✓ supports empty stdin strings 29ms\n     × runs a relative command from the working directory 4ms\n     ✓ rejects with ExecError when the command cannot be spawned 4ms\n     ✓ rejects when aborted via signal 2ms\n     ✓ rejects when timing out 51ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |es-toolkit| src/server/exec.spec.ts > exec > runs a relative command from the working directory\nError: spawn script.sh ENOENT\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n Test Files  1 failed (1)\n      Tests  1 failed | 9 passed (10)",
+  "change": {
+    "files": 1,
+    "additions": 2,
+    "deletions": 4,
+    "paths": [
+      "src/server/exec.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:50:29.217Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 24.21.0",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2341,
+        "tests": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1703,
+        "tests": {
+          "total": 10,
+          "passed": 9,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2109,
+        "tests": {
+          "total": 9,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2783,
+        "tests": {
+          "total": 10,
+          "passed": 9,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1188,
+        "tests": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": [
+      "The repo asks for Node 24.13.0. The check ran on Node 24.21.0."
+    ]
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/toss/es-toolkit/commit/e37c4e76296699ac43204c732acedf4cd23ad1ba",
+    "harness": null
+  },
+  "tags": [
+    "es-toolkit",
+    "child-process"
+  ],
+  "created_at": "2026-12-25T00:17:22.046Z",
+  "window_until": null
+}

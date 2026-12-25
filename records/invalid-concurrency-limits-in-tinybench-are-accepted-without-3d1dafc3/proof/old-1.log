@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 /app
 
- ❯ test/concurrency-iteration-limit.test.ts (14 tests | 7 failed) 61ms
+ ❯ test/concurrency-iteration-limit.test.ts (14 tests | 7 failed) 60ms
    ✓ iteration limit not exceeded with task concurrency 24ms
    ✓ iteration limit not exceeded with high concurrency 12ms
    ✓ iteration limit edge case - limit equals threshold 12ms
    ✓ iteration limit with very fast tasks 0ms
-   × rejects invalid threshold -1 before normalization 5ms
+   × rejects invalid threshold -1 before normalization 4ms
    × rejects invalid threshold 0 before normalization 2ms
    × rejects invalid threshold 0.5 before normalization 1ms
    × rejects invalid threshold NaN before normalization 0ms
@@ -16,9 +16,9 @@
    × setup-time task-level abort with suppressed listener stays aborted 0ms
    ✓ timestamp getter cancellation wins over threshold validation during run 0ms
    ✓ timestamp getter cancellation wins over threshold validation during warmup 0ms
- ❯ test/with-concurrency.test.ts (45 tests | 13 failed) 1215ms
+ ❯ test/with-concurrency.test.ts (45 tests | 13 failed) 1166ms
    ✓ removes all abort listeners after a completed run 1ms
-   ✓ removes all abort listeners after a errored run 1ms
+   ✓ removes all abort listeners after a errored run 0ms
    ✓ removes all abort listeners after a aborted run 0ms
    ✓ does not add listeners when signal 0 was aborted 0ms
    ✓ does not add listeners when signal 1 was aborted 0ms
@@ -27,39 +27,39 @@
    ✓ removes its abort listener after a aborted run 0ms
    ✓ removes its abort listener when timestamp fn throws during initialization 0ms
    ✓ removes its abort listener when timestamp fromMs throws during initialization 0ms
-   ✓ runs all iterations with limited concurrency 43ms
-   ✓ respects concurrency limit (no oversubscription) 144ms
-   ✓ stops after time limit even with unlimited iterations 52ms
+   ✓ runs all iterations with limited concurrency 45ms
+   ✓ respects concurrency limit (no oversubscription) 142ms
+   ✓ stops after time limit even with unlimited iterations 51ms
    ✓ aborts cleanly when signal is triggered 43ms
-   ✓ throws on error and stops other workers 8ms
-   ✓ runs exact number of iterations 8ms
-   ✓ limit equals iterations 6ms
+   ✓ throws on error and stops other workers 6ms
+   ✓ runs exact number of iterations 7ms
+   ✓ limit equals iterations 5ms
    ✓ limit greater than iterations 4ms
    ✓ limit equals zero 0ms
    ✓ time limit stops unlimited iterations 53ms
    ✓ abort signal before start returns immediately 0ms
-   ✓ abort during execution stops new tasks 33ms
+   ✓ abort during execution stops new tasks 31ms
    ✓ throws AggregateError when multiple errors occur 3ms
-   ✓ throws single error correctly 1ms
-   ✓ result values are collected correctly 9ms
+   ✓ throws single error correctly 0ms
+   ✓ result values are collected correctly 6ms
    ✓ works with synchronous function returning immediately 0ms
-   ✓ stress test: random delays and concurrency 580ms
-   ✓ high concurrency stability 6ms
-   ✓ handles long-running tasks correctly 154ms
-   ✓ time limit overrides remaining iterations 43ms
-   × rejects invalid options { iterations: 0, limit: Infinity } 10ms
-   × rejects invalid options { iterations: Infinity, …(1) } 2ms
-   × rejects invalid options { iterations: 4294967296, …(1) } 1ms
-   × rejects invalid options { iterations: 0, limit: 4294967296 } 1ms
-   × rejects invalid options { iterations: 5, limit: NaN } 1ms
+   ✓ stress test: random delays and concurrency 558ms
+   ✓ high concurrency stability 5ms
+   ✓ handles long-running tasks correctly 153ms
+   ✓ time limit overrides remaining iterations 42ms
+   × rejects invalid options { iterations: 0, limit: Infinity } 5ms
+   × rejects invalid options { iterations: Infinity, …(1) } 0ms
+   × rejects invalid options { iterations: 4294967296, …(1) } 0ms
+   × rejects invalid options { iterations: 0, limit: 4294967296 } 0ms
+   × rejects invalid options { iterations: 5, limit: NaN } 0ms
    × rejects invalid options { iterations: 5, limit: -1 } 0ms
    × rejects invalid options { iterations: 5, limit: 0.5 } 0ms
    × rejects invalid options { iterations: NaN, limit: 2 } 0ms
    × rejects invalid options { iterations: -1, limit: 2 } 0ms
    × rejects invalid options { iterations: 1.5, limit: 2 } 0ms
-   × rejects iterations above the safe integer range 1ms
-   × already-aborted signal resolves empty despite invalid options 1ms
-   × uses the public iterations name in diagnostics 1ms
+   × rejects iterations above the safe integer range 0ms
+   × already-aborted signal resolves empty despite invalid options 0ms
+   × uses the public iterations name in diagnostics 0ms
    ✓ resolves empty when the timestamp fn getter aborts (time=0) 0ms
    ✓ resolves empty when the timestamp fn getter aborts (time=1) 0ms
 
@@ -278,7 +278,7 @@ Error {
 
  Test Files  2 failed (2)
       Tests  20 failed | 39 passed (59)
-   Start at  00:36:56
-   Duration  1.36s (tests 90%, transform 8%, import 2%)
+   Start at  00:49:31
+   Duration  1.39s (tests 85%, transform 12%, import 2%, worker 1%)
 
 JSON report written to /out/report
