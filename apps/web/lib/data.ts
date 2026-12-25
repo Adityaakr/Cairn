@@ -107,6 +107,40 @@ export async function withDetail(records: RecordSummary[]): Promise<RecordDetail
   return all.filter((r): r is RecordDetail => r !== null);
 }
 
+export interface Totals {
+  verified: number;
+  open: number;
+  rejected: number;
+  repos: number;
+  /** Every time the engine has run a check, on any record. */
+  runs: number;
+}
+
+const TOTALS_MS = 60_000;
+let totals: { at: number; value: Promise<Totals> } | null = null;
+
+/** Counts for the home page. Runs live inside each record, so they are read at most once a minute. */
+export function getTotals(): Promise<Totals> {
+  if (totals && Date.now() - totals.at < TOTALS_MS) return totals.value;
+  const value = (async () => {
+    const all = await listRecords();
+    const full = await withDetail(all);
+    const of = (s: Status) => all.filter((r) => r.status === s).length;
+    return {
+      verified: of("verified"),
+      open: of("open"),
+      rejected: of("rejected"),
+      repos: new Set(all.filter((r) => r.status === "verified").map((r) => r.repoUrl)).size,
+      runs: full.reduce((n, r) => n + (r.proof?.runs.length ?? 0), 0),
+    };
+  })();
+  totals = { at: Date.now(), value };
+  value.catch(() => {
+    totals = null;
+  });
+  return value;
+}
+
 export async function searchRecords(q: string, filters: Filters = {}): Promise<Hit[]> {
   if (!q.trim()) return (await listRecords(filters.status, filters.language)).map((r) => ({ ...r, matched: [] }));
   return either(
