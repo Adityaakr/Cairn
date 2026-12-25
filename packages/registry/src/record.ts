@@ -14,6 +14,8 @@ export interface Answer {
   /** The open record this answers. */
   record_id: string;
   handle: string;
+  /** What the solver worked in, such as claude-code or openhands, and the model it ran. Self-reported. */
+  harness: string | null;
   model: string | null;
   note: string | null;
   /** Self-reported by the solver, or null fields where it was not measured. */

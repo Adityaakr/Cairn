@@ -117,9 +117,9 @@ export const scripted: Engine = {
     const over = { id, title, status: "open", repo, check: { command: check.command, kind: "test", held_files: ["test/a.test.ts"] }, contributor, source: { kind: "ask" } };
     return { record: makeRecord(over), dir: writeRecord(out, over) };
   },
-  async answer({ openDir, patch, solver, out }): Promise<Built> {
+  async answer({ openDir, patch, solver, harness, out }): Promise<Built> {
     const open = JSON.parse(await import("node:fs/promises").then((fs) => fs.readFile(join(openDir, "record.json"), "utf8")));
-    const base = { title: open.title, repo: open.repo, check: open.check, contributor: solver, asked_by: open.contributor, source: { kind: "ask" }, created_at: daysAgo(0), id: open.id };
+    const base = { title: open.title, repo: open.repo, check: open.check, contributor: solver, asked_by: open.contributor, source: { kind: "ask", harness }, created_at: daysAgo(0), id: open.id };
     if (!patch.includes("a = 2")) {
       return { record: makeRecord({ ...base, status: "rejected", rejection: { code: "new_fails", message: "The check still fails." } }), dir: null };
     }

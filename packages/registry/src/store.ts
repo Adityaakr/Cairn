@@ -95,7 +95,8 @@ export class Store {
   #readAnswers(id: string): Answer[] {
     return readdirSync(join(this.answersDir, id))
       .filter((f) => f.endsWith(".json"))
-      .map((f) => JSON.parse(readFileSync(join(this.answersDir, id, f), "utf8")) as Answer)
+      // Answers saved before the harness was asked for do not have the field.
+      .map((f) => ({ harness: null, ...(JSON.parse(readFileSync(join(this.answersDir, id, f), "utf8")) as Omit<Answer, "harness">) }) as Answer)
       .sort((a, b) => a.submitted_at.localeCompare(b.submitted_at) || a.id.localeCompare(b.id));
   }
 

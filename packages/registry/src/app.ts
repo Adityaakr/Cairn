@@ -4,7 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
-import { type CaptureInput, captureSchema, contributorSchema, isSafeRelativePath, patchPaths, scanSecrets, WINDOW_DAYS } from "@cairn/format";
+import { type CaptureInput, captureSchema, contributorSchema, harnessSchema, isSafeRelativePath, modelSchema, patchPaths, scanSecrets, WINDOW_DAYS } from "@cairn/format";
 import { Desk, type Engine } from "./desk.ts";
 import { harborDataset, publicFiles, split } from "./feed.ts";
 import { people, profile, scoreboard } from "./people.ts";
@@ -106,7 +106,8 @@ const count = z.number().int().nonnegative().nullable().default(null);
 const AnswerBody = z.object({
   handle,
   patch,
-  model: z.string().trim().min(1).max(80).regex(/^[^\r\n]+$/).nullish().transform((v) => v ?? null),
+  harness: harnessSchema.nullish().transform((v) => v ?? null),
+  model: modelSchema.nullish().transform((v) => v ?? null),
   note: text(4000),
   difficulty: z
     .object({ tool_calls: count, cost_usd: z.number().nonnegative().nullable().default(null), minutes: z.number().nonnegative().nullable().default(null), human_nudges: count })
@@ -247,7 +248,7 @@ export function createApp(options: AppOptions) {
     const s = find(c);
     if (s.record.status !== "open") throw new HTTPException(409, { message: "This record is closed. An answer already passed." });
     const body = await parse(c, AnswerBody);
-    refuseSecrets([body.patch, body.note].join("\n"));
+    refuseSecrets([body.patch, body.note, body.harness, body.model].join("\n"));
     const { answer, done } = needDesk().submit(s.record.id, body);
     if (c.req.query("wait") === "1") return c.json(await done);
     return c.json(answer, 202, { location: `/records/${s.record.id}/answers/${answer.id}` });

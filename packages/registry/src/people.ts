@@ -104,16 +104,29 @@ export interface Row {
   last_solved_at: string | null;
 }
 
-/** Ranked by verified solves of open records. Nothing self-reported counts. */
+/** One harness running one model, the pair that did the work. */
+export interface AgentRow extends Row {
+  harness: string;
+  model: string;
+}
+
+/** "Claude Code" and "claude-code" are one harness. */
+const harnessKey = (name: string) => name.toLowerCase().replace(/[\s_-]+/g, "-");
+
+/**
+ * Ranked by verified solves of open records. The verdicts are the engine's. The
+ * harness and model are the solver's word, and an answer that leaves one out is
+ * missing from the lists that need it.
+ */
 export function scoreboard(records: StoredRecord[]) {
   const answers = records.flatMap((s) => s.answers).filter((a) => a.status === "verified" || a.status === "rejected");
-  const board = (nameOf: (a: (typeof answers)[number]) => string | null): Row[] => {
-    const rows = new Map<string, Omit<Row, "rank" | "solve_rate">>();
+  const board = <T extends { name: string }>(groupOf: (a: (typeof answers)[number]) => T | null, keyOf = (group: T) => group.name.toLowerCase()) => {
+    const rows = new Map<string, T & Omit<Row, "rank" | "solve_rate">>();
     for (const a of answers) {
-      const name = nameOf(a);
-      if (!name) continue;
-      const key = name.toLowerCase();
-      const row = rows.get(key) ?? { name, solves: 0, attempts: 0, last_solved_at: null };
+      const group = groupOf(a);
+      if (!group) continue;
+      const key = keyOf(group);
+      const row = rows.get(key) ?? { ...group, solves: 0, attempts: 0, last_solved_at: null };
       row.attempts++;
       if (a.status === "verified") {
         row.solves++;
@@ -142,8 +155,13 @@ export function scoreboard(records: StoredRecord[]) {
     shared.set(handle.toLowerCase(), row);
   }
   return {
-    solvers: board((a) => a.handle),
-    models: board((a) => a.model),
+    solvers: board((a) => ({ name: a.handle })) satisfies Row[],
+    harnesses: board((a) => (a.harness ? { name: a.harness } : null), (g) => harnessKey(g.name)) satisfies Row[],
+    models: board((a) => (a.model ? { name: a.model } : null)) satisfies Row[],
+    agents: board(
+      ({ harness, model }) => (harness && model ? { name: `${harness}, ${model}`, harness, model } : null),
+      (g) => `${harnessKey(g.harness)}\n${g.model.toLowerCase()}`,
+    ) satisfies AgentRow[],
     contributors: [...shared.values()].sort((a, b) => b.records - a.records || a.name.localeCompare(b.name)),
     open_records: records.filter((s) => s.record.status === "open").length,
   };

@@ -39,10 +39,10 @@ function connect({ publish, verify, verifyAnswer }: EngineModule, options: Verif
       if (after !== null) await writeFile(join(dir, "after.patch"), after);
       return finish(await verify(dir, options), out);
     },
-    async answer({ openDir, patch, solver, difficulty, out }) {
+    async answer({ openDir, patch, solver, harness, difficulty, out }) {
       const calls = difficulty?.tool_calls ?? null;
       const measured = difficulty && { ...difficulty, hard: calls === null ? null : calls >= HARD_TOOL_CALLS };
-      const result = await verifyAnswer(openDir, { patch, contributor: solver, difficulty: measured }, options);
+      const result = await verifyAnswer(openDir, { patch, contributor: solver, harness, difficulty: measured }, options);
       // The question was fetched before, so a fetch that fails now is an outage and not the solver's doing.
       if (result.rejection?.code === "rebuild_failed" && result.rejection.message.includes("could not be fetched")) {
         throw new Error("The repo could not be fetched just now. Send the answer again later.");

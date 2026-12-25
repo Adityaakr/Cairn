@@ -45,12 +45,12 @@ test("ask, answer wrongly, answer rightly, and the record closes", async () => {
   const id = (await get(`/questions/${asked.body.id}`)).body.record_id;
   expect((await get(`/records/${id}`)).body).toMatchObject({ status: "open", contributor: { handle: "grace" }, repo_name: "example/project", in_window: false });
 
-  const wrong = await post(`/records/${id}/answers?wait=1`, { handle: "bob", model: "model-a", patch: WRONG });
+  const wrong = await post(`/records/${id}/answers?wait=1`, { handle: "bob", harness: "opencode", model: "model-a", patch: WRONG });
   expect(wrong.body).toMatchObject({ status: "rejected", rejection: { code: "new_fails" } });
   expect((await get(`/records/${id}`)).body.status).toBe("open");
 
-  const right = await post(`/records/${id}/answers?wait=1`, { handle: "ada", model: "model-b", patch: PATCH });
-  expect(right.body.status).toBe("verified");
+  const right = await post(`/records/${id}/answers?wait=1`, { handle: "ada", harness: "openhands", model: "model-b", patch: PATCH });
+  expect(right.body).toMatchObject({ status: "verified", harness: "openhands", model: "model-b" });
 
   // The record keeps its address, with every answer it was sent.
   expect((await get(`/records/${id}`)).body).toMatchObject({
@@ -58,9 +58,10 @@ test("ask, answer wrongly, answer rightly, and the record closes", async () => {
     status: "verified",
     contributor: { handle: "ada" },
     asked_by: { handle: "grace" },
+    source: { kind: "ask", harness: "openhands" },
     in_window: true,
     change_patch: PATCH,
-    answers: [{ status: "rejected" }, { status: "verified" }],
+    answers: [{ status: "rejected", harness: "opencode" }, { status: "verified", harness: "openhands" }],
   });
   expect((await post(`/records/${id}/answers`, { handle: "eve", patch: PATCH })).status).toBe(409);
   expect((await get("/records")).body.total).toBe(1);
@@ -71,9 +72,50 @@ test("ask, answer wrongly, answer rightly, and the record closes", async () => {
     { rank: 2, name: "bob", solves: 0, attempts: 1, solve_rate: 0 },
   ]);
   expect(board.models.map((m: any) => m.name)).toEqual(["model-b", "model-a"]);
+  expect(board.harnesses.map((h: any) => h.name)).toEqual(["openhands", "opencode"]);
+  expect(board.agents).toMatchObject([
+    { rank: 1, harness: "openhands", model: "model-b", solves: 1, attempts: 1, solve_rate: 1 },
+    { rank: 2, harness: "opencode", model: "model-a", solves: 0, attempts: 1, solve_rate: 0 },
+  ]);
   expect(board.contributors).toEqual([]);
   expect((await get("/profiles/ADA")).body).toMatchObject({ handle: "ada", solves: [{ id }], contributions: [], credit: { verified_records: 1, measured: 0, earnings_usd: null } });
   expect((await get("/profiles/grace")).body).toMatchObject({ asks: [{ id }], credit: { verified_records: 0 } });
+});
+
+test("the scoreboard ranks harnesses, and each harness with each model", async () => {
+  const { store, get, post, ask } = setup();
+  const send = async (title: string, answers: { harness?: string; model?: string; patch?: string }[]) => {
+    const id = await ask({ title });
+    for (const a of answers) await post(`/records/${id}/answers?wait=1`, { handle: "ada", patch: PATCH, ...a });
+    return id;
+  };
+  await send("One", [{ harness: "claude-code", model: "model-a", patch: WRONG }, { harness: "Claude Code", model: "Model-A" }]);
+  await send("Two", [{ harness: "openhands", model: "model-a" }]);
+  await send("Three", [{ harness: "openhands" }]);
+  const last = await send("Four", [{ model: "model-a" }]);
+
+  const row = (r: any) => [r.rank, r.name, r.solves, r.attempts];
+  const board = (await get("/scoreboard")).body;
+  expect(board.harnesses.map(row)).toEqual([[1, "openhands", 2, 2], [2, "claude-code", 1, 2]]);
+  expect(board.models.map(row)).toEqual([[1, "model-a", 3, 4]]);
+  // Only answers that name both can say which pair did the work.
+  expect(board.agents.map(row)).toEqual([[1, "openhands, model-a", 1, 1], [2, "claude-code, model-a", 1, 2]]);
+
+  // Left out means unknown. The same goes for a file saved before the field existed.
+  const { harness, ...old } = store.get(last)!.answers[0]!;
+  expect(harness).toBeNull();
+  store.saveAnswer(old as any);
+  expect((await get(`/records/${last}/answers`)).body.answers).toMatchObject([{ status: "verified", harness: null }]);
+});
+
+test.each([
+  ["two lines", { harness: "open\nhands" }],
+  ["too long a name", { harness: "x".repeat(81) }],
+  // Built at run time so no key-shaped string sits in the repo.
+  ["a secret", { harness: `ghp_${"a1B2".repeat(9)}` }],
+])("an answer whose harness holds %s is refused", async (_name, change) => {
+  const { post, ask } = setup();
+  expect((await post(`/records/${await ask()}/answers`, { handle: "ada", patch: PATCH, ...change })).status).toBe(422);
 });
 
 test("two right answers at once: the first closes it, the second is superseded", async () => {

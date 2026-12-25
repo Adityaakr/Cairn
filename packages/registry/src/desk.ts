@@ -28,7 +28,7 @@ export interface Engine {
    */
   ask(input: { capture: CaptureInput; before: string | null; after: string | null; out: string }): Promise<Built>;
   /** Run an open record's check with a proposed change. If it passes, the same record comes back verified. */
-  answer(input: { openDir: string; patch: string; solver: Contributor; difficulty: Answer["difficulty"]; out: string }): Promise<Built>;
+  answer(input: { openDir: string; patch: string; solver: Contributor; harness: string | null; difficulty: Answer["difficulty"]; out: string }): Promise<Built>;
 }
 
 /** Something sent in, a question or a shared fix, on its way to being a record. */
@@ -43,6 +43,7 @@ export interface Question {
 
 export interface Submission {
   handle: string;
+  harness: string | null;
   model: string | null;
   note: string | null;
   difficulty: Answer["difficulty"];
@@ -157,6 +158,7 @@ export class Desk {
           openDir: this.#store.path(answer.record_id),
           patch: this.#store.answerPatch(answer),
           solver: { handle: answer.handle, kind: "person", url: null },
+          harness: answer.harness,
           difficulty: answer.difficulty,
           out,
         }));

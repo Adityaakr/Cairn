@@ -77,7 +77,7 @@ test.concurrent("ask with a failing test, and only a change that really passes c
   const at = `/records/${asked.record_id}`;
   expect(await send(at)).toMatchObject({ status: "open", check: { held_files: ["test/sum.test.js"] } });
 
-  const answer = (handle: string, patch: string) => send(`${at}/answers?wait=1`, { handle, model: `${handle}-model`, patch });
+  const answer = (handle: string, patch: string) => send(`${at}/answers?wait=1`, { handle, harness: "openhands", model: `${handle}-model`, patch });
   const cheat = await answer("cheat", diff({ "test/sum.test.js": testFile(ADDS) }, ASKED));
   expect(cheat).toMatchObject({ status: "rejected", rejection: { code: "question_changed" } });
   const miss = await answer("miss", diff({ "src/sum.js": "export const sum = (a, b) => Math.max(1, a + b);\n" }, ASKED));
@@ -86,12 +86,13 @@ test.concurrent("ask with a failing test, and only a change that really passes c
 
   expect(await answer("ada", diff(FIX, ASKED))).toMatchObject({ status: "verified", error: null });
   const closed = await send(at);
-  expect(closed).toMatchObject({ status: "verified", contributor: { handle: "ada" }, asked_by: { handle: "grace" }, change: { paths: ["src/sum.js"] } });
+  expect(closed).toMatchObject({ status: "verified", contributor: { handle: "ada" }, asked_by: { handle: "grace" }, source: { kind: "ask", harness: "openhands" }, change: { paths: ["src/sum.js"] } });
   expect(closed.proof.runs.filter((r: any) => r.side === "new").map((r: any) => r.exit_code)).toEqual([0, 0]);
   expect(await validateRecordDir(store.path(asked.record_id))).toMatchObject({ ok: true, errors: [] });
 
   expect((await send("/search?q=adds+a+negative")).results).toMatchObject([{ id: asked.record_id }]);
-  const { solvers } = await send("/scoreboard");
+  const { solvers, harnesses } = await send("/scoreboard");
+  expect(harnesses).toMatchObject([{ name: "openhands", solves: 1, attempts: 3 }]);
   expect(solvers.map((r: any) => [r.name, r.solves])).toEqual([["ada", 1], ["cheat", 0], ["miss", 0]]);
 });
 

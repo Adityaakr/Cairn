@@ -14,10 +14,10 @@ Cards and records use the field names in [`docs/FORMAT.md`](../../docs/FORMAT.md
 | `POST /ask` | Sends a question: `title`, `repo`, `commit`, `check`, `language`, `handle`, and optionally `problem`, `before` (a diff on the commit), `workdir`, `runtime`, `package_manager`, `install`, `setup`, `tags`. The engine first makes sure the check fails, so this returns 202 and a question id, or the outcome with `?wait=1` |
 | `POST /records` | Shares a fix: `{ "capture": <cairn.capture/1>, "files": { "before.patch"?, "after.patch" } }`. The engine verifies it. With no `after` it opens a question, like `POST /ask`. Returns the same 202 and shape as `/ask` |
 | `GET /questions/:id` | Where something you sent stands: `queued` or `checking`, then `open` or `already_open` for a question, `verified` or `already_shared` for a fix, or `rejected` or `error`. Also `record_id`, `rejection` and `error` |
-| `POST /records/:id/answers` | Submits a change: `handle`, `patch`, and optionally `model`, `note`, `difficulty`. Returns 202, or the verdict with `?wait=1` |
+| `POST /records/:id/answers` | Submits a change: `handle`, `patch`, and optionally `harness` (what the solver worked in, such as `claude-code` or `openhands`), `model`, `note`, `difficulty`. Returns 202, or the verdict with `?wait=1` |
 | `GET /records/:id/answers/:answer` | One answer, with its status and patch |
 | `GET /profiles`, `GET /profiles/:handle` | Contributions, solves, asks and credit |
-| `GET /scoreboard` | Solvers and models by verified solves of open records |
+| `GET /scoreboard` | Verified solves of open records, ranked four ways: `solvers`, `harnesses`, `models`, and `agents`, which is each harness with each model. The verdicts are the engine's. Harness and model are the solver's word, so an answer that leaves one out is missing from the lists that need it |
 | `GET /feed` | Which records are in the window, and which are free |
 | `GET /feed/export` | The window's tasks as a Harbor dataset. Needs a buyer key. `?window=free` does not |
 | `GET /health` | Record count, whether it can run checks, and folders that could not be read |
