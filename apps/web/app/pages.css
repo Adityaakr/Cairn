@@ -368,6 +368,175 @@
   max-width: 720px;
 }
 
+/* ---------- For labs ---------- */
+
+.page-head.tall h1 {
+  max-width: 1080px;
+}
+
+.window {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px solid var(--line);
+}
+
+.window > div {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 320px;
+  padding: 24px;
+}
+
+.window > div > p:first-child {
+  margin-bottom: 96px;
+}
+
+.window h3 {
+  font: 500 40px/46px var(--head);
+}
+
+.window p {
+  max-width: 460px;
+}
+
+.window-paid {
+  background: var(--grad);
+  color: var(--black);
+}
+
+.window-paid h3 {
+  color: var(--black);
+}
+
+.window-free {
+  background: repeating-linear-gradient(90deg, rgb(28 35 49 / 0.6) 0 1px, transparent 1px 17px);
+}
+
+.aside {
+  padding: 20px 24px;
+}
+
+.parts > div {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.parts dt {
+  color: var(--white);
+}
+
+.parts-note {
+  padding: 24px;
+}
+
+.folder-art {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 48px 40px;
+  border-left: 1px solid var(--line);
+}
+
+.folder-art > img {
+  object-fit: cover;
+}
+
+.folder {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--black);
+}
+
+.folder-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.folder-bar img {
+  flex: none;
+  width: auto;
+  height: 18px;
+}
+
+.folder-bar a {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-in {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+}
+
+.folder .files {
+  align-content: start;
+  gap: 0;
+  padding: 10px 0;
+  border-right: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.folder .files li {
+  overflow: hidden;
+  padding: 5px 16px;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder .files .on {
+  background: var(--g2);
+  color: var(--white);
+}
+
+.folder .out {
+  height: 380px;
+}
+
+.table.feed td:first-child {
+  min-width: 300px;
+}
+
+.export > p {
+  max-width: 640px;
+}
+
+.closing {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 96px 24px;
+  text-align: center;
+}
+
+.closing .btn {
+  margin-top: 20px;
+}
+
+/* ---------- Docs ---------- */
+
+.docs-nav a {
+  border-bottom: 1px solid transparent;
+}
+
+.docs-nav a[aria-current] {
+  background: var(--grad);
+  color: var(--black);
+}
+
 /* ---------- Turned-down and empty pages ---------- */
 
 .lost {
@@ -394,7 +563,8 @@
   .contact {
     grid-template-columns: 1fr;
   }
-  .contact-art {
+  .contact-art,
+  .folder-art {
     border-top: 1px solid var(--line);
     border-left: 0;
   }
@@ -441,6 +611,41 @@
   .table .first .big {
     font-size: 36px;
     line-height: 42px;
+  }
+  .window {
+    grid-template-columns: 1fr;
+  }
+  .window > div {
+    min-height: 200px;
+    padding: 16px;
+  }
+  .window > div > p:first-child {
+    margin-bottom: 24px;
+  }
+  .aside,
+  .parts-note {
+    padding: 16px;
+  }
+  .parts > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 16px;
+  }
+  .folder-art {
+    padding: 24px 16px;
+  }
+  .folder-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .folder .files {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .folder .out {
+    height: 280px;
+  }
+  .closing {
+    padding: 56px 16px;
   }
   .log {
     grid-template-columns: 1fr;

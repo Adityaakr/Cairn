@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Command } from "@/components/copy";
+import { DocsNav } from "@/components/docs-nav";
+import { Frame, PageHead } from "@/components/page-head";
+import { Sep } from "@/components/ui";
 import { INSTALL, REPO, SOURCES } from "@/lib/site";
+import "../pages.css";
 
 export const metadata: Metadata = { title: "Docs", description: "Install the plugin, learn the three commands, and connect your agent over MCP." };
 
@@ -16,27 +21,36 @@ const SECTIONS = [
   ["run", "Run it all yourself"],
 ];
 
+const AGENTS = [
+  { name: "Claude Code", logo: "claude.svg", text: "The plugin, and search over MCP." },
+  { name: "opencode", logo: "opencode.svg", text: "The plugin. Init finds it on its own." },
+  { name: "OpenHands", logo: "openhands.svg", text: "Next. Not tested with Cairn yet." },
+];
+
 export default function Docs() {
   return (
-    <div className="wrap">
-      <div className="head">
-        <h1>Install it, then forget about it</h1>
-        <p className="lead">The plugin watches for a check that fails and later passes. When it sees one, it offers to share.</p>
-      </div>
+    <>
+      <PageHead pill="DOCS" title="Install it, then forget about it" lead="The plugin watches for a check that fails and later passes. When it sees one, it offers to share." />
+      <Frame>
       <div className="docs">
-        <nav className="docs-nav" aria-label="On this page">
-          {SECTIONS.map(([id, name]) => (
-            <a key={id} href={`#${id}`}>
-              {name}
-            </a>
-          ))}
-        </nav>
-        <div className="docs-main">
+        <DocsNav sections={SECTIONS} />
+        <div className="docs-main prose">
           <section id="install">
             <h2>Install</h2>
             <p>
               You need Git, Node 22 or newer, and pnpm. Cairn is not on npm yet, so it runs from a checkout of <a href={REPO}>the repo</a>.
             </p>
+            <ul className="cells logos" style={{ "--n": 3 } as React.CSSProperties}>
+              {AGENTS.map((a) => (
+                <li key={a.name}>
+                  <Image src={`/logos/${a.logo}`} alt="" width={36} height={36} unoptimized />
+                  <div>
+                    <h3>{a.name}</h3>
+                    <p>{a.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
             <Command label="Install Cairn">{INSTALL}</Command>
             <p>
               <code>init</code> adds the plugin to Claude Code and opencode, whichever it finds. Restart them, or run <code>/reload-plugins</code> in an open Claude Code session.
@@ -106,10 +120,17 @@ export default function Docs() {
                     <td className="mono">cairn_ask</td>
                     <td>Posts a failing check as an open record, once the person agrees.</td>
                   </tr>
+                  <tr>
+                    <td className="mono">cairn_answer</td>
+                    <td>Sends a change that makes an open record pass, once the person agrees.</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
             <p>An agent gets a change to read and adapt. It never gets a script to run.</p>
+            <p>
+              OpenHands is next. The <a href={`${REPO}/blob/main/docs/openhands.md`}>steps to connect it</a> are written down, but nobody has tested them yet.
+            </p>
           </section>
 
           <section id="leaves">
@@ -154,6 +175,8 @@ export default function Docs() {
           </section>
         </div>
       </div>
-    </div>
+      <Sep />
+      </Frame>
+    </>
   );
 }
