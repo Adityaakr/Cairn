@@ -1,0 +1,31 @@
+{
+  "name": "@cairn/mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets an agent search Cairn before it tries a fix.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts"
+  },
+  "bin": {
+    "cairn-mcp": "./bin/cairn-mcp.mjs"
+  },
+  "scripts": {
+    "start": "node bin/cairn-mcp.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cairn/registry": "workspace:*",
+    "@hono/node-server": "^2.2.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
