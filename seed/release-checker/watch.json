@@ -1,0 +1,21 @@
+[
+  {"repo": "unjs/ufo", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/magicast", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/ohash", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/citty", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/rou3", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "gvergnaud/ts-pattern", "licence": "MIT", "lockfile": "package-lock.json", "checks": ["test", "types"]},
+  {"repo": "supermacro/neverthrow", "licence": "MIT", "lockfile": "package-lock.json", "checks": ["test", "types"]},
+  {"repo": "formkit/tempo", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "eemeli/yaml", "licence": "ISC", "lockfile": "package-lock.json", "checks": ["test", "types"]},
+  {"repo": "jquense/yup", "licence": "MIT", "lockfile": "yarn.lock", "checks": ["test", "types"]},
+  {"repo": "antfu-collective/ni", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "tinylibs/tinyexec", "licence": "MIT", "lockfile": "package-lock.json", "checks": ["test", "types"]},
+  {"repo": "jshttp/cookie", "licence": "MIT", "lockfile": "package-lock.json", "checks": ["test", "types"]},
+  {"repo": "python-attrs/cattrs", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "marshmallow-code/marshmallow", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "pydantic/pydantic-settings", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "python-poetry/tomlkit", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "Kludex/starlette", "licence": "BSD-3-Clause", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "fastapi/typer", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]}
+]

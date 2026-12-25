@@ -1,0 +1,12 @@
+{
+  "name": "@cairn/seed",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@cairn/format": "workspace:*"
+  }
+}
