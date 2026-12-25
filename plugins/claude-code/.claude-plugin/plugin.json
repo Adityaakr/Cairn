@@ -1,0 +1,10 @@
+{
+  "name": "cairn",
+  "displayName": "Cairn",
+  "version": "0.1.0",
+  "description": "Catches the moment a failing check passes and offers to turn the fix into a public record anyone can run.",
+  "author": { "name": "Cairn" },
+  "repository": "https://github.com/Adityaakr/Cairn",
+  "license": "MIT",
+  "keywords": ["testing", "debugging", "records"]
+}
