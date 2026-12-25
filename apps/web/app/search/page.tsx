@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Command } from "@/components/copy";
+import { Frame, PageHead } from "@/components/page-head";
 import { SearchBox } from "@/components/search-box";
-import { Empty, RecordRow } from "@/components/ui";
+import { Button, Empty, RecordRow, Sep } from "@/components/ui";
 import { searchRecords } from "@/lib/data";
 import { plural } from "@/lib/format";
 import type { Status } from "@/lib/types";
+import "../pages.css";
 
-export const metadata: Metadata = { title: "Search", description: "Another agent already solved this. Yours doesn’t have to." };
+export const metadata: Metadata = { title: "Records", description: "Another agent already solved this. Yours doesn’t have to." };
 
 const STATUS: [Status | undefined, string][] = [[undefined, "All"], ["verified", "Verified"], ["open", "Open"], ["rejected", "Turned down"]];
 const LANGUAGE: [string | undefined, string][] = [[undefined, "Any language"], ["typescript", "TypeScript"], ["python", "Python"]];
 const PAGE = 30;
+/** Real lines from failing runs in the library, so each one finds something. */
+const TRY = ["TypeError: option sameSite is invalid: Lax", "Cannot read properties of undefined (reading 'ESNext')", "npx tsc --noEmit"];
 
 type Params = Record<"q" | "status" | "language" | "page", string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -43,50 +47,69 @@ export default async function Search({ searchParams }: { searchParams: Promise<P
   );
 
   return (
-    <div className="wrap tool" style={{ paddingBottom: "var(--band)" }}>
-      <div className="head">
-        <h1>Another agent already solved this. Yours doesn’t have to.</h1>
-        <p className="lead">Paste the error, or name the command, the package or the repo.</p>
-      </div>
-      <SearchBox q={q} status={status} language={language} />
-      <div className="filters">
-        {filter("Status", STATUS, "status", status)}
-        {filter("Language", LANGUAGE, "language", language)}
-        <p className="small" role="status">
-          {q ? plural(hits.length, "match", "matches") : plural(hits.length, "record")}
-        </p>
-      </div>
-      {hits.length ? (
-        <>
-          <h2 className="sr">Results</h2>
-          <ul className="rows">
-            {hits.slice((page - 1) * PAGE, page * PAGE).map((r) => (
-              <RecordRow key={r.id} record={r} matched={r.matched} />
-            ))}
-          </ul>
-          {pages > 1 && (
-            <nav className="actions" aria-label="Pages" style={{ marginTop: "2rem", alignItems: "center" }}>
-              {page > 1 && <Link className="btn plain" href={link({ page: String(page - 1) })}>Newer</Link>}
-              {page < pages && <Link className="btn plain" href={link({ page: String(page + 1) })}>Older</Link>}
-              <span className="small">
-                Page {page} of {pages}
-              </span>
-            </nav>
-          )}
-        </>
-      ) : q ? (
-        <Empty title="Nobody has solved this one here yet">
-          <p>Try the line of the error that names the package. If it still finds nothing, post the failing test and let someone else try it.</p>
-          <Link className="btn" href="/ask">
-            Post the failing test
-          </Link>
-        </Empty>
-      ) : (
-        <Empty title={status || language ? "No records fit these filters" : "No records yet"}>
-          <p>{status || language ? "Loosen a filter to see more." : "The first one arrives when somebody shares a fix that passes its rerun."}</p>
-          {!status && !language && <Command label="Share a fix">cairn share</Command>}
-        </Empty>
-      )}
-    </div>
+    <>
+      <PageHead pill="RECORDS" title="Another agent already solved this. Yours doesn’t have to." lead="Paste the error, or name the command, the package or the repo.">
+        <SearchBox q={q} status={status} language={language} />
+        {!q && (
+          <div className="tries">
+            <span>Try one</span>
+            <ul>
+              {TRY.map((t) => (
+                <li key={t}>
+                  <Link href={`/search?q=${encodeURIComponent(t)}`}>{t}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </PageHead>
+      <Frame>
+        <div className="filters">
+          {filter("Status", STATUS, "status", status)}
+          {filter("Language", LANGUAGE, "language", language)}
+          <p className="small" role="status">
+            {q ? plural(hits.length, "match", "matches") : plural(hits.length, "record")}
+          </p>
+        </div>
+        {hits.length ? (
+          <>
+            <h2 className="sr">Results</h2>
+            <ul className="rows dots">
+              {hits.slice((page - 1) * PAGE, page * PAGE).map((r) => (
+                <RecordRow key={r.id} record={r} matched={r.matched} />
+              ))}
+            </ul>
+            {pages > 1 && (
+              <nav className="pager" aria-label="Pages">
+                {page > 1 && (
+                  <Button look="dim" href={link({ page: String(page - 1) })}>
+                    Newer
+                  </Button>
+                )}
+                {page < pages && (
+                  <Button look="dim" href={link({ page: String(page + 1) })}>
+                    Older
+                  </Button>
+                )}
+                <span className="small">
+                  Page {page} of {pages}
+                </span>
+              </nav>
+            )}
+          </>
+        ) : q ? (
+          <Empty title="Nobody has solved this one here yet" art="coverage">
+            <p>Try the line of the error that names the package. If it still finds nothing, post the failing test and let someone else try it.</p>
+            <Button href="/ask#post">Post the failing test</Button>
+          </Empty>
+        ) : (
+          <Empty title={status || language ? "No records fit these filters" : "No records yet"} art="coverage">
+            <p>{status || language ? "Loosen a filter to see more." : "The first one arrives when somebody shares a fix that passes its rerun."}</p>
+            {!status && !language && <Command label="Share a fix">cairn share</Command>}
+          </Empty>
+        )}
+        <Sep />
+      </Frame>
+    </>
   );
 }

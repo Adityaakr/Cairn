@@ -48,8 +48,8 @@ export function AskForm() {
           {state.error}
         </p>
       )}
-      <div className="actions">
-        <button className="btn" type="submit" disabled={busy}>
+      <div className="acts">
+        <button className="btn wide" type="submit" disabled={busy}>
           {busy ? "Posting…" : "Post the failing test"}
         </button>
       </div>
@@ -81,8 +81,8 @@ export function AnswerForm({ record }: { record: string }) {
           {state.error}
         </p>
       )}
-      <div className="actions">
-        <button className="btn" type="submit" disabled={busy}>
+      <div className="acts">
+        <button className="btn wide" type="submit" disabled={busy}>
           {busy ? "Sending…" : "Send the change"}
         </button>
       </div>

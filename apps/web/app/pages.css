@@ -1,0 +1,217 @@
+/* The pages behind the home page. Shapes come from the template's own inner pages: contact, job, changelog and pricing. */
+
+/* ---------- Search ---------- */
+
+.page-go {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tries {
+  align-items: center;
+  width: 100%;
+}
+
+.tries > span {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.tries li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tries ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.tries a {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* ---------- A record ---------- */
+
+.rec-top {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.page-head.left .rec-top h1 {
+  max-width: 1040px;
+  text-wrap: balance;
+}
+
+/* Keeps the dots off the small text on the left. */
+.head-strip:has(+ .rec-top) {
+  mask: linear-gradient(#000 40%, transparent) intersect, linear-gradient(90deg, transparent 40%, #000 75%);
+}
+
+.rec-top .crumbs span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.rec-top .small a {
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+}
+
+.strip-runs {
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.strip-runs > li {
+  align-content: start;
+}
+
+.strip-runs .mark {
+  white-space: normal;
+}
+
+.strip-runs .none {
+  background: repeating-linear-gradient(90deg, rgb(28 35 49 / 0.45) 0 1px, transparent 1px 17px);
+}
+
+/* The facts scroll with the page until their last line shows, then hold there. */
+.rec-side {
+  position: sticky;
+  bottom: 0;
+  align-self: end;
+  border-left: 0;
+}
+
+.rec-main {
+  border-right: 1px solid var(--line);
+}
+
+.rec-side .files li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rec-side summary,
+.runs summary,
+.rec-main details > summary {
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.rec-side summary:hover,
+.rec-main summary:hover {
+  color: var(--white);
+}
+
+.rec-side details[open] > summary {
+  margin-bottom: 10px;
+}
+
+.runs {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d111a;
+}
+
+.runs > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.runs summary,
+.runs .flat-run {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 16px;
+  width: auto;
+  padding: 14px 16px;
+  list-style: none;
+  outline-offset: -2px;
+}
+
+.runs summary::-webkit-details-marker {
+  display: none;
+}
+
+.runs summary svg:last-child {
+  width: 16px;
+  height: 16px;
+  transition: transform 200ms ease;
+}
+
+.runs [open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+.run-said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+
+.runs b {
+  color: var(--white);
+  font-weight: 500;
+}
+
+.runs pre {
+  max-height: 460px;
+  border-top: 1px solid var(--line);
+  background: var(--black);
+}
+
+/* ---------- Turned-down and empty pages ---------- */
+
+.lost {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.lost img {
+  object-fit: cover;
+}
+
+/* ---------- Tablet and phone ---------- */
+
+@media (max-width: 1199.98px) {
+  .rec-main {
+    border-right: 0;
+  }
+  .rec-side {
+    position: static;
+    align-self: auto;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .strip-runs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rec-top {
+    padding: 0 16px;
+  }
+  .runs summary,
+  .runs .flat-run {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    gap: 4px 12px;
+  }
+  .runs summary > b,
+  .runs .flat-run > b {
+    grid-column: 1 / -1;
+  }
+  .lost {
+    height: 220px;
+  }
+}
