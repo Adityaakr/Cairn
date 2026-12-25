@@ -5,7 +5,7 @@ import { Command } from "@/components/copy";
 import { DocsNav } from "@/components/docs-nav";
 import { Frame, PageHead } from "@/components/page-head";
 import { Sep } from "@/components/ui";
-import { INSTALL, REPO, SOURCES } from "@/lib/site";
+import { INSTALL, NPM_INSTALL, NPM_PUBLISHED, REPO, SOURCES } from "@/lib/site";
 import "../pages.css";
 
 export const metadata: Metadata = { title: "Docs", description: "Install the plugin, learn the three commands, and connect your agent over MCP." };
@@ -39,9 +39,7 @@ export default function Docs() {
         <div className="docs-main prose">
           <section id="install">
             <h2>Install</h2>
-            <p>
-              You need Git, Node 22 or newer, and pnpm. Cairn is not on npm yet, so it runs from a checkout of <a href={REPO}>the repo</a>.
-            </p>
+            <p>You need Git and Node 22 or newer. One command adds the plugin, and in Claude Code the MCP server with it.</p>
             <ul className="cells logos" style={{ "--n": 3 } as React.CSSProperties}>
               {AGENTS.map((a) => (
                 <li key={a.name}>
@@ -53,12 +51,23 @@ export default function Docs() {
                 </li>
               ))}
             </ul>
-            <Command label="Install Cairn">{INSTALL}</Command>
+            <Command label="Install Cairn">{NPM_INSTALL}</Command>
+            {!NPM_PUBLISHED && (
+              <>
+                <p>
+                  <strong>Coming soon.</strong> The <code>getcairn</code> package is built and tested, but not on npm yet. Until it is, run Cairn from a checkout of <a href={REPO}>the repo</a>, with pnpm:
+                </p>
+                <Command label="Install from the repo">{INSTALL}</Command>
+              </>
+            )}
             <p>
               <code>init</code> adds the plugin to Claude Code and opencode, whichever it finds. Restart them, or run <code>/reload-plugins</code> in an open Claude Code session.
             </p>
-            <p>To type <code>cairn</code> from anywhere, link the command once:</p>
-            <Command label="Link the command">{"pnpm -C Cairn/packages/cli link --global"}</Command>
+            <p>
+              To type <code>cairn</code> from anywhere, install it once with <code>npm i -g getcairn</code>
+              {NPM_PUBLISHED ? "." : <>, once it is on npm. From a checkout, link it instead:</>}
+            </p>
+            {!NPM_PUBLISHED && <Command label="Link the command">{"pnpm -C Cairn/packages/cli link --global"}</Command>}
             <p>
               <code>cairn status</code> shows whether it is on, and <code>cairn init --remove</code> takes it out again.
             </p>
@@ -107,7 +116,9 @@ export default function Docs() {
 
           <section id="mcp">
             <h2>Search over MCP</h2>
-            <p>This lets an agent look on Cairn before it tries a fix. Start a registry first, then add the server to Claude Code from inside your checkout:</p>
+            <p>
+              This lets an agent look on Cairn before it tries a fix. With the npm package, <code>init</code> adds it to Claude Code for you, and <code>npm i -g getcairn</code> gives other agents the <code>cairn-mcp</code> command. From a checkout, start a registry first, then add the server to Claude Code from inside it:
+            </p>
             <Command label="Start the registry">{"pnpm --filter @cairn/registry start"}</Command>
             <Command label="Add the MCP server">{'claude mcp add cairn --env CAIRN_HANDLE=your-handle -- node "$PWD/packages/mcp/bin/cairn-mcp.mjs"'}</Command>
             <div className="table-box">

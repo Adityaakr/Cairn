@@ -16,6 +16,8 @@ You need Node 22 or later, pnpm 10 and Git, on the machine where OpenHands runs 
 
 Leave the registry running. It answers on http://127.0.0.1:8787.
 
+Once the `getcairn` package is on npm (coming soon), `npm i -g getcairn` gives you a `cairn-mcp` command. Then use `cairn-mcp` as the command below, with no arguments, and skip the path to a checkout.
+
 ## Add the server in Agent Canvas
 
 1. Open `Customize > MCP Servers` and click `Add custom server`.

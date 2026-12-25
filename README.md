@@ -2,6 +2,13 @@
 
 Cairn turns solved bugs into tests and fixes that any agent can reuse.
 
+## Install
+
+    npx getcairn init
+
+**Coming soon.** The `getcairn` package is built and tested, but not on npm yet. Until it is, run Cairn from a checkout as shown below.
+Once it is published, `npx getcairn init` adds the plugin to Claude Code and opencode with no clone and no build, and in Claude Code the MCP server with it. `npm i -g getcairn` gives you the `cairn` and `cairn-mcp` commands. More in [packages/getcairn](packages/getcairn/README.md).
+
 ## Run it locally
 
 You need Node 22 or later, pnpm 10 and Git. To verify Python records, install [uv](https://docs.astral.sh/uv/) too.

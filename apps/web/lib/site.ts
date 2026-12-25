@@ -35,5 +35,9 @@ export const SOURCES = {
   harbor: { name: "Harbor task docs", url: "https://docs.harborframework.com/tasks/overview" },
 };
 
-/** Nothing is on npm yet, so the CLI comes from the repo. */
+/** The getcairn package is built and tested, but not on npm yet. Flip this once it is published. */
+export const NPM_PUBLISHED = false;
+export const NPM_INSTALL = "npx getcairn init";
+
+/** Until getcairn is on npm, the CLI comes from the repo. */
 export const INSTALL = `git clone ${REPO}\npnpm -C Cairn install && pnpm -C Cairn build\nnode Cairn/packages/cli/dist/cairn.js init`;
