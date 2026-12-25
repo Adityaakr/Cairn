@@ -1,3 +1,10 @@
+/* A page that is not built from sections still clears the fixed nav and keeps to the grid. */
+main:not(:has(> .sec)) {
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  padding: 136px 24px 96px;
+}
+
 /* Pieces shared by the app pages, in the same frame as the home page. */
 
 /* ---------- Page openings ---------- */
