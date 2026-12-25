@@ -69,12 +69,16 @@ export function writeRecord(dir: string, record: CairnRecord, change = ''): stri
 export async function startRegistry(fill?: (records: string) => void) {
   const records = tempDir();
   fill?.(records);
-  const asked: { capture: CaptureInput; before: string | null }[] = [];
+  const asked: { capture: CaptureInput; before: string | null; after: string | null }[] = [];
   const engine: Engine = {
-    ask: async ({ capture, before, out }) => {
-      asked.push({ capture, before });
-      const record = makeRecord(capture, 'open');
-      return { record, dir: writeRecord(out, record) };
+    ask: async ({ capture, before, after, out }) => {
+      asked.push({ capture, before, after });
+      const record = makeRecord(capture, after ? 'verified' : 'open', after ?? '');
+      if (capture.title.includes('cheat')) {
+        const rejection = { code: 'test_file_removed' as const, message: 'A test file was deleted.', details: ['add.test.js'] };
+        return { record: { ...record, status: 'rejected', rejection }, dir: null };
+      }
+      return { record, dir: writeRecord(out, record, after ?? '') };
     },
     answer: async () => {
       throw new Error('not used here');

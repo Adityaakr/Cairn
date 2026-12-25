@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { observe } from '../src/core/detector.js';
 import { git } from '../src/core/git.js';
 import type { Submission } from '../src/submission.js';
-import { cli, code, publishedRepo, solve } from './commands.js';
+import { cli, code, publishedRepo, solve, startRegistry } from './commands.js';
 import { BROKEN, FIXED, sh, tempDir, write } from './helpers.js';
 
 describe('cairn share', () => {
@@ -20,6 +20,34 @@ describe('cairn share', () => {
     expect(text).toContain('No keys, tokens, emails or home folders found in it.');
     expect(text).toContain('Share this change under your name? [y/N]');
     expect(text).toContain('Nothing was sent.');
+  });
+
+  it('lands in the registry, and knows afterwards that it was shared', async () => {
+    const registry = await startRegistry();
+    const root = publishedRepo();
+    const { call, store } = cli(root, registry.url);
+    const capture = await solve(root, store);
+    const preview = await call('share', '--title', 'add subtracts', '--handle', 'ada');
+    expect(registry.asked).toEqual([]);
+
+    const sent = await call('share', '--approve', code(preview.text));
+    const id = /Shared as (\S+)\./.exec(sent.text)![1]!;
+    expect(registry.asked).toHaveLength(1);
+    expect(registry.asked[0]!.after).toContain(`+${FIXED.trim()}`);
+    expect(store.capture(capture.id)!.shared!.id).toBe(id);
+    expect((await call('find', '--id', id)).text).toContain(`+${FIXED.trim()}`);
+    expect((await call('share', capture.id)).text).toContain(`already shared as ${id}`);
+    expect((await call('status')).text).toContain('None. When a failing check passes');
+  });
+
+  it('gives the reason when the registry turns it down, and keeps the capture', async () => {
+    const registry = await startRegistry();
+    const root = publishedRepo();
+    const { call, store } = cli(root, registry.url, ['y']);
+    const capture = await solve(root, store);
+    const { text, code: exit } = await call('share', '--title', 'cheat', '--handle', 'ada');
+    expect([exit, text]).toEqual([1, expect.stringContaining('turned it down (test_file_removed): A test file was deleted.\n  add.test.js')]);
+    expect(store.capture(capture.id)!.shared).toBeNull();
   });
 
   it('builds a capture whose patches rebuild both moments from the public commit', async () => {
