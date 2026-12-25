@@ -35,10 +35,10 @@ export function Tabs({ tabs }: { tabs: Tab[] }) {
     setAt((i + tabs.length) % tabs.length);
   };
   const onKey = (e: React.KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (!step) return;
+    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
     e.preventDefault();
-    const next = (at + step + tabs.length) % tabs.length;
+    const next = (to + tabs.length) % tabs.length;
     pick(next);
     box.current?.querySelector<HTMLElement>(`#tab-${next}`)?.focus();
   };

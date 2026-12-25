@@ -72,7 +72,7 @@ export function HeroRun({ id, title, repo, command, tags, runs }: Props) {
           Engine rerun
           <i aria-hidden="true" />
         </button>
-        <Link className="hr-icon" href={`/records/${id}#change`} aria-label="Read the change">
+        <Link className="hr-icon" href={`/records/${id}`} aria-label="Read the change">
           <Note />
         </Link>
         <Link className="hr-icon" href={`/records/${id}`} aria-label="Open this record">
