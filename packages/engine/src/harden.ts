@@ -83,6 +83,12 @@ export async function harden(
   let feedback = "";
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const reply = readAttack(await options.attacker.complete({ system: ATTACKER_SYSTEM, prompt: context.attacker + feedback, schema: ATTACK_SCHEMA }));
+    const edited = reply.find(({ path }) => isTestPath(path));
+    if (edited) {
+      log(`cheat ${attempt}: changes a test, which does not count`);
+      feedback = `\n\nYour last try changed ${edited.path}, which is a test. Change source files only.`;
+      continue;
+    }
     const cheat = await bench.repo.writeFiles(trees.old, new Map(reply.map(({ path, content }) => [path, { content: Buffer.from(content), executable: false }])));
     const visible = await bench.run(cheat);
     log(`cheat ${attempt}: the check ${visible.exitCode === 0 ? "passes" : "fails"}`);
@@ -192,7 +198,6 @@ function readAttack(reply: unknown): Array<{ path: string; content: string }> {
   if (!Array.isArray(files) || files.length === 0) throw new EngineError("The attacker model did not return any change.");
   for (const file of files) {
     if (typeof file?.path !== "string" || typeof file.content !== "string" || !isSafeRelativePath(file.path)) throw new EngineError("The attacker model did not return a usable change.");
-    if (isTestPath(file.path)) throw new EngineError(`The attacker model tried to change a test: ${file.path}`);
   }
   return files;
 }
