@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/tzdate-uses-the-wrong-offset-around-daylight-saving-changes-f73ba802"
+description = "tzDate() uses the wrong offset around daylight saving changes"
+keywords = [ "typescript", "test", "tempo", "dates", "timezones" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "tzdate-uses-the-wrong-offset-around-daylight-saving-changes-f73ba802"
+status = "verified"
+repo = "https://github.com/formkit/tempo"
+commit = "f594633b9e266db6a8a46744a6bf4ee2fb9c283b"
+licence = "MIT"
+check = "npx vitest run src/__tests__/tzDate.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

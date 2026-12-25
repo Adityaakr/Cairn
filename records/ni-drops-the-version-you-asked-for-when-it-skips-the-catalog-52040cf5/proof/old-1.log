@@ -1,0 +1,101 @@
+
+ RUN  v4.1.10 /app
+
+ ❯ test/programmatic/catalog.spec.ts (39 tests | 4 failed) 1606ms
+     ✓ package found in catalog → updates package.json, returns pnpm install  323ms
+     ✓ multiple packages in different catalogs 15ms
+     ✓ -D flag → writes to devDependencies 8ms
+     ✓ unknown package in programmatic mode → skips catalog 28ms
+     ✓ mixed known/unknown packages in programmatic mode 14ms
+     ✓ package found → uses catalog: ref (no name) 8ms
+     ✓ new package → adds to default catalog without prompt 49ms
+     ✓ returns undefined for non-pnpm agent 172ms
+     ✓ returns undefined when no packages in args (bare install) 39ms
+     ✓ returns undefined when only flags 29ms
+     ✓ returns undefined when catalog config disabled 110ms
+     ✓ finds closest package.json from subdirectory 11ms
+     ✓ -w flag targets workspace root package.json 20ms
+     ✓ package found in catalog → updates package.json, returns bun install 13ms
+     ✓ -D flag → writes to devDependencies 13ms
+     ✓ unknown package in programmatic mode → skips catalog 6ms
+     ✓ mixed known/unknown packages with -D → normalizes to bun's -d flag 31ms
+     ✓ package found → uses catalog: ref (no name) 8ms
+     ✓ new package → adds to default catalog without prompt 5ms
+     ✓ detects and writes catalogs defined at the top level of package.json 3ms
+     ✓ returns undefined when catalog config disabled 138ms
+     ✓ finds closest package.json from subdirectory 46ms
+     ✓ -w flag targets workspace root package.json 22ms
+     × reuses cataloged package, installs new one normally 65ms
+     ✓ new package with only a default catalog → not added to the catalog 4ms
+     × respects -D for cataloged packages while skipping new ones 10ms
+     × bun: new package is not added to the default catalog 11ms
+     × preserves version specifier for skipped packages 74ms
+     ✓ splits `name@version` and catalogs the bare name, #358 23ms
+     ✓ keeps a range the user typed instead of resolving the latest version 5ms
+     ✓ splits scoped packages on the second `@` 22ms
+     ✓ resolves a dist-tag through the full specifier 14ms
+     ✓ matches an existing catalog entry by name, ignoring the requested version 167ms
+     ✓ hands the untouched specifier back to the agent when skipped 22ms
+     ✓ catalogs the bare name for bun too 4ms
+     ✓ splits `name@version` and writes to .yarnrc.yml, #358 22ms
+     ✓ honours npm/pnpm save-prefix 4ms
+     ✓ honours npm/pnpm save-exact 16ms
+     ✓ honours yarn defaultSemverRangePrefix 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - existing-only mode > reuses cataloged package, installs new one normally
+AssertionError: expected [ 'add', …(1) ] to include 'lodash'
+ ❯ test/programmatic/catalog.spec.ts:395:26
+    393|     expect(result).toBeDefined()
+    394|     expect(result!.command).toBe('pnpm')
+    395|     expect(result!.args).toContain('lodash')
+       |                          ^
+    396|     expect(result!.args).not.toContain('react')
+    397|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - existing-only mode > respects -D for cataloged packages while skipping new ones
+AssertionError: expected [ 'add', …(2) ] to include 'lodash'
+ ❯ test/programmatic/catalog.spec.ts:435:26
+    433|
+    434|     expect(result).toBeDefined()
+    435|     expect(result!.args).toContain('lodash')
+       |                          ^
+    436|     expect(result!.args).toContain('-D')
+    437|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - existing-only mode > bun: new package is not added to the default catalog
+AssertionError: expected [ 'add', …(1) ] to include 'lodash'
+ ❯ test/programmatic/catalog.spec.ts:454:26
+    452|     expect(result).toBeDefined()
+    453|     expect(result!.command).toBe('bun')
+    454|     expect(result!.args).toContain('lodash')
+       |                          ^
+    455|
+    456|     const rootPkg = readJson(path.join(cwd, 'package.json'))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - existing-only mode > preserves version specifier for skipped packages
+AssertionError: expected [ 'add', …(1) ] to include 'lodash@4.17.21'
+ ❯ test/programmatic/catalog.spec.ts:471:26
+    469|
+    470|     expect(result).toBeDefined()
+    471|     expect(result!.args).toContain('lodash@4.17.21')
+       |                          ^
+    472|   })
+    473| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 35 passed (39)
+   Start at  00:28:05
+   Duration  1.88s (transform 307ms, setup 0ms, import 121ms, tests 1.61s, environment 0ms)
+
+JSON report written to /out/report

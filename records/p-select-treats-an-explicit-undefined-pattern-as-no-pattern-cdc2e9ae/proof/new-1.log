@@ -1,0 +1,13 @@
+PASS tests/select-undefined.test.ts
+  selecting an explicit undefined pattern
+    ✓ restricts anonymous selections to undefined (2 ms)
+    ✓ restricts named selections to undefined (1 ms)
+    ✓ passes undefined to selection handlers
+    ✓ keeps selections without a pattern unrestricted (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        3.896 s
+Ran all test suites matching tests/select-undefined.test.ts.
+Test results written to: ../out/report

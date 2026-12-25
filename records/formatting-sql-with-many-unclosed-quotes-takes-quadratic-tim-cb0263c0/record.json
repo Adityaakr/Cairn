@@ -1,0 +1,148 @@
+{
+  "format": "cairn.record/1",
+  "id": "formatting-sql-with-many-unclosed-quotes-takes-quadratic-tim-cb0263c0",
+  "title": "Formatting SQL with many unclosed quotes takes quadratic time",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "91149dffdf691945dc5e20d9c9623390d9b96ffb"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --all-extras --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_dos_prevention.py tests/test_utils.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_dos_prevention.py",
+      "tests/test_utils.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.0.3, pluggy-1.6.0\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: anyio-4.14.2\ncollected 24 items\n\ntests/test_dos_prevention.py .......F                                    [ 33%]\ntests/test_utils.py ................                                     [100%]\n\n=================================== FAILURES ===================================\n___________________ test_unterminated_quotes_format_under_1s ___________________\n\n    def test_unterminated_quotes_format_under_1s():\n        \"\"\"format() must not be quadratic on many unterminated quotes.\n\n        split_unquoted_newlines() used a regex that scanned to the end of the\n        text for every unterminated quote, so this 40 KB payload took several\n        seconds (GHSA-3r5h-5jcg-gmgg).\n        \"\"\"\n        for sql in ('\"\\\\' * 20000, \"'\\\\\" * 20000):\n            t0 = time.perf_counter()\n            sqlparse.format(sql)\n            dt = time.perf_counter() - t0\n>           assert dt < 1.0, f'format took {dt:.2f}s, expected sub-second'\nE           AssertionError: format took 17.55s, expected sub-second\nE           assert 17.554480082995724 < 1.0\n\ntests/test_dos_prevention.py:133: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_dos_prevention.py::test_unterminated_quotes_format_under_1s - AssertionError: format took 17.55s, expected sub-second\nassert 17.554480082995724 < 1.0\n======================== 1 failed, 23 passed in 18.74s =========================",
+  "change": {
+    "files": 3,
+    "additions": 83,
+    "deletions": 31,
+    "paths": [
+      "CHANGELOG",
+      "benchmarks/bench_split_newlines.py",
+      "sqlparse/utils.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:26:48.368Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3161,
+        "tests": {
+          "total": 24,
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 19614,
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1539,
+        "tests": {
+          "total": 11,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 6764,
+        "tests": {
+          "total": 24,
+          "passed": 23,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 963,
+        "tests": {
+          "total": 24,
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/andialbrecht/sqlparse/commit/be3b7a68d07af5a22b49765e26d2541be640999f",
+    "harness": null
+  },
+  "tags": [
+    "sqlparse",
+    "redos",
+    "performance"
+  ],
+  "created_at": "2026-12-25T00:15:40.216Z",
+  "window_until": null
+}

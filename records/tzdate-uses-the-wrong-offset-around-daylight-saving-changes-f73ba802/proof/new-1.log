@@ -1,0 +1,11 @@
+
+ RUN  v4.1.12 /app
+
+ ✓ src/__tests__/tzDate.spec.ts (8 tests) 36ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  00:28:22
+   Duration  507ms (transform 207ms, setup 0ms, import 249ms, tests 36ms, environment 0ms)
+
+JSON report written to /out/report

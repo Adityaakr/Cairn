@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 /app
+
+ ✓ tests/node-to-js.ts (8 tests) 9ms
+ ✓ tests/clone.ts (5 tests) 13ms
+ ✓ tests/doc/YAML-1.2.spec.ts (117 tests) 93ms
+
+ Test Files  3 passed (3)
+      Tests  130 passed (130)
+   Start at  00:27:09
+   Duration  1.10s (transform 2.26s, setup 166ms, import 2.47s, tests 114ms, environment 0ms)
+
+JSON report written to /out/report

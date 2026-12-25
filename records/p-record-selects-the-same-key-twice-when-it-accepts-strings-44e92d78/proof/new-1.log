@@ -1,0 +1,46 @@
+PASS tests/record.test.ts (6.064 s)
+  ✓ still selects numeric record keys when the string form does not match
+  ✓ selects a single key per entry with a string-or-number key pattern (1 ms)
+  P.record
+    ✓ should match any object when called with P.unknown (1 ms)
+    ✓ should match empty objects
+    ✓ should match Record<string, number> patterns (1 ms)
+    ✓ should not match objects with incorrect key types
+    ✓ should not match objects with incorrect value types
+    ✓ should work with complex value patterns
+    ✓ should support basic selection patterns
+    ✓ should not match null
+    ✓ should not match arrays
+    ✓ should not match primitives
+    ✓ should not match objects with incorrect value types
+    ✓ should work with P.record().optional()
+    ✓ should work with numeric keys (1 ms)
+    ✓ should throw error when given only one argument
+    ✓ should work with chaining methods (1 ms)
+    ✓ should handle complex nested patterns
+    ✓ should support symbol keys
+    ✓ should be chainable
+    numeric keys
+      ✓ should match numeric keys
+      ✓ should match with number literals
+      ✓ should match with unions of number literals
+      ✓ P.string should also match numeric keys (1 ms)
+    select
+      ✓ should select all keys as an array when select is used in the key position
+      ✓ should select all values as an array when select is used in the value position (1 ms)
+      ✓ should select arrays when select() is nested inside the record value pattern
+    type inference
+      ✓ shouldn't accept key patterns that aren't PropertyKey
+      ✓ should infer the correct type
+      ✓ shouldn't allow incorrect value types
+      ✓ shouldn't allow incorrect key types
+      ✓ should exclude the correct types for exhaustive checking
+  record key coercion
+    ✓ selects the original key once when a pattern accepts strings and numbers
+
+Test Suites: 1 passed, 1 total
+Tests:       33 passed, 33 total
+Snapshots:   0 total
+Time:        6.437 s
+Ran all test suites matching tests/record.test.ts.
+Test results written to: ../out/report

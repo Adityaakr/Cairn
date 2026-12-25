@@ -1,0 +1,139 @@
+{
+  "format": "cairn.record/1",
+  "id": "p-select-treats-an-explicit-undefined-pattern-as-no-pattern-cdc2e9ae",
+  "title": "P.select() treats an explicit undefined pattern as no pattern at all",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/gvergnaud/ts-pattern",
+    "commit": "f11be73acb18e1d653d4f252e7d75981d873a2e6"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "npm",
+    "workdir": ".",
+    "lockfile": "package-lock.json",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx jest tests/select-undefined.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/select-undefined.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "selecting an explicit undefined pattern\n    ✕ restricts anonymous selections to undefined (4 ms)\n    ✕ restricts named selections to undefined (1 ms)\n    ✓ passes undefined to selection handlers\n    ✓ keeps selections without a pattern unrestricted\n\n  ● selecting an explicit undefined pattern › restricts anonymous selections to undefined\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: false\n    Received: true\n\n       5 |     const accepts = isMatching(P.select(undefined));\n       6 |     expect(accepts(undefined)).toBe(true);\n    >  7 |     expect(accepts(null)).toBe(false);\n         |                           ^\n       8 |     expect(accepts(0)).toBe(false);\n       9 |     expect(accepts('value')).toBe(false);\n      10 |   });\n\n      at Object.<anonymous> (tests/select-undefined.test.ts:7:27)\n\n  ● selecting an explicit undefined pattern › restricts named selections to undefined\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: false\n    Received: true\n\n      13 |     const accepts = isMatching(P.select('value', undefined));\n      14 |     expect(accepts(undefined)).toBe(true);\n    > 15 |     expect(accepts(null)).toBe(false);\n         |                           ^\n      16 |     expect(accepts(0)).toBe(false);\n      17 |     expect(accepts('value')).toBe(false);\n      18 |   });\n\n      at Object.<anonymous> (tests/select-undefined.test.ts:15:27)\n\nTest Suites: 1 failed, 1 total\nTests:       2 failed, 2 passed, 4 total\nSnapshots:   0 total\nRan all test suites matching tests/select-undefined.test.ts.\nTest results written to: ../out/report",
+  "change": {
+    "files": 1,
+    "additions": 4,
+    "deletions": 2,
+    "paths": [
+      "src/patterns.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:31:42.215Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 6042,
+        "tests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 6538,
+        "tests": {
+          "total": 4,
+          "passed": 2,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2003,
+        "tests": null,
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 8341,
+        "tests": {
+          "total": 4,
+          "passed": 2,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 6875,
+        "tests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/gvergnaud/ts-pattern/commit/8de87552538f26cf5cf7154785742a288b318647",
+    "harness": null
+  },
+  "tags": [
+    "ts-pattern",
+    "pattern-matching"
+  ],
+  "created_at": "2026-12-25T00:15:40.229Z",
+  "window_until": null
+}

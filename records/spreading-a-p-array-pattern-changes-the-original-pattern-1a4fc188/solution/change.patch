@@ -1,0 +1,13 @@
+diff --git a/src/patterns.ts b/src/patterns.ts
+index 19209746b288985c0a709176ec3121703e4725e0..753b44db54fa954cfc1904b1396929204cea66e4 100644
+--- a/src/patterns.ts
++++ b/src/patterns.ts
+@@ -149,7 +149,7 @@ const variadic = <pattern extends {}>(pattern: pattern): Variadic<pattern> =>
+   Object.assign(pattern, {
+     [Symbol.iterator](): Iterator<pattern, void, undefined> {
+       let i = 0;
+-      const variadicPattern = Object.assign(pattern, {
++      const variadicPattern = Object.assign({}, pattern, {
+         [symbols.isVariadic]: true,
+       });
+       const values: IteratorResult<pattern, void>[] = [

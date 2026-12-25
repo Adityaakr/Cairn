@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/cookie-serialize-rejects-samesite-and-priority-in-another-ca-1c69dddd"
+description = "cookie.serialize() rejects sameSite and priority in another case"
+keywords = [ "typescript", "test", "cookie", "http-headers" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "cookie-serialize-rejects-samesite-and-priority-in-another-ca-1c69dddd"
+status = "verified"
+repo = "https://github.com/jshttp/cookie"
+commit = "bc66a7e66b99ad66de81b730492d0aba49f60eb6"
+licence = "MIT"
+check = "npx vitest run src/serialize.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

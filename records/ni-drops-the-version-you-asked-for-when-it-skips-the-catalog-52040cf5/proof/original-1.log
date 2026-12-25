@@ -1,0 +1,88 @@
+
+ RUN  v4.1.10 /app
+
+ ❯ test/programmatic/catalog.spec.ts (38 tests | 3 failed) 2279ms
+     ✓ package found in catalog → updates package.json, returns pnpm install  726ms
+     ✓ multiple packages in different catalogs 21ms
+     ✓ -D flag → writes to devDependencies 258ms
+     ✓ unknown package in programmatic mode → skips catalog 113ms
+     ✓ mixed known/unknown packages in programmatic mode 78ms
+     ✓ package found → uses catalog: ref (no name) 19ms
+     ✓ new package → adds to default catalog without prompt 26ms
+     ✓ returns undefined for non-pnpm agent 28ms
+     ✓ returns undefined when no packages in args (bare install) 127ms
+     ✓ returns undefined when only flags 45ms
+     ✓ returns undefined when catalog config disabled 9ms
+     ✓ finds closest package.json from subdirectory 18ms
+     ✓ -w flag targets workspace root package.json 15ms
+     ✓ package found in catalog → updates package.json, returns bun install 45ms
+     ✓ -D flag → writes to devDependencies 6ms
+     ✓ unknown package in programmatic mode → skips catalog 6ms
+     ✓ mixed known/unknown packages with -D → normalizes to bun's -d flag 73ms
+     ✓ package found → uses catalog: ref (no name) 13ms
+     ✓ new package → adds to default catalog without prompt 2ms
+     ✓ detects and writes catalogs defined at the top level of package.json 7ms
+     ✓ returns undefined when catalog config disabled 9ms
+     ✓ finds closest package.json from subdirectory 8ms
+     ✓ -w flag targets workspace root package.json 4ms
+     × reuses cataloged package, installs new one normally 9ms
+     ✓ new package with only a default catalog → not added to the catalog 22ms
+     × respects -D for cataloged packages while skipping new ones 45ms
+     × bun: new package is not added to the default catalog 4ms
+     ✓ splits `name@version` and catalogs the bare name, #358 106ms
+     ✓ keeps a range the user typed instead of resolving the latest version 47ms
+     ✓ splits scoped packages on the second `@` 35ms
+     ✓ resolves a dist-tag through the full specifier 27ms
+     ✓ matches an existing catalog entry by name, ignoring the requested version 39ms
+     ✓ hands the untouched specifier back to the agent when skipped 36ms
+     ✓ catalogs the bare name for bun too 71ms
+     ✓ splits `name@version` and writes to .yarnrc.yml, #358 24ms
+     ✓ honours npm/pnpm save-prefix 56ms
+     ✓ honours npm/pnpm save-exact 65ms
+     ✓ honours yarn defaultSemverRangePrefix 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - existing-only mode > reuses cataloged package, installs new one normally
+AssertionError: expected [ 'add', …(1) ] to include 'lodash'
+ ❯ test/programmatic/catalog.spec.ts:395:26
+    393|     expect(result).toBeDefined()
+    394|     expect(result!.command).toBe('pnpm')
+    395|     expect(result!.args).toContain('lodash')
+       |                          ^
+    396|     expect(result!.args).not.toContain('react')
+    397|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - existing-only mode > respects -D for cataloged packages while skipping new ones
+AssertionError: expected [ 'add', …(2) ] to include 'lodash'
+ ❯ test/programmatic/catalog.spec.ts:435:26
+    433|
+    434|     expect(result).toBeDefined()
+    435|     expect(result!.args).toContain('lodash')
+       |                          ^
+    436|     expect(result!.args).toContain('-D')
+    437|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - existing-only mode > bun: new package is not added to the default catalog
+AssertionError: expected [ 'add', …(1) ] to include 'lodash'
+ ❯ test/programmatic/catalog.spec.ts:454:26
+    452|     expect(result).toBeDefined()
+    453|     expect(result!.command).toBe('bun')
+    454|     expect(result!.args).toContain('lodash')
+       |                          ^
+    455|
+    456|     const rootPkg = readJson(path.join(cwd, 'package.json'))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 35 passed (38)
+   Start at  00:28:33
+   Duration  2.73s (transform 546ms, setup 0ms, import 234ms, tests 2.28s, environment 0ms)
+
+JSON report written to /out/report

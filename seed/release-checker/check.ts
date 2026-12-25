@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { captureSchema, type CaptureInput } from "@cairn/format";
-import { installPlan, type Plan } from "../lib/project.ts";
+import { installOverride, installPlan, type Plan } from "../lib/project.ts";
 import { run } from "../lib/sandbox.ts";
 import { isBreaking, pythonDirect, uvPins } from "./versions.ts";
 
@@ -91,7 +91,7 @@ async function watch(target: Watched): Promise<void> {
         const first = await check(kind);
         if (first.exitCode === 0) { log(`${name} ${from} to ${to}: ${kind} still green`); continue; }
         if (first.timedOut || (await check(kind)).exitCode === 0) { log(`${name} ${from} to ${to}: ${kind} is not stable, not filed`); continue; }
-        const command = commands[kind].map((part) => part.replace(/^node_modules\/\.bin\//, "npx ")).join(" ");
+        const command = commands[kind].map((part) => part.replace(/^node_modules\/\.bin\//, "npx ").replace(/^\.venv\/bin\//, "")).join(" ");
         const capture: CaptureInput = {
           format: "cairn.capture/1",
           title: `${name} ${to} turns the ${kind === "test" ? "tests" : "type check"} of ${target.repo} red`,
@@ -101,7 +101,9 @@ async function watch(target: Watched): Promise<void> {
           ].join("\n\n"),
           repo: { url: `https://github.com/${target.repo}`, commit },
           licence: target.licence,
-          environment: { language: python ? "python" : "typescript" },
+          environment: python
+            ? { language: "python", runtime: { name: "python", version: "3.12" }, install: plan.install.join(" ").replace(" --python 3.12", "") }
+            : { language: "typescript", install: installOverride(readFileSync(join(dir, "package.json"), "utf8")) },
           check: { command, kind },
           before: { patch: "before.patch" },
           contributor: { handle: "release-checker", kind: "machine" },

@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "@babel/parser 8.1.9 turns the tests of unjs/magicast red",
+  "problem": "At this commit `npx vitest run` passes with @babel/parser 7.29.21, the version in the lockfile.\n\nWith @babel/parser 8.1.9 and nothing else asked for, it fails. Make it pass with @babel/parser 8.1.9 still installed.",
+  "repo": {
+    "url": "https://github.com/unjs/magicast",
+    "commit": "a09fab5a53e9caf3456c22d576f945b527e2d6e8"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts"
+  },
+  "check": {
+    "command": "npx vitest run",
+    "kind": "test"
+  },
+  "before": {
+    "patch": "before.patch"
+  },
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/@babel/parser/v/8.1.9"
+  },
+  "tags": [
+    "@babel/parser",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:17:27.920Z",
+  "window": false
+}

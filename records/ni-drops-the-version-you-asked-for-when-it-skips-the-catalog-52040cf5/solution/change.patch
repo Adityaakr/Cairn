@@ -1,0 +1,13 @@
+diff --git a/src/catalog/handler.ts b/src/catalog/handler.ts
+index 9ee333e52faa2f76d7c677d46b61a4e18b2b2323..1128dab068bebb919d5e844f5f58add71c1f6721 100644
+--- a/src/catalog/handler.ts
++++ b/src/catalog/handler.ts
+@@ -129,7 +129,7 @@ export async function handleCatalogInstall(
+     // `existing` mode: catalogs are only reused, never extended. Anything not
+     // already cataloged is installed normally.
+     if (catalogEnabled === 'existing') {
+-      skippedPackages.push(pkg)
++      skippedPackages.push(pkg.raw)
+       continue
+     }
+ 

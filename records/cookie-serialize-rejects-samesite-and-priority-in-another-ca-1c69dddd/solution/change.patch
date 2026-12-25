@@ -1,0 +1,30 @@
+diff --git a/src/index.ts b/src/index.ts
+index 5a8e0e89ffdc858ac7d378c43eecda2a8a6bedab..af222fcfe16aa5a4fc0c6a128a756c9c5b21f9ba 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -308,7 +308,11 @@ export function serialize(
+   }
+ 
+   if (options.priority) {
+-    switch (options.priority) {
++    const priority =
++      typeof options.priority === "string"
++        ? options.priority.toLowerCase()
++        : options.sameSite;
++    switch (priority) {
+       case "low":
+         str += "; Priority=Low";
+         break;
+@@ -324,7 +328,11 @@ export function serialize(
+   }
+ 
+   if (options.sameSite) {
+-    switch (options.sameSite) {
++    const sameSite =
++      typeof options.sameSite === "string"
++        ? options.sameSite.toLowerCase()
++        : options.sameSite;
++    switch (sameSite) {
+       case true:
+       case "strict":
+         str += "; SameSite=Strict";

@@ -1,0 +1,242 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.0.3, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.14.2
+collected 99 items
+
+tests/test_regressions.py .............................................. [ 46%]
+................................X...............FFFFF                    [100%]
+
+=================================== FAILURES ===================================
+_________ test_format_malformed_input_does_not_crash[( as )-options0] __________
+
+sql = '( as )', options = {'reindent': True}
+
+    @pytest.mark.parametrize('sql, options', [
+        ('( as )', {'reindent': True}),
+        ('( as )', {'strip_whitespace': True}),
+        ('( :: )', {'reindent': True}),
+        ('case , end', {'reindent_aligned': True}),
+        ('case when a then begin b end else c end', {'reindent_aligned': True}),
+    ])
+    def test_format_malformed_input_does_not_crash(sql, options):
+>       assert isinstance(sqlparse.format(sql, **options), str)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_regressions.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sqlparse/__init__.py:60: in format
+    return "".join(stack.run(sql, encoding))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/filter_stack.py:44: in run
+    filter_.process(stmt)
+sqlparse/filters/others.py:126: in process
+    [self.process(sgroup, depth + 1) for sgroup in stmt.get_sublists()]
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/filters/others.py:127: in process
+    self._stripws(stmt)
+sqlparse/filters/others.py:88: in _stripws
+    func(tlist)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <sqlparse.filters.others.StripWhitespaceFilter object at 0x1074c72f0>
+tlist = <Parenthesis '( as )' at 0x1078706D0>
+
+    def _stripws_parenthesis(self, tlist):
+>       while tlist.tokens[1].is_whitespace:
+              ^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+sqlparse/filters/others.py:115: IndexError
+_________ test_format_malformed_input_does_not_crash[( as )-options1] __________
+
+sql = '( as )', options = {'strip_whitespace': True}
+
+    @pytest.mark.parametrize('sql, options', [
+        ('( as )', {'reindent': True}),
+        ('( as )', {'strip_whitespace': True}),
+        ('( :: )', {'reindent': True}),
+        ('case , end', {'reindent_aligned': True}),
+        ('case when a then begin b end else c end', {'reindent_aligned': True}),
+    ])
+    def test_format_malformed_input_does_not_crash(sql, options):
+>       assert isinstance(sqlparse.format(sql, **options), str)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_regressions.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sqlparse/__init__.py:60: in format
+    return "".join(stack.run(sql, encoding))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/filter_stack.py:44: in run
+    filter_.process(stmt)
+sqlparse/filters/others.py:126: in process
+    [self.process(sgroup, depth + 1) for sgroup in stmt.get_sublists()]
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/filters/others.py:127: in process
+    self._stripws(stmt)
+sqlparse/filters/others.py:88: in _stripws
+    func(tlist)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <sqlparse.filters.others.StripWhitespaceFilter object at 0x1074f5100>
+tlist = <Parenthesis '( as )' at 0x1078DFC50>
+
+    def _stripws_parenthesis(self, tlist):
+>       while tlist.tokens[1].is_whitespace:
+              ^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+sqlparse/filters/others.py:115: IndexError
+_________ test_format_malformed_input_does_not_crash[( :: )-options2] __________
+
+sql = '( :: )', options = {'reindent': True}
+
+    @pytest.mark.parametrize('sql, options', [
+        ('( as )', {'reindent': True}),
+        ('( as )', {'strip_whitespace': True}),
+        ('( :: )', {'reindent': True}),
+        ('case , end', {'reindent_aligned': True}),
+        ('case when a then begin b end else c end', {'reindent_aligned': True}),
+    ])
+    def test_format_malformed_input_does_not_crash(sql, options):
+>       assert isinstance(sqlparse.format(sql, **options), str)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_regressions.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sqlparse/__init__.py:60: in format
+    return "".join(stack.run(sql, encoding))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/filter_stack.py:44: in run
+    filter_.process(stmt)
+sqlparse/filters/others.py:126: in process
+    [self.process(sgroup, depth + 1) for sgroup in stmt.get_sublists()]
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/filters/others.py:127: in process
+    self._stripws(stmt)
+sqlparse/filters/others.py:88: in _stripws
+    func(tlist)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <sqlparse.filters.others.StripWhitespaceFilter object at 0x107714770>
+tlist = <Parenthesis '( :: )' at 0x1078DC450>
+
+    def _stripws_parenthesis(self, tlist):
+>       while tlist.tokens[1].is_whitespace:
+              ^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+sqlparse/filters/others.py:115: IndexError
+_______ test_format_malformed_input_does_not_crash[case , end-options3] ________
+
+sql = 'case , end', options = {'reindent_aligned': True}
+
+    @pytest.mark.parametrize('sql, options', [
+        ('( as )', {'reindent': True}),
+        ('( as )', {'strip_whitespace': True}),
+        ('( :: )', {'reindent': True}),
+        ('case , end', {'reindent_aligned': True}),
+        ('case when a then begin b end else c end', {'reindent_aligned': True}),
+    ])
+    def test_format_malformed_input_does_not_crash(sql, options):
+>       assert isinstance(sqlparse.format(sql, **options), str)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_regressions.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sqlparse/__init__.py:60: in format
+    return "".join(stack.run(sql, encoding))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/filter_stack.py:44: in run
+    filter_.process(stmt)
+sqlparse/filters/aligned_indent.py:135: in process
+    self._process(stmt)
+sqlparse/filters/aligned_indent.py:132: in _process
+    func(tlist)
+sqlparse/filters/aligned_indent.py:47: in _process_statement
+    self._process(sql.TokenList(tlist.tokens))
+sqlparse/filters/aligned_indent.py:132: in _process
+    func(tlist)
+sqlparse/filters/aligned_indent.py:127: in _process_default
+    self._process(sgroup)
+sqlparse/filters/aligned_indent.py:132: in _process
+    func(tlist)
+sqlparse/filters/aligned_indent.py:84: in _process_case
+    tlist.insert_before(stmt, self.nl(offset_ - len(str(stmt))))
+sqlparse/sql.py:348: in insert_before
+    where = self.token_index(where)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Case 'case, ...' at 0x1078DFBD0>, token = None, start = 0
+
+    def token_index(self, token, start=0):
+        """Return list index of token."""
+        start = start if isinstance(start, int) else self.token_index(start)
+>       return start + self.tokens[start:].index(token)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: None is not in list
+
+sqlparse/sql.py:313: ValueError
+_ test_format_malformed_input_does_not_crash[case when a then begin b end else c end-options4] _
+
+sql = 'case when a then begin b end else c end'
+options = {'reindent_aligned': True}
+
+    @pytest.mark.parametrize('sql, options', [
+        ('( as )', {'reindent': True}),
+        ('( as )', {'strip_whitespace': True}),
+        ('( :: )', {'reindent': True}),
+        ('case , end', {'reindent_aligned': True}),
+        ('case when a then begin b end else c end', {'reindent_aligned': True}),
+    ])
+    def test_format_malformed_input_does_not_crash(sql, options):
+>       assert isinstance(sqlparse.format(sql, **options), str)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_regressions.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sqlparse/__init__.py:60: in format
+    return "".join(stack.run(sql, encoding))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/filter_stack.py:44: in run
+    filter_.process(stmt)
+sqlparse/filters/aligned_indent.py:135: in process
+    self._process(stmt)
+sqlparse/filters/aligned_indent.py:132: in _process
+    func(tlist)
+sqlparse/filters/aligned_indent.py:47: in _process_statement
+    self._process(sql.TokenList(tlist.tokens))
+sqlparse/filters/aligned_indent.py:132: in _process
+    func(tlist)
+sqlparse/filters/aligned_indent.py:127: in _process_default
+    self._process(sgroup)
+sqlparse/filters/aligned_indent.py:132: in _process
+    func(tlist)
+sqlparse/filters/aligned_indent.py:84: in _process_case
+    tlist.insert_before(stmt, self.nl(offset_ - len(str(stmt))))
+sqlparse/sql.py:348: in insert_before
+    where = self.token_index(where)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Case 'case w...' at 0x107B36650>, token = None, start = 0
+
+    def token_index(self, token, start=0):
+        """Return list index of token."""
+        start = start if isinstance(start, int) else self.token_index(start)
+>       return start + self.tokens[start:].index(token)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: None is not in list
+
+sqlparse/sql.py:313: ValueError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[( as )-options0] - IndexError: list index out of range
+FAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[( as )-options1] - IndexError: list index out of range
+FAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[( :: )-options2] - IndexError: list index out of range
+FAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[case , end-options3] - ValueError: None is not in list
+FAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[case when a then begin b end else c end-options4] - ValueError: None is not in list
+=================== 5 failed, 93 passed, 1 xpassed in 0.25s ====================

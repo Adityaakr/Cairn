@@ -1,0 +1,110 @@
+{
+  "format": "cairn.record/1",
+  "id": "diffdays-counts-one-day-too-few-across-a-daylight-saving-cha-f6e8d25c",
+  "title": "diffDays() counts one day too few across a daylight saving change",
+  "status": "rejected",
+  "rejection": {
+    "code": "old_passes",
+    "message": "The final check already passes on the old code, so it does not show the problem.",
+    "details": []
+  },
+  "repo": {
+    "url": "https://github.com/formkit/tempo",
+    "commit": "760f7134317577eee9ba7b5f7240eb7d74f87ac2"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run src/__tests__/diff.spec.ts src/__tests__/diffDays.spec.ts src/__tests__/diffWeeks.spec.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "src/__tests__/diff.spec.ts",
+      "src/__tests__/diffDays.spec.ts",
+      "src/__tests__/diffWeeks.spec.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": null,
+  "change": {
+    "files": 2,
+    "additions": 12,
+    "deletions": 12,
+    "paths": [
+      "src/diffDays.ts",
+      "src/diffWeeks.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:28:52.617Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2463,
+        "tests": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3271,
+        "tests": {
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/formkit/tempo/commit/49724278a487dcf03baab3fb98b7ea5343c041ca",
+    "harness": null
+  },
+  "tags": [
+    "tempo",
+    "dates",
+    "timezones"
+  ],
+  "created_at": "2026-12-25T00:19:04.161Z",
+  "window_until": null
+}

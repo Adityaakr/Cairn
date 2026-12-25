@@ -1,0 +1,103 @@
+diff --git a/CHANGELOG b/CHANGELOG
+index 44d5938e7568af9f46f50900b36bb16c2dc7ac01..fe73c95ab52b6ffd585a80ec5ad50e7c99501a27 100644
+--- a/CHANGELOG
++++ b/CHANGELOG
+@@ -1,7 +1,13 @@
+ Development Version
+ -------------------
+ 
+-Nothing yet.
++Bug Fixes
++
++* Fix `IndexError` and `ValueError` in `format()` on some malformed
++  statements, e.g. `( as )` with `reindent=True` or a `CASE` without its
++  own `END` with `reindent_aligned=True`. Grouping no longer moves the
++  brackets of a parenthesis or the `CASE`/`END` keywords into an inner
++  group.
+ 
+ 
+ Release 0.6.0 (Aug 13, 2026)
+diff --git a/sqlparse/engine/grouping.py b/sqlparse/engine/grouping.py
+index d8cfa9e1c8ed0ad9d42782dc883dea2d0d9f1255..554fa3e0f499ef057f6e7de5ca3d6fb89e733f89 100644
+--- a/sqlparse/engine/grouping.py
++++ b/sqlparse/engine/grouping.py
+@@ -23,6 +23,10 @@ T_NUMERICAL = (T.Number, T.Number.Integer, T.Number.Float)
+ T_STRING = (T.String, T.String.Single, T.String.Symbol)
+ T_NAME = (T.Name, T.Name.Placeholder)
+ 
++# Groups built by _group_matching(), their first and last token are delimiters.
++_DELIMITED_GROUPS = (sql.Parenthesis, sql.SquareBrackets, sql.Case,
++                     sql.If, sql.For, sql.Begin)
++
+ 
+ def _group_matching(tlist, cls, depth=0):
+     """Groups Tokens that have beginning and end."""
+@@ -475,6 +479,19 @@ def group(stmt):
+     return stmt
+ 
+ 
++def _is_delimiter(tlist, token):
++    """Return True if token opens or closes tlist itself.
++
++    Groups created by _group_matching() start and end with their delimiters
++    (e.g. "(" and ")" or CASE and END). These must never become an
++    operand of an inner group, otherwise e.g. "( as )" would move the
++    brackets into an Identifier.
++    """
++    return (token is not None
++            and isinstance(tlist, _DELIMITED_GROUPS)
++            and (token is tlist.tokens[0] or token is tlist.tokens[-1]))
++
++
+ def _group(tlist, cls, match,
+            valid_prev=lambda t: True,
+            valid_next=lambda t: True,
+@@ -514,7 +531,9 @@ def _group(tlist, cls, match,
+ 
+         if match(token):
+             nidx, next_ = tlist.token_next(tidx)
+-            if prev_ and valid_prev(prev_) and valid_next(next_):
++            if (prev_ and valid_prev(prev_) and valid_next(next_)
++                    and not _is_delimiter(tlist, prev_)
++                    and not _is_delimiter(tlist, next_)):
+                 from_idx, to_idx = post(tlist, pidx, tidx, nidx)
+                 grp = tlist.group_tokens(cls, from_idx, to_idx, extend=extend)
+ 
+diff --git a/sqlparse/filters/aligned_indent.py b/sqlparse/filters/aligned_indent.py
+index 6ac99d6226e9936ed6093bd71ee55d3ff9a92930..34f34c0e2dfae79f3cb9ebc48618599fe9a87816 100644
+--- a/sqlparse/filters/aligned_indent.py
++++ b/sqlparse/filters/aligned_indent.py
+@@ -70,11 +70,14 @@ class AlignedIndentFilter:
+         cases = tlist.get_cases(skip_ws=True)
+         # align the end as well
+         end_token = tlist.token_next_by(m=(T.Keyword, 'END'))[1]
+-        cases.append((None, [end_token]))
++        # END is missing on malformed input, e.g. when an inner BEGIN ... END
++        # block closed the CASE.
++        if end_token is not None:
++            cases.append((None, [end_token]))
+ 
+         condition_width = [len(' '.join(map(str, cond))) if cond else 0
+                            for cond, _ in cases]
+-        max_cond_width = max(condition_width)
++        max_cond_width = max(condition_width, default=0)
+ 
+         for i, (cond, value) in enumerate(cases):
+             # cond is None when 'else or end'
+diff --git a/sqlparse/filters/others.py b/sqlparse/filters/others.py
+index 95bc436c73934f86b0199275caa4dd742deb05b7..3f53e1de3436b3e6b73654a001366fab026f9724 100644
+--- a/sqlparse/filters/others.py
++++ b/sqlparse/filters/others.py
+@@ -112,6 +112,12 @@ class StripWhitespaceFilter:
+         return self._stripws_default(tlist)
+ 
+     def _stripws_parenthesis(self, tlist):
++        # Grouping keeps the brackets as first and last token. Don't rely on
++        # that for malformed input, the indexing below would fail otherwise.
++        if not (len(tlist.tokens) >= 2
++                and tlist.tokens[0].match(T.Punctuation, '(')
++                and tlist.tokens[-1].match(T.Punctuation, ')')):
++            return self._stripws_default(tlist)
+         while tlist.tokens[1].is_whitespace:
+             tlist.tokens.pop(1)
+         while tlist.tokens[-2].is_whitespace:

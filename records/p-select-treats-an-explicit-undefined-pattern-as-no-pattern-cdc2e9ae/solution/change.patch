@@ -1,0 +1,31 @@
+diff --git a/src/patterns.ts b/src/patterns.ts
+index 19209746b288985c0a709176ec3121703e4725e0..a9a3963761c39f0495ecf4f2293e8a10ad559249 100644
+--- a/src/patterns.ts
++++ b/src/patterns.ts
+@@ -704,6 +704,8 @@ export function select(
+       : typeof args[0] === 'string'
+       ? undefined
+       : args[0];
++  const hasPattern =
++    args.length === 2 || (args.length === 1 && typeof args[0] !== 'string');
+   return chainable({
+     [matcher]() {
+       return {
+@@ -716,7 +718,7 @@ export function select(
+           };
+           return {
+             matched:
+-              pattern === undefined
++              !hasPattern
+                 ? true
+                 : matchPattern(pattern, value, selector),
+             selections: selections,
+@@ -724,7 +726,7 @@ export function select(
+         },
+         getSelectionKeys: () =>
+           [key ?? symbols.anonymousSelectKey].concat(
+-            pattern === undefined ? [] : getSelectionKeys(pattern)
++            !hasPattern ? [] : getSelectionKeys(pattern)
+           ),
+       };
+     },

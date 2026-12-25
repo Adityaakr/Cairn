@@ -1,0 +1,134 @@
+
+ RUN  v4.1.12 /app
+
+ ❯ src/__tests__/tzDate.spec.ts (8 tests | 7 failed) 37ms
+     ✓ can can parse an unzoned/offset iso8601 as if it was in a timezone 23ms
+     × uses the offset of the given time, not of the same time on the device 7ms
+     × gives the earlier time for a wall time that happens twice 2ms
+     × moves a skipped wall time forward by the gap 1ms
+     × keeps a wall time that does not exist on the device 0ms
+     × reads a string with Z or an offset as an instant 0ms
+     × keeps a zoneless wall time with fractional seconds 1ms
+     × uses the local time of a Date object 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/tzDate.spec.ts > tzDate > uses the offset of the given time, not of the same time on the device
+AssertionError: expected '2024-10-27T00:30:00.000Z' to be '2024-10-26T23:30:00.000Z' // Object.is equality
+
+Expected: "2024-10-26T23:30:00.000Z"
+Received: "2024-10-27T00:30:00.000Z"
+
+ ❯ src/__tests__/tzDate.spec.ts:14:74
+     12|     // 01:30 in Amsterdam is still summer time (+02:00), but 01:30 in …
+     13|     // is already after Amsterdam's change back to +01:00.
+     14|     expect(tzDate("2024-10-27T01:30", "Europe/Amsterdam").toISOString(…
+       |                                                                          ^
+     15|       "2024-10-26T23:30:00.000Z"
+     16|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/__tests__/tzDate.spec.ts > tzDate > gives the earlier time for a wall time that happens twice
+AssertionError: expected '2024-10-27T01:30:00.000Z' to be '2024-10-27T00:30:00.000Z' // Object.is equality
+
+Expected: "2024-10-27T00:30:00.000Z"
+Received: "2024-10-27T01:30:00.000Z"
+
+ ❯ src/__tests__/tzDate.spec.ts:26:74
+     24|   })
+     25|   it("gives the earlier time for a wall time that happens twice", () =…
+     26|     expect(tzDate("2024-10-27T02:30", "Europe/Amsterdam").toISOString(…
+       |                                                                          ^
+     27|       "2024-10-27T00:30:00.000Z"
+     28|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/__tests__/tzDate.spec.ts > tzDate > moves a skipped wall time forward by the gap
+AssertionError: expected '2024-03-31T00:30:00.000Z' to be '2024-03-31T01:30:00.000Z' // Object.is equality
+
+Expected: "2024-03-31T01:30:00.000Z"
+Received: "2024-03-31T00:30:00.000Z"
+
+ ❯ src/__tests__/tzDate.spec.ts:32:74
+     30|   it("moves a skipped wall time forward by the gap", () => {
+     31|     // 02:30 does not exist in Amsterdam on 2024-03-31, it is 03:30 +0…
+     32|     expect(tzDate("2024-03-31T02:30", "Europe/Amsterdam").toISOString(…
+       |                                                                          ^
+     33|       "2024-03-31T01:30:00.000Z"
+     34|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/__tests__/tzDate.spec.ts > tzDate > keeps a wall time that does not exist on the device
+AssertionError: expected '2024-03-09T18:30:00.000Z' to be '2024-03-09T17:30:00.000Z' // Object.is equality
+
+Expected: "2024-03-09T17:30:00.000Z"
+Received: "2024-03-09T18:30:00.000Z"
+
+ ❯ src/__tests__/tzDate.spec.ts:38:68
+     36|   it("keeps a wall time that does not exist on the device", () => {
+     37|     // 02:30 is skipped in New York on 2024-03-10, but it exists in To…
+     38|     expect(tzDate("2024-03-10T02:30", "Asia/Tokyo").toISOString()).toB…
+       |                                                                    ^
+     39|       "2024-03-09T17:30:00.000Z"
+     40|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/__tests__/tzDate.spec.ts > tzDate > reads a string with Z or an offset as an instant
+AssertionError: expected '2024-10-26T20:30:00.000Z' to be '2024-10-26T19:30:00.000Z' // Object.is equality
+
+Expected: "2024-10-26T19:30:00.000Z"
+Received: "2024-10-26T20:30:00.000Z"
+
+ ❯ src/__tests__/tzDate.spec.ts:49:63
+     47|       "2024-10-27T01:30:00.000Z",
+     48|     ]) {
+     49|       expect(tzDate(input, "Europe/Amsterdam").toISOString()).toBe(
+       |                                                               ^
+     50|         "2024-10-26T19:30:00.000Z"
+     51|       )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/__tests__/tzDate.spec.ts > tzDate > keeps a zoneless wall time with fractional seconds
+AssertionError: expected '2024-03-09T18:30:00.500Z' to be '2024-03-09T17:30:00.500Z' // Object.is equality
+
+Expected: "2024-03-09T17:30:00.500Z"
+Received: "2024-03-09T18:30:00.500Z"
+
+ ❯ src/__tests__/tzDate.spec.ts:58:75
+     56|   })
+     57|   it("keeps a zoneless wall time with fractional seconds", () => {
+     58|     expect(tzDate("2024-03-10T02:30:00.500", "Asia/Tokyo").toISOString…
+       |                                                                           ^
+     59|       "2024-03-09T17:30:00.500Z"
+     60|     )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/__tests__/tzDate.spec.ts > tzDate > uses the local time of a Date object
+AssertionError: expected '2024-10-27T00:30:00.000Z' to be '2024-10-26T23:30:00.000Z' // Object.is equality
+
+Expected: "2024-10-26T23:30:00.000Z"
+Received: "2024-10-27T00:30:00.000Z"
+
+ ❯ src/__tests__/tzDate.spec.ts:65:7
+     63|     expect(
+     64|       tzDate(new Date(2024, 9, 27, 1, 30), "Europe/Amsterdam").toISOSt…
+     65|     ).toBe("2024-10-26T23:30:00.000Z")
+       |       ^
+     66|   })
+     67| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 1 passed (8)
+   Start at  00:30:19
+   Duration  514ms (transform 193ms, setup 0ms, import 260ms, tests 37ms, environment 0ms)
+
+JSON report written to /out/report

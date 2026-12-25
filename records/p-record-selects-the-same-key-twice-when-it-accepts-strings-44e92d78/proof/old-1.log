@@ -1,0 +1,90 @@
+FAIL tests/record.test.ts
+  ✓ still selects numeric record keys when the string form does not match (1 ms)
+  ✕ selects a single key per entry with a string-or-number key pattern
+  P.record
+    ✓ should match any object when called with P.unknown (2 ms)
+    ✓ should match empty objects (2 ms)
+    ✓ should match Record<string, number> patterns (1 ms)
+    ✓ should not match objects with incorrect key types
+    ✓ should not match objects with incorrect value types (1 ms)
+    ✓ should work with complex value patterns
+    ✓ should support basic selection patterns (1 ms)
+    ✓ should not match null
+    ✓ should not match arrays
+    ✓ should not match primitives
+    ✓ should not match objects with incorrect value types
+    ✓ should work with P.record().optional() (8 ms)
+    ✓ should work with numeric keys
+    ✓ should throw error when given only one argument
+    ✓ should work with chaining methods (14 ms)
+    ✓ should handle complex nested patterns
+    ✓ should support symbol keys
+    ✓ should be chainable (1 ms)
+    numeric keys
+      ✓ should match numeric keys
+      ✓ should match with number literals (1 ms)
+      ✓ should match with unions of number literals
+      ✓ P.string should also match numeric keys
+    select
+      ✓ should select all keys as an array when select is used in the key position
+      ✓ should select all values as an array when select is used in the value position
+      ✓ should select arrays when select() is nested inside the record value pattern
+    type inference
+      ✓ shouldn't accept key patterns that aren't PropertyKey
+      ✓ should infer the correct type (4 ms)
+      ✓ shouldn't allow incorrect value types
+      ✓ shouldn't allow incorrect key types (1 ms)
+      ✓ should exclude the correct types for exhaustive checking
+  record key coercion
+    ✕ selects the original key once when a pattern accepts strings and numbers (27 ms)
+
+  ● record key coercion › selects the original key once when a pattern accepts strings and numbers
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+    +   1,
+        "1",
+      ]
+
+      589 |       .with(P.record(P.select('keys'), P.number), ({ keys }) => keys)
+      590 |       .otherwise(() => []);
+    > 591 |     expect(result).toEqual(['1']);
+          |                    ^
+      592 |   });
+      593 | });
+      594 |
+
+      at Object.<anonymous> (tests/record.test.ts:591:20)
+
+  ● selects a single key per entry with a string-or-number key pattern
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+    +   1,
+        "1",
+        "name",
+      ]
+
+      607 |     )
+      608 |     .otherwise(() => []);
+    > 609 |   expect(result).toEqual(['1', 'name']);
+          |                  ^
+      610 | });
+      611 |
+
+      at Object.<anonymous> (tests/record.test.ts:609:18)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 31 passed, 33 total
+Snapshots:   0 total
+Time:        4.656 s
+Ran all test suites matching tests/record.test.ts.
+Test results written to: ../out/report

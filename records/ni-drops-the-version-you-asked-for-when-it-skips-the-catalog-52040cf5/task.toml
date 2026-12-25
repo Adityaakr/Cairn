@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/ni-drops-the-version-you-asked-for-when-it-skips-the-catalog-52040cf5"
+description = "ni drops the version you asked for when it skips the catalog"
+keywords = [ "typescript", "test", "ni", "package-manager" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "ni-drops-the-version-you-asked-for-when-it-skips-the-catalog-52040cf5"
+status = "verified"
+repo = "https://github.com/antfu-collective/ni"
+commit = "d27dccd94e04acd1bef06e679f50cdca78c6a6eb"
+licence = "MIT"
+check = "npx vitest run test/programmatic/catalog.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

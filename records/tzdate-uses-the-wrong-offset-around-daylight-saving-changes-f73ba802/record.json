@@ -1,0 +1,145 @@
+{
+  "format": "cairn.record/1",
+  "id": "tzdate-uses-the-wrong-offset-around-daylight-saving-changes-f73ba802",
+  "title": "tzDate() uses the wrong offset around daylight saving changes",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/formkit/tempo",
+    "commit": "f594633b9e266db6a8a46744a6bf4ee2fb9c283b"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run src/__tests__/tzDate.spec.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "src/__tests__/tzDate.spec.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "❯ src/__tests__/tzDate.spec.ts:49:63\n     47|       \"2024-10-27T01:30:00.000Z\",\n     48|     ]) {\n     49|       expect(tzDate(input, \"Europe/Amsterdam\").toISOString()).toBe(\n       |                                                               ^\n     50|         \"2024-10-26T19:30:00.000Z\"\n     51|       )\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯\n\n FAIL  src/__tests__/tzDate.spec.ts > tzDate > keeps a zoneless wall time with fractional seconds\nAssertionError: expected '2024-03-09T18:30:00.500Z' to be '2024-03-09T17:30:00.500Z' // Object.is equality\n\nExpected: \"2024-03-09T17:30:00.500Z\"\nReceived: \"2024-03-09T18:30:00.500Z\"\n\n ❯ src/__tests__/tzDate.spec.ts:58:75\n     56|   })\n     57|   it(\"keeps a zoneless wall time with fractional seconds\", () => {\n     58|     expect(tzDate(\"2024-03-10T02:30:00.500\", \"Asia/Tokyo\").toISOString…\n       |                                                                           ^\n     59|       \"2024-03-09T17:30:00.500Z\"\n     60|     )\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯\n\n FAIL  src/__tests__/tzDate.spec.ts > tzDate > uses the local time of a Date object\nAssertionError: expected '2024-10-27T00:30:00.000Z' to be '2024-10-26T23:30:00.000Z' // Object.is equality\n\nExpected: \"2024-10-26T23:30:00.000Z\"\nReceived: \"2024-10-27T00:30:00.000Z\"\n\n ❯ src/__tests__/tzDate.spec.ts:65:7\n     63|     expect(\n     64|       tzDate(new Date(2024, 9, 27, 1, 30), \"Europe/Amsterdam\").toISOSt…\n     65|     ).toBe(\"2024-10-26T23:30:00.000Z\")\n       |       ^\n     66|   })\n     67| })\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯\n\n Test Files  1 failed (1)\n      Tests  7 failed | 1 passed (8)",
+  "change": {
+    "files": 1,
+    "additions": 56,
+    "deletions": 3,
+    "paths": [
+      "src/tzDate.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:30:55.879Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2590,
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1713,
+        "tests": {
+          "total": 8,
+          "passed": 1,
+          "failed": 7,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2617,
+        "tests": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2285,
+        "tests": {
+          "total": 8,
+          "passed": 1,
+          "failed": 7,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2882,
+        "tests": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/formkit/tempo/commit/c450222c7d707dc9b6896ccba162cd3b36f403cc",
+    "harness": null
+  },
+  "tags": [
+    "tempo",
+    "dates",
+    "timezones"
+  ],
+  "created_at": "2026-12-25T00:17:22.701Z",
+  "window_until": null
+}

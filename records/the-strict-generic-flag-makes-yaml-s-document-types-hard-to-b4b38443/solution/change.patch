@@ -1,0 +1,513 @@
+diff --git a/bin.js b/bin.js
+index b581361dd2f00b406ba8200bd45264ddbb407d95..6bbc565f1a742cc697991afa5c6ec1765f5edd45 100755
+--- a/bin.js
++++ b/bin.js
+@@ -1,5 +1,9 @@
+ #!/usr/bin/env node
+ 
++/* global console, process */
++/* eslint-disable @typescript-eslint/no-floating-promises */
++/* eslint-disable no-restricted-imports */
++
+ import { UserError, cli, help } from './dist/cli.js'
+ 
+ cli(process.stdin, error => {
+diff --git a/src/compose/compose-doc.ts b/src/compose/compose-doc.ts
+index 5df947b7bd332c54dcc4c6eee818538f9e8583bb..dabf2148db5428d946f920b83cb8ec4669f9c3e4 100644
+--- a/src/compose/compose-doc.ts
++++ b/src/compose/compose-doc.ts
+@@ -15,17 +15,14 @@ import type { ComposeErrorHandler } from './composer.ts'
+ import { resolveEnd } from './resolve-end.ts'
+ import { resolveProps } from './resolve-props.ts'
+ 
+-export function composeDoc<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+->(
++export function composeDoc<Value extends DocValue = DocValue>(
+   options: ParseOptions & DocumentOptions & SchemaOptions,
+   directives: Directives,
+   { offset, start, value, end }: CST.Document,
+   onError: ComposeErrorHandler
+-): Document.Parsed<Value, Strict> {
++): Document.Parsed<Value> {
+   const opts = Object.assign({ _directives: directives }, options)
+-  const doc = new Document(undefined, opts) as Document.Parsed<Value, Strict>
++  const doc = new Document(undefined, opts) as Document.Parsed<Value>
+   const ctx: ComposeContext = {
+     atKey: false,
+     atRoot: true,
+diff --git a/src/compose/composer.ts b/src/compose/composer.ts
+index 5a408b80f62126ed235aac98ccbac46e7494c0b8..eb2ca910734fa2f396c52e6c61eaef4e01fefa08 100644
+--- a/src/compose/composer.ts
++++ b/src/compose/composer.ts
+@@ -74,13 +74,10 @@ function parsePrelude(prelude: string[]) {
+  * const docs = new Composer().compose(tokens)
+  * ```
+  */
+-export class Composer<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+-> {
++export class Composer<Value extends DocValue = DocValue> {
+   private directives: Directives
+-  private doc: Document.Parsed<Value, Strict> | null = null
+-  private docs: Document.Parsed<Value, Strict>[] = []
++  private doc: Document.Parsed<Value> | null = null
++  private docs: Document.Parsed<Value>[] = []
+   private options: ParseOptions & DocumentOptions & SchemaOptions
+   private atDirectives = false
+   private prelude: string[] = []
+@@ -99,7 +96,7 @@ export class Composer<
+     else this.errors.push(new YAMLParseError(pos, code, message))
+   }
+ 
+-  private decorate(doc: Document.Parsed<Value, Strict>, afterDoc: boolean) {
++  private decorate(doc: Document.Parsed<Value>, afterDoc: boolean) {
+     const { comment, afterEmptyLine } = parsePrelude(this.prelude)
+     if (comment) {
+       const dc = doc.value
+@@ -160,7 +157,7 @@ export class Composer<
+     tokens: Iterable<Token>,
+     forceDoc = false,
+     endOffset = -1
+-  ): Document.Parsed<Value, Strict>[] {
++  ): Document.Parsed<Value>[] {
+     this.docs = []
+     for (const token of tokens) this.next(token)
+     return this.end(forceDoc, endOffset)
+@@ -180,7 +177,7 @@ export class Composer<
+         this.atDirectives = true
+         break
+       case 'document': {
+-        const doc = composeDoc<Value, Strict>(
++        const doc = composeDoc<Value>(
+           this.options,
+           this.directives,
+           token,
+@@ -258,17 +255,14 @@ export class Composer<
+    * @param forceDoc - If the stream contains no document, still emit a final document including any comments and directives that would be applied to a subsequent document.
+    * @param endOffset - Should be set if `forceDoc` is also set, to set the document range end and to indicate errors correctly.
+    */
+-  end(forceDoc = false, endOffset = -1): Document.Parsed<Value, Strict>[] {
++  end(forceDoc = false, endOffset = -1): Document.Parsed<Value>[] {
+     if (this.doc) {
+       this.decorate(this.doc, true)
+       this.docs.push(this.doc)
+       this.doc = null
+     } else if (forceDoc) {
+       const opts = Object.assign({ _directives: this.directives }, this.options)
+-      const doc = new Document(undefined, opts) as Document.Parsed<
+-        Value,
+-        Strict
+-      >
++      const doc = new Document(undefined, opts) as Document.Parsed<Value>
+       if (this.atDirectives)
+         this.onError(
+           endOffset,
+diff --git a/src/doc/Document.ts b/src/doc/Document.ts
+index 88002bee57261e64c8c94ab7b29b9786c7e5acab..090aca1014cdf173716032aacab08416debf4067 100644
+--- a/src/doc/Document.ts
++++ b/src/doc/Document.ts
+@@ -29,19 +29,14 @@ export type Replacer = any[] | ((key: any, value: any) => unknown)
+ export declare namespace Document {
+   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+   /** @ts-ignore The typing of directives fails in TS <= 4.2 */
+-  interface Parsed<
+-    Value extends DocValue = DocValue,
+-    Strict extends boolean = true
+-  > extends Document<Value, Strict> {
++  interface Parsed<Value extends DocValue = DocValue> extends Document<Value> {
++    clone(): Parsed<Value>
+     directives: Directives
+     range: Range
+   }
+ }
+ 
+-export class Document<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+-> {
++export class Document<Value extends DocValue = DocValue> {
+   /** A comment before this Document */
+   commentBefore: string | null = null
+ 
+@@ -51,7 +46,7 @@ export class Document<
+   /** The document value. */
+   value: Value
+ 
+-  directives: Strict extends true ? Directives | undefined : Directives
++  directives?: Directives
+ 
+   /** Errors encountered during parsing. */
+   errors: YAMLError[] = []
+@@ -137,8 +132,8 @@ export class Document<
+    *
+    * Custom Node values that inherit from `Object` still refer to their original instances.
+    */
+-  clone(): Document<Value, Strict> {
+-    const copy: Document<Value, Strict> = Object.create(Document.prototype)
++  clone(): Document<Value> {
++    const copy: Document<Value> = Object.create(Document.prototype)
+     copy.commentBefore = this.commentBefore
+     copy.comment = this.comment
+     copy.errors = this.errors.slice()
+@@ -160,10 +155,7 @@ export class Document<
+    * `name` will be used as a prefix for a new unique anchor.
+    * If `name` is undefined, the generated anchor will use 'a' as a prefix.
+    */
+-  createAlias(
+-    node: Strict extends true ? DocValue : Node,
+-    name?: string
+-  ): Alias {
++  createAlias(node: DocValue, name?: string): Alias {
+     if (!node.anchor) {
+       const prev = anchorNames(this)
+       node.anchor =
+@@ -231,35 +223,58 @@ export class Document<
+   /**
+    * Returns item at `key`, or `undefined` if not found.
+    */
+-  get(key: any): Strict extends true ? Node | Pair | null | undefined : any {
++  get(
++    key: any
++  ): Value extends YAMLSeq
++    ? ReturnType<Value['at']>
++    : Value extends YAMLMap
++      ? ReturnType<Value['get']>
++      : Value extends YAMLSet
++        ? ReturnType<Value['get']>
++        : Node | Pair | null | undefined {
+     if (this.value instanceof YAMLMap || this.value instanceof YAMLSet) {
++      // @ts-expect-error TS type narrowing is wrong here.
+       return this.value.get(key)
+     }
+     if (this.value instanceof YAMLSeq) {
++      // @ts-expect-error TS type narrowing is wrong here.
+       if (Number.isInteger(key)) return this.value.at(key)
+       throw new TypeError(`Expected an integer, not ${JSON.stringify(key)}.`)
+     }
++    // @ts-expect-error TS type narrowing is wrong here.
+     return undefined
+   }
+ 
+   /**
+    * Returns pair at `key`, or `undefined` if not found.
+    */
+-  getPair(key: any): Strict extends true ? Pair | undefined : any {
++  getPair(
++    key: any
++  ): Value extends YAMLMap
++    ? ReturnType<Value['getPair']>
++    : Value extends YAMLSeq
++      ? Value[number] extends Pair
++        ? ReturnType<Value['at']>
++        : Pair | undefined
++      : Pair | undefined {
++    // @ts-expect-error TS type narrowing is wrong here.
+     if (this.value instanceof YAMLMap) return this.value.getPair(key)
+     if (this.value instanceof YAMLSeq) {
+       if (!Number.isInteger(key)) {
+         throw new TypeError(`Expected an integer, not ${JSON.stringify(key)}.`)
+       }
+       const pair = this.value.at(key)
++      // @ts-expect-error TS type narrowing is wrong here.
+       if (pair instanceof Pair) return pair
+       throw new TypeError(`Value at ${key} is not a Pair`)
+     }
++    // @ts-expect-error TS type narrowing is wrong here.
+     return undefined
+   }
+ 
+   /**
+-   * Sets a value in this document's top-level collection. For `!!set`, `value` is ignored.
++   * Sets a value in this document's top-level collection.
++   * For `!!set`, `value` is ignored.
+    */
+   set(key: any, value: any): void {
+     if (this.value instanceof YAMLSet) {
+diff --git a/src/doc/NodeCreator.ts b/src/doc/NodeCreator.ts
+index 5b1de5503d1f10e4f14e2153d8c70cf459c6a92c..51ae2d7a6169b805e4277465174db4cd6c5cd9fe 100644
+--- a/src/doc/NodeCreator.ts
++++ b/src/doc/NodeCreator.ts
+@@ -18,7 +18,7 @@ export class NodeCreator {
+ 
+   #anchorPrefix: string
+   #aliasObjects: unknown[] = []
+-  #doc?: Document<DocValue, boolean>
++  #doc?: Document<DocValue>
+   #flow: boolean
+   #onTagObj?: (tagObj: ScalarTag | CollectionTag) => void
+   #prevAnchors: Set<string> | null = null
+@@ -26,13 +26,13 @@ export class NodeCreator {
+     new Map()
+ 
+   constructor(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     options?: CreateNodeOptions,
+     replacer?: Replacer
+   )
+   constructor(schema: Schema, options?: CreateNodeOptions)
+   constructor(
+-    docOrSchema: Document<DocValue, boolean> | Schema,
++    docOrSchema: Document<DocValue> | Schema,
+     options: CreateNodeOptions = {},
+     replacer?: Replacer
+   ) {
+diff --git a/src/doc/anchors.ts b/src/doc/anchors.ts
+index 04f3f2e989798d747a4333512eccecb17bc38fab..35eb1ed8ec2fdf1712d2e8426eadf84804c6a9a1 100644
+--- a/src/doc/anchors.ts
++++ b/src/doc/anchors.ts
+@@ -16,9 +16,7 @@ export function anchorIsValid(anchor: string): true {
+   return true
+ }
+ 
+-export function anchorNames(
+-  root: Document<DocValue, boolean> | Node
+-): Set<string> {
++export function anchorNames(root: Document<DocValue> | Node): Set<string> {
+   const anchors = new Set<string>()
+   visit(root, {
+     Value(_key, node) {
+diff --git a/src/nodes/Alias.ts b/src/nodes/Alias.ts
+index 717933c7c4829c51b34e2a771186b00e2dc2707d..35fc13f643bfc86a689f1322f4dc0d35ae8fcbb8 100644
+--- a/src/nodes/Alias.ts
++++ b/src/nodes/Alias.ts
+@@ -89,7 +89,7 @@ export class Alias implements NodeBase {
+   }
+ 
+   /** A plain JavaScript representation of the resolved value of this alias. */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): any {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): any {
+     if (!doc?.schema) throw new TypeError('A document argument is required')
+     ctx ??= new ToJSContext()
+ 
+diff --git a/src/nodes/Pair.ts b/src/nodes/Pair.ts
+index 16723c63695a35a3b661be4a202b4f466c6c90a9..13b20d6ddec66c047ca7e83306cd76d13cef1c8e 100644
+--- a/src/nodes/Pair.ts
++++ b/src/nodes/Pair.ts
+@@ -33,7 +33,7 @@ export class Pair<
+   }
+ 
+   toJS(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx: ToJSContext
+   ): ReturnType<typeof addPairToJSMap> {
+     const pair = ctx.mapAsMap ? new Map() : {}
+diff --git a/src/nodes/Scalar.ts b/src/nodes/Scalar.ts
+index 23aff31ca1dea00f7d0f2a8f180a5b9c1113c5cd..016b289170a928eb82e59803f96f07768354f840 100644
+--- a/src/nodes/Scalar.ts
++++ b/src/nodes/Scalar.ts
+@@ -73,7 +73,7 @@ export class Scalar<T = unknown> implements NodeBase {
+    * Used for YAML 1.1 !!merge << handling.
+    */
+   declare addToJSMap?: (
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx: ToJSContext | undefined,
+     map: MapLike,
+     value: unknown,
+diff --git a/src/nodes/YAMLMap.ts b/src/nodes/YAMLMap.ts
+index dbd35da286b87ba8ca5f55345754ce15f8b17a06..b646909bef78ce52fcc91330887b26dad78d6e01 100644
+--- a/src/nodes/YAMLMap.ts
++++ b/src/nodes/YAMLMap.ts
+@@ -219,13 +219,13 @@ export class YAMLMap<
+    * @returns Instance of Type, Map, or Object
+    */
+   toJS<T extends MapLike = Map<any, any>>(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx: ToJSContext | undefined,
+     Type: { new (): T }
+   ): T
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): any
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): any
+   toJS<T extends MapLike>(
+-    doc: Document<DocValue, boolean>,
++    doc: Document<DocValue>,
+     ctx?: ToJSContext,
+     Type?: { new (): T }
+   ) {
+diff --git a/src/nodes/YAMLSeq.ts b/src/nodes/YAMLSeq.ts
+index ae5bf86aa52cf7bd8bf2e8f36b0f806132eb4744..c39512414f87031e3b6fbfabe172d15e58b324e6 100644
+--- a/src/nodes/YAMLSeq.ts
++++ b/src/nodes/YAMLSeq.ts
+@@ -182,7 +182,7 @@ export class YAMLSeq<
+   }
+ 
+   /** A plain JavaScript representation of this node. */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): any[] {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): any[] {
+     ctx ??= new ToJSContext()
+     if (this.anchor) {
+       const res: unknown[] = []
+diff --git a/src/nodes/YAMLSet.ts b/src/nodes/YAMLSet.ts
+index 56faae12a939d63facc245692838aabca5a2b648..b92b49adb571b8b9c73c48e73dc614326869fe1d 100644
+--- a/src/nodes/YAMLSet.ts
++++ b/src/nodes/YAMLSet.ts
+@@ -136,7 +136,7 @@ export class YAMLSet<
+   }
+ 
+   /** A plain JavaScript representation of this set. */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): Set<any> {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): Set<any> {
+     ctx ??= new ToJSContext()
+     const set = new Set()
+     if (this.anchor) ctx.setAnchor(this, set)
+diff --git a/src/nodes/addPairToJSMap.ts b/src/nodes/addPairToJSMap.ts
+index 0546e92fb2e818bf978375e493905ab1e5d65d6f..af80f8a4e32b6558975f2c2c9ec33ddc5be9ebe4 100644
+--- a/src/nodes/addPairToJSMap.ts
++++ b/src/nodes/addPairToJSMap.ts
+@@ -8,7 +8,7 @@ import type { Node } from './types.ts'
+ import type { MapLike } from './YAMLMap.ts'
+ 
+ export function addPairToJSMap(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   map: MapLike,
+   { key, value }: Pair,
+@@ -45,7 +45,7 @@ export function addPairToJSMap(
+ }
+ 
+ function stringifyKey(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   key: Node,
+   jsKey: unknown
+diff --git a/src/nodes/types.ts b/src/nodes/types.ts
+index a0f60c7072d6e5b513b346b910f4e2b202837141..b4915b30352249e2b1caf2149358456d7a529d77 100644
+--- a/src/nodes/types.ts
++++ b/src/nodes/types.ts
+@@ -65,7 +65,7 @@ export interface NodeBase {
+   clone(schema?: Schema): this
+ 
+   /** A plain JavaScript representation of this node. */
+-  toJS(doc: Document<DocValue, boolean>, opt?: ToJSContext): any
++  toJS(doc: Document<DocValue>, opt?: ToJSContext): any
+ 
+   toString(
+     ctx?: StringifyContext,
+diff --git a/src/public-api.ts b/src/public-api.ts
+index b22f2ee5c5b9906455afb8bfb761e716b01b2b4b..81eccd5b4465a19cdb3c0a176ad2da0c87a4a1df 100644
+--- a/src/public-api.ts
++++ b/src/public-api.ts
+@@ -36,13 +36,10 @@ function parseOptions(options: ParseOptions) {
+  *   EmptyStream and contain additional stream information. In
+  *   TypeScript, you should use `'empty' in docs` as a type guard for it.
+  */
+-export function parseAllDocuments<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+->(
++export function parseAllDocuments<Value extends DocValue = DocValue>(
+   source: string,
+   options: ParseOptions & DocumentOptions & SchemaOptions = {}
+-): Document.Parsed<Value, Strict>[] | EmptyStream {
++): Document.Parsed<Value>[] | EmptyStream {
+   const { lineCounter, prettyErrors } = parseOptions(options)
+   const parser = new Parser(lineCounter?.addNewLine)
+   const composer = new Composer(options)
+@@ -54,7 +51,7 @@ export function parseAllDocuments<
+       doc.warnings.forEach(prettifyError(source, lineCounter))
+     }
+ 
+-  type DocType = Document.Parsed<Value, Strict>
++  type DocType = Document.Parsed<Value>
+   if (docs.length > 0) return docs as DocType[]
+   return Object.assign<
+     DocType[],
+@@ -64,18 +61,15 @@ export function parseAllDocuments<
+ }
+ 
+ /** Parse an input string into a single YAML.Document */
+-export function parseDocument<
+-  Value extends DocValue = DocValue,
+-  Strict extends boolean = true
+->(
++export function parseDocument<Value extends DocValue = DocValue>(
+   source: string,
+   options: ParseOptions & DocumentOptions & SchemaOptions = {}
+-): Document.Parsed<Value, Strict> {
++): Document.Parsed<Value> {
+   const { lineCounter, prettyErrors } = parseOptions(options)
+   const parser = new Parser(lineCounter?.addNewLine)
+   const composer = new Composer(options)
+ 
+-  type DocType = Document.Parsed<Value, Strict>
++  type DocType = Document.Parsed<Value>
+   // `doc` is always set by compose.end(true) at the very latest
+   let doc: DocType = null as any
+   for (const _doc of composer.compose(
+diff --git a/src/schema/yaml-1.1/merge.ts b/src/schema/yaml-1.1/merge.ts
+index f8247eec59d1fcb6ab8488fa78720f864ddf0cab..7eaf6e909538596dcebb8400aab1bc52ae03f4ec 100644
+--- a/src/schema/yaml-1.1/merge.ts
++++ b/src/schema/yaml-1.1/merge.ts
+@@ -32,10 +32,7 @@ export const merge: ScalarTag & {
+   stringify: () => MERGE_KEY
+ }
+ 
+-export const isMergeKey = (
+-  doc: Document<DocValue, boolean>,
+-  key: unknown
+-): boolean =>
++export const isMergeKey = (doc: Document<DocValue>, key: unknown): boolean =>
+   (merge.identify(key) ||
+     (key instanceof Scalar &&
+       (!key.type || key.type === Scalar.PLAIN) &&
+@@ -43,7 +40,7 @@ export const isMergeKey = (
+   Boolean(doc.schema.tags.some(tag => tag.tag === merge.tag && tag.default))
+ 
+ export function addMergeToJSMap(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   map: MapLike,
+   value: unknown,
+@@ -58,7 +55,7 @@ export function addMergeToJSMap(
+ }
+ 
+ function mergeValue(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   map: MapLike,
+   value: unknown,
+@@ -90,7 +87,7 @@ function mergeValue(
+ }
+ 
+ function getMergeSource(
+-  doc: Document<DocValue, boolean>,
++  doc: Document<DocValue>,
+   ctx: ToJSContext,
+   value: unknown
+ ) {
+diff --git a/src/schema/yaml-1.1/omap.ts b/src/schema/yaml-1.1/omap.ts
+index e1318c921069bd8b371775acea76900dd3c9634f..ad7954c3fd44aff5267d453ee0121b4f6fba6e9d 100644
+--- a/src/schema/yaml-1.1/omap.ts
++++ b/src/schema/yaml-1.1/omap.ts
+@@ -48,7 +48,7 @@ export class YAMLOMap<
+    * The returned value actually has type `Map<unknown, unknown>`,
+    * but TypeScript won't allow widening the signature of a child method.
+    */
+-  toJS(doc: Document<DocValue, boolean>, ctx?: ToJSContext): never[] {
++  toJS(doc: Document<DocValue>, ctx?: ToJSContext): never[] {
+     if (!ctx) return super.toJS(doc) as never[]
+     const map = new Map()
+     if (this.anchor) {
+diff --git a/src/stringify/stringifyDocument.ts b/src/stringify/stringifyDocument.ts
+index d4ab8b332ed81c1392029353a730239399c3144e..66eeb0e0e85588146dad7c9f5daf90469903d4e1 100644
+--- a/src/stringify/stringifyDocument.ts
++++ b/src/stringify/stringifyDocument.ts
+@@ -8,7 +8,7 @@ import {
+ import { indentComment, lineComment } from './stringifyComment.ts'
+ 
+ export function stringifyDocument(
+-  doc: Readonly<Document<DocValue, boolean>>,
++  doc: Document<DocValue>,
+   options: ToStringOptions
+ ): string {
+   const lines: string[] = []

@@ -1,0 +1,11 @@
+
+ RUN  v2.1.2 /app
+
+ ✓ src/serialize.spec.ts  (38 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Start at  00:31:58
+   Duration  529ms (transform 234ms, setup 0ms, collect 246ms, tests 6ms, environment 0ms, prepare 116ms)
+
+JSON report written to /out/report

@@ -1,0 +1,13 @@
+
+ RUN  v4.1.10 /app
+
+ ✓ test/programmatic/package-json.spec.ts (8 tests) 10ms
+ ✓ test/programmatic/catalog.spec.ts (41 tests) 970ms
+     ✓ package found in catalog → updates package.json, returns pnpm install  306ms
+
+ Test Files  2 passed (2)
+      Tests  49 passed (49)
+   Start at  00:27:03
+   Duration  1.20s (transform 367ms, setup 0ms, import 197ms, tests 980ms, environment 0ms)
+
+JSON report written to /out/report

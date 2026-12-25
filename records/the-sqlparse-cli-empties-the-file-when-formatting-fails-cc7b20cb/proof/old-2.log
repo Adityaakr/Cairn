@@ -1,0 +1,119 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.0.3, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.14.2
+collected 25 items
+
+tests/test_cli.py .......................FF                              [100%]
+
+=================================== FAILURES ===================================
+_________________ test_cli_inplace_keeps_file_on_format_error __________________
+
+tmpdir = local('/tmp/pytest-of-adityakrx/pytest-0/test_cli_inplace_keeps_file_on0')
+capsys = <_pytest.capture.CaptureFixture object at 0x10b556db0>
+
+    def test_cli_inplace_keeps_file_on_format_error(tmpdir, capsys):
+        test_file = tmpdir.join("test.sql")
+        test_file.write(TOO_MANY_TOKENS_SQL)
+    
+>       result = sqlparse.cli.main([str(test_file), '--in-place', '--reindent'])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sqlparse/cli.py:241: in main
+    result = _process_file(filename, args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/cli.py:219: in _process_file
+    s = sqlparse.format(data, **formatter_opts)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/__init__.py:60: in format
+    return "".join(stack.run(sql, encoding))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/filter_stack.py:41: in run
+    stmt = grouping.group(stmt)
+           ^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/grouping.py:478: in group
+    func(stmt)
+sqlparse/engine/grouping.py:81: in group_brackets
+    _group_matching(tlist, sql.SquareBrackets)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tlist = <Statement 'select...' at 0x10B734150>
+cls = <class 'sqlparse.sql.SquareBrackets'>, depth = 0
+
+    def _group_matching(tlist, cls, depth=0):
+        """Groups Tokens that have beginning and end."""
+        if MAX_GROUPING_DEPTH is not None and depth > MAX_GROUPING_DEPTH:
+            raise SQLParseError(
+                f"Maximum grouping depth exceeded ({MAX_GROUPING_DEPTH})."
+            )
+    
+        # Limit the number of tokens to prevent DoS attacks
+        if MAX_GROUPING_TOKENS is not None \
+           and len(tlist.tokens) > MAX_GROUPING_TOKENS:
+>           raise SQLParseError(
+                f"Maximum number of tokens exceeded ({MAX_GROUPING_TOKENS})."
+            )
+E           sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).
+
+sqlparse/engine/grouping.py:41: SQLParseError
+_________________ test_cli_outfile_keeps_file_on_format_error __________________
+
+tmpdir = local('/tmp/pytest-of-adityakrx/pytest-0/test_cli_outfile_keeps_file_on0')
+capsys = <_pytest.capture.CaptureFixture object at 0x10b5361b0>
+
+    def test_cli_outfile_keeps_file_on_format_error(tmpdir, capsys):
+        in_file = tmpdir.join("in.sql")
+        in_file.write(TOO_MANY_TOKENS_SQL)
+        out_file = tmpdir.join("out.sql")
+        out_file.write("select 1")
+    
+>       result = sqlparse.cli.main([str(in_file), '-o', str(out_file), '--reindent'])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cli.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+sqlparse/cli.py:241: in main
+    result = _process_file(filename, args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/cli.py:219: in _process_file
+    s = sqlparse.format(data, **formatter_opts)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/__init__.py:60: in format
+    return "".join(stack.run(sql, encoding))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/filter_stack.py:41: in run
+    stmt = grouping.group(stmt)
+           ^^^^^^^^^^^^^^^^^^^^
+sqlparse/engine/grouping.py:478: in group
+    func(stmt)
+sqlparse/engine/grouping.py:81: in group_brackets
+    _group_matching(tlist, sql.SquareBrackets)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tlist = <Statement 'select...' at 0x10B7464D0>
+cls = <class 'sqlparse.sql.SquareBrackets'>, depth = 0
+
+    def _group_matching(tlist, cls, depth=0):
+        """Groups Tokens that have beginning and end."""
+        if MAX_GROUPING_DEPTH is not None and depth > MAX_GROUPING_DEPTH:
+            raise SQLParseError(
+                f"Maximum grouping depth exceeded ({MAX_GROUPING_DEPTH})."
+            )
+    
+        # Limit the number of tokens to prevent DoS attacks
+        if MAX_GROUPING_TOKENS is not None \
+           and len(tlist.tokens) > MAX_GROUPING_TOKENS:
+>           raise SQLParseError(
+                f"Maximum number of tokens exceeded ({MAX_GROUPING_TOKENS})."
+            )
+E           sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).
+
+sqlparse/engine/grouping.py:41: SQLParseError
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/test_cli.py::test_cli_inplace_keeps_file_on_format_error - sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).
+FAILED tests/test_cli.py::test_cli_outfile_keeps_file_on_format_error - sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).
+========================= 2 failed, 23 passed in 0.66s =========================

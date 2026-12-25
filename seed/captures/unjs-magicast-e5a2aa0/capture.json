@@ -8,7 +8,8 @@
   },
   "licence": "MIT",
   "environment": {
-    "language": "typescript"
+    "language": "typescript",
+    "install": "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts"
   },
   "check": {
     "command": "npx vitest run test/object.test.ts",

@@ -1,0 +1,11 @@
+PASS tests/variadic-pattern-reuse.test.ts
+  reusing array patterns after spreading
+    ✓ keeps an existing nested tuple pattern unchanged (1 ms)
+    ✓ allows the same array pattern in fixed and variadic positions
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        1.36 s
+Ran all test suites matching tests/variadic-pattern-reuse.test.ts.
+Test results written to: ../out/report

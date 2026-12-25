@@ -1,0 +1,8 @@
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /app
+  100 files checked.
+  testMatch: **/__tests__/**/*.?([mc])[jt]s?(x), **/?(*.)+(spec|test).?([mc])[jt]s?(x) - 50 matches
+  testPathIgnorePatterns: /node_modules/ - 100 matches
+  testRegex:  - 0 matches
+Pattern: tests/variadic-pattern-reuse.test.ts - 0 matches

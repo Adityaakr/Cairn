@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.0.3, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.14.2
+collected 94 items
+
+tests/test_regressions.py .............................................. [ 48%]
+................................X...............                         [100%]
+
+- generated xml file: /out/report -
+======================== 93 passed, 1 xpassed in 0.76s =========================

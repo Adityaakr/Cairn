@@ -1,0 +1,46 @@
+PASS tests/record.test.ts (6.7 s)
+  ✓ still selects numeric record keys when the string form does not match (1 ms)
+  ✓ selects a single key per entry with a string-or-number key pattern
+  P.record
+    ✓ should match any object when called with P.unknown (2 ms)
+    ✓ should match empty objects
+    ✓ should match Record<string, number> patterns
+    ✓ should not match objects with incorrect key types
+    ✓ should not match objects with incorrect value types
+    ✓ should work with complex value patterns
+    ✓ should support basic selection patterns
+    ✓ should not match null
+    ✓ should not match arrays (1 ms)
+    ✓ should not match primitives
+    ✓ should not match objects with incorrect value types
+    ✓ should work with P.record().optional()
+    ✓ should work with numeric keys (1 ms)
+    ✓ should throw error when given only one argument
+    ✓ should work with chaining methods
+    ✓ should handle complex nested patterns
+    ✓ should support symbol keys
+    ✓ should be chainable
+    numeric keys
+      ✓ should match numeric keys (1 ms)
+      ✓ should match with number literals
+      ✓ should match with unions of number literals
+      ✓ P.string should also match numeric keys
+    select
+      ✓ should select all keys as an array when select is used in the key position
+      ✓ should select all values as an array when select is used in the value position
+      ✓ should select arrays when select() is nested inside the record value pattern
+    type inference
+      ✓ shouldn't accept key patterns that aren't PropertyKey (1 ms)
+      ✓ should infer the correct type (1 ms)
+      ✓ shouldn't allow incorrect value types
+      ✓ shouldn't allow incorrect key types
+      ✓ should exclude the correct types for exhaustive checking
+  record key coercion
+    ✓ selects the original key once when a pattern accepts strings and numbers (31 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       33 passed, 33 total
+Snapshots:   0 total
+Time:        7.147 s
+Ran all test suites matching tests/record.test.ts.
+Test results written to: ../out/report

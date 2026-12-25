@@ -1,0 +1,35 @@
+diff --git a/src/parse.ts b/src/parse.ts
+index 9a373c4b56446c8e793840d8e5505e3b1f292e47..3ab0f62dab45b8c55ae0b25e325b3d6c0f4309e5 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -127,15 +127,21 @@ export function parse(
+       } else if (t === "Z" || t === "ZZ") {
+         offset = validOffset(part.value, t)
+       } else {
+-        const values = range(t as FormatToken, locale, genitive)
+-        const index = values.indexOf(part.value)
+-        if (index !== -1) {
+-          switch (t) {
+-            case "MMM":
+-            case "MMMM":
+-              parsed.set("MM", index + 1)
+-              break
+-          }
++        // format() can write either the standalone or the in-context month
++        // name (ru "январь" / "января"), so accept both.
++        const value = normalizeLiteral(part.value)
++        const find = (g: boolean) =>
++          range(t as FormatToken, locale, g).findIndex(
++            (name) => normalizeLiteral(name) === value
++          )
++        let index = find(genitive)
++        if (index === -1) index = find(!genitive)
++        switch (t) {
++          case "MMM":
++          case "MMMM":
++            if (index === -1) return invalid()
++            parsed.set("MM", index + 1)
++            break
+         }
+       }
+     }

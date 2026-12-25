@@ -1,0 +1,254 @@
+
+ RUN  v4.1.10 /app
+
+ ❯ test/programmatic/package-json.spec.ts (8 tests | 3 failed) 15ms
+     ✓ sorts new entries alphabetically in dependencies 7ms
+     ✓ inserts new entries in sorted order among existing entries 1ms
+     ✓ does not alter other top-level fields 0ms
+     × ignores line breaks on CRLF files and leading blank lines 2ms
+     ✓ falls back to two spaces for single-line JSON 0ms
+     × does not insert extra blank lines and preserves CRLF line endings 1ms
+     × preserves 4-space and tab indentation on CRLF files without blank lines 1ms
+     ✓ keeps LF line endings on LF files 1ms
+ ❯ test/programmatic/catalog.spec.ts (41 tests | 2 failed) 216ms
+     ✓ package found in catalog → updates package.json, returns pnpm install 122ms
+     ✓ multiple packages in different catalogs 8ms
+     ✓ -D flag → writes to devDependencies 2ms
+     ✓ unknown package in programmatic mode → skips catalog 3ms
+     ✓ mixed known/unknown packages in programmatic mode 3ms
+     ✓ package found → uses catalog: ref (no name) 2ms
+     ✓ new package → adds to default catalog without prompt 3ms
+     × preserves CRLF line endings and indentation in package.json, #376 4ms
+     ✓ returns undefined for non-pnpm agent 2ms
+     ✓ returns undefined when no packages in args (bare install) 2ms
+     ✓ returns undefined when only flags 1ms
+     ✓ returns undefined when catalog config disabled 2ms
+     ✓ finds closest package.json from subdirectory 3ms
+     ✓ -w flag targets workspace root package.json 4ms
+     ✓ package found in catalog → updates package.json, returns bun install 2ms
+     ✓ -D flag → writes to devDependencies 1ms
+     ✓ unknown package in programmatic mode → skips catalog 1ms
+     ✓ mixed known/unknown packages with -D → normalizes to bun's -d flag 1ms
+     ✓ package found → uses catalog: ref (no name) 1ms
+     ✓ new package → adds to default catalog without prompt 1ms
+     × preserves CRLF line endings and indentation when updating bun catalog in package.json 6ms
+     ✓ detects and writes catalogs defined at the top level of package.json 1ms
+     ✓ returns undefined when catalog config disabled 1ms
+     ✓ finds closest package.json from subdirectory 2ms
+     ✓ -w flag targets workspace root package.json 2ms
+     ✓ reuses cataloged package, installs new one normally 2ms
+     ✓ new package with only a default catalog → not added to the catalog 1ms
+     ✓ respects -D for cataloged packages while skipping new ones 2ms
+     ✓ bun: new package is not added to the default catalog 1ms
+     ✓ preserves version specifier for skipped packages 3ms
+     ✓ splits `name@version` and catalogs the bare name, #358 2ms
+     ✓ keeps a range the user typed instead of resolving the latest version 2ms
+     ✓ splits scoped packages on the second `@` 3ms
+     ✓ resolves a dist-tag through the full specifier 3ms
+     ✓ matches an existing catalog entry by name, ignoring the requested version 2ms
+     ✓ hands the untouched specifier back to the agent when skipped 2ms
+     ✓ catalogs the bare name for bun too 1ms
+     ✓ splits `name@version` and writes to .yarnrc.yml, #358 2ms
+     ✓ honours npm/pnpm save-prefix 2ms
+     ✓ honours npm/pnpm save-exact 2ms
+     ✓ honours yarn defaultSemverRangePrefix 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - default catalog only > preserves CRLF line endings and indentation in package.json, #376
+AssertionError: expected '{\n\n  "name": "test-workspace-defaul…' not to match /\r\n\r\n|\n\n/
+
+- Expected:
+/\r\n\r\n|\n\n/
+
++ Received:
+"{
+
+  \"name\": \"test-workspace-default\",
+
+  \"private\": true,
+
+  \"dependencies\": {},
+
+  \"devDependencies\": {
+
+  
+  \"react\": \"catalog:\"
+
+  }
+}
+"
+
+ ❯ test/programmatic/catalog.spec.ts:169:25
+    167|     expect(result).toBeDefined()
+    168|     const updated = fs.readFileSync(pkgPath, 'utf-8')
+    169|     expect(updated).not.toMatch(/\r\n\r\n|\n\n/)
+       |                         ^
+    170|     expect(updated).toContain('\r\n')
+    171|     expect(updated).not.toMatch(/(?<!\r)\n/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/programmatic/catalog.spec.ts > catalog handler - bun default catalog only > preserves CRLF line endings and indentation when updating bun catalog in package.json
+AssertionError: expected '{\n\n  "name": "test-workspace-defaul…' not to match /\r\n\r\n|\n\n/
+
+- Expected:
+/\r\n\r\n|\n\n/
+
++ Received:
+"{
+
+  \"name\": \"test-workspace-default\",
+
+  \"private\": true,
+
+  \"workspaces\": {
+
+  
+  \"packages\": [
+
+  
+  
+  \"packages/*\"
+
+  
+  ],
+
+  
+  \"catalog\": {
+
+  
+  
+  \"express\": \"^4.21.0\",
+
+  
+  
+  \"react\": \"^18.3.0\",
+
+  
+  
+  \"lodash\": \"^1.0.0\"
+
+  
+  }
+
+  },
+
+  \"dependencies\": {
+
+  
+  \"lodash\": \"catalog:\"
+
+  }
+}
+"
+
+ ❯ test/programmatic/catalog.spec.ts:345:25
+    343|     expect(result).toBeDefined()
+    344|     const updated = fs.readFileSync(pkgPath, 'utf-8')
+    345|     expect(updated).not.toMatch(/\r\n\r\n|\n\n/)
+       |                         ^
+    346|     expect(updated).toContain('\r\n')
+    347|     expect(updated).not.toMatch(/(?<!\r)\n/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/programmatic/package-json.spec.ts > detectIndent > ignores line breaks on CRLF files and leading blank lines
+AssertionError: expected '\n  ' to be '  ' // Object.is equality
+
+- Expected
++ Received
+
++
+    
+
+ ❯ test/programmatic/package-json.spec.ts:73:60
+     71| describe('detectIndent', () => {
+     72|   it('ignores line breaks on CRLF files and leading blank lines', () =…
+     73|     expect(detectIndent('{\r\n  "name": "test"\r\n}\r\n')).toBe('  ')
+       |                                                            ^
+     74|     expect(detectIndent('{\r\n    "name": "test"\r\n}\r\n')).toBe('   …
+     75|     expect(detectIndent('{\r\n\t"name": "test"\r\n}\r\n')).toBe('\t')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/programmatic/package-json.spec.ts > updatePackageJsonCatalogRefs - formatting preservation > does not insert extra blank lines and preserves CRLF line endings
+AssertionError: expected '{\n\n  "name": "test",\n\n  "version"…' to be '{\r\n  "name": "test",\r\n  "version"…' // Object.is equality
+
+- Expected
++ Received
+
+- {
++ {
++
+-   "name": "test",
++   "name": "test",
++
+-   "version": "1.0.0",
++   "version": "1.0.0",
++
+-   "devDependencies": {
++   "devDependencies": {
++
+-     "is-number": "catalog:"
++   
++   "is-number": "catalog:"
++
+-   }
++   }
+- }
++ }
+
+
+ ❯ test/programmatic/package-json.spec.ts:103:21
+    101|
+    102|     const updated = fs.readFileSync(filePath, 'utf-8')
+    103|     expect(updated).toBe([
+       |                     ^
+    104|       '{',
+    105|       '  "name": "test",',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/programmatic/package-json.spec.ts > updatePackageJsonCatalogRefs - formatting preservation > preserves 4-space and tab indentation on CRLF files without blank lines
+AssertionError: expected '{\n\n    "name": "test",\n\n    "devD…' to be '{\r\n    "name": "test",\r\n    "devD…' // Object.is equality
+
+- Expected
++ Received
+
+- {
++ {
++
+-     "name": "test",
++     "name": "test",
++
+-     "devDependencies": {
++     "devDependencies": {
++
+-         "is-number": "catalog:"
++     
++     "is-number": "catalog:"
++
+-     }
++     }
+- }
++ }
+
+
+ ❯ test/programmatic/package-json.spec.ts:132:23
+    130|
+    131|       const updated = fs.readFileSync(filePath, 'utf-8')
+    132|       expect(updated).toBe([
+       |                       ^
+    133|         '{',
+    134|         `${indent}"name": "test",`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 44 passed (49)
+   Start at  00:26:48
+   Duration  442ms (transform 193ms, setup 0ms, import 161ms, tests 231ms, environment 0ms)
+
+JSON report written to /out/report

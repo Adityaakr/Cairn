@@ -1,0 +1,147 @@
+{
+  "format": "cairn.record/1",
+  "id": "formatting-malformed-sql-such-as-as-crashes-sqlparse-f48792e2",
+  "title": "Formatting malformed SQL such as ( as ) crashes sqlparse",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "60cdc649726bf1bc4f1b336050560b336da715ec"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_regressions.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_regressions.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_regressions.py:529:\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsqlparse/__init__.py:60: in format\n    return \"\".join(stack.run(sql, encoding))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlparse/engine/filter_stack.py:44: in run\n    filter_.process(stmt)\nsqlparse/filters/aligned_indent.py:135: in process\n    self._process(stmt)\nsqlparse/filters/aligned_indent.py:132: in _process\n    func(tlist)\nsqlparse/filters/aligned_indent.py:47: in _process_statement\n    self._process(sql.TokenList(tlist.tokens))\nsqlparse/filters/aligned_indent.py:132: in _process\n    func(tlist)\nsqlparse/filters/aligned_indent.py:127: in _process_default\n    self._process(sgroup)\nsqlparse/filters/aligned_indent.py:132: in _process\n    func(tlist)\nsqlparse/filters/aligned_indent.py:84: in _process_case\n    tlist.insert_before(stmt, self.nl(offset_ - len(str(stmt))))\nsqlparse/sql.py:348: in insert_before\n    where = self.token_index(where)\n            ^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <Case 'case w...' at 0x10B41A650>, token = None, start = 0\n\n    def token_index(self, token, start=0):\n        \"\"\"Return list index of token.\"\"\"\n        start = start if isinstance(start, int) else self.token_index(start)\n>       return start + self.tokens[start:].index(token)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ValueError: None is not in list\n\nsqlparse/sql.py:313: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[( as )-options0] - IndexError: list index out of range\nFAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[( as )-options1] - IndexError: list index out of range\nFAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[( :: )-options2] - IndexError: list index out of range\nFAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[case , end-options3] - ValueError: None is not in list\nFAILED tests/test_regressions.py::test_format_malformed_input_does_not_crash[case when a then begin b end else c end-options4] - ValueError: None is not in list\n=================== 5 failed, 93 passed, 1 xpassed in 0.37s ====================",
+  "change": {
+    "files": 4,
+    "additions": 38,
+    "deletions": 4,
+    "paths": [
+      "CHANGELOG",
+      "sqlparse/engine/grouping.py",
+      "sqlparse/filters/aligned_indent.py",
+      "sqlparse/filters/others.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:26:32.335Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1495,
+        "tests": {
+          "total": 99,
+          "passed": 99,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1183,
+        "tests": {
+          "total": 99,
+          "passed": 94,
+          "failed": 5,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3498,
+        "tests": {
+          "total": 94,
+          "passed": 94,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1178,
+        "tests": {
+          "total": 99,
+          "passed": 94,
+          "failed": 5,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1126,
+        "tests": {
+          "total": 99,
+          "passed": 99,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/andialbrecht/sqlparse/commit/3512a9d86912720ae67181ad2e9fd9cc28a73408",
+    "harness": null
+  },
+  "tags": [
+    "sqlparse",
+    "parser"
+  ],
+  "created_at": "2026-12-25T00:19:04.037Z",
+  "window_until": null
+}

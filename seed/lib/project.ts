@@ -4,6 +4,14 @@ import { run, type RunResult } from "./sandbox.ts";
 
 export interface SideRun { exitCode: number; ms: number; passed: string[]; failed: string[] }
 
+/** pnpm 12 cannot open its store lock inside the sandbox. Version 11 reads the same lockfile. */
+export const PNPM_11 = "pnpm_config_pm_on_fail=ignore npx -y pnpm@11.26.0 install --frozen-lockfile --ignore-scripts";
+
+/** The install a capture must ask for because the repo pins pnpm 12, or null. */
+export function installOverride(manifest: string): string | null {
+  return Number(/"packageManager":\s*"pnpm@(\d+)/.exec(manifest)?.[1] ?? 0) >= 12 ? PNPM_11 : null;
+}
+
 export class Skip extends Error {}
 
 const tools = new Map<string, Promise<string>>();

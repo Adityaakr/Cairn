@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/updating-a-crlf-package-json-changes-its-line-endings-and-in-0b9b2f50"
+description = "Updating a CRLF package.json changes its line endings and indentation"
+keywords = [ "typescript", "test", "ni", "windows", "package-json" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "updating-a-crlf-package-json-changes-its-line-endings-and-in-0b9b2f50"
+status = "verified"
+repo = "https://github.com/antfu-collective/ni"
+commit = "ee46157cc544be2460a20339c546cb69c9e08a24"
+licence = "MIT"
+check = "npx vitest run test/programmatic/catalog.spec.ts test/programmatic/package-json.spec.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

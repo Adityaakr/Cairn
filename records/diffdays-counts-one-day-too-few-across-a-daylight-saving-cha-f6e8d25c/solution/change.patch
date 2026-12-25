@@ -1,0 +1,50 @@
+diff --git a/src/diffDays.ts b/src/diffDays.ts
+index 73669e5273dda305d9154bee740be2d88de5fdeb..4cebc34e7fac7dbdc39dcfc16425b0b54870ba61 100644
+--- a/src/diffDays.ts
++++ b/src/diffDays.ts
+@@ -1,4 +1,4 @@
+-import { diffMilliseconds } from "./diffMilliseconds"
++import { date } from "./date"
+ import type { DateInput, MaybeDateInput } from "./types"
+ import { diffRound, type DiffRoundingMethod } from "./diffRound"
+ 
+@@ -30,9 +30,9 @@ export function diffDays(
+   dateB?: MaybeDateInput,
+   roundingMethod?: DiffRoundingMethod
+ ): number {
+-  return diffRound(
+-    // @ts-ignore
+-    diffMilliseconds(dateA, dateB) / 86_400_000, // hour * 24
+-    roundingMethod
+-  )
++  const left = date(dateA)
++  const right = date(dateB)
++  // Count local days: a DST change makes one day 23 or 25 hours long.
++  const offset = (right.getTimezoneOffset() - left.getTimezoneOffset()) * 60_000
++  return diffRound((+left - +right + offset) / 86_400_000, roundingMethod) // hour * 24
+ }
+diff --git a/src/diffWeeks.ts b/src/diffWeeks.ts
+index bba06bef1b1922ab91a10c6c54d8619b5fffa28d..f85cab1eecd48c43a80ae15d23f47f7fa9d6f428 100644
+--- a/src/diffWeeks.ts
++++ b/src/diffWeeks.ts
+@@ -1,4 +1,4 @@
+-import { diffMilliseconds } from "./diffMilliseconds"
++import { date } from "./date"
+ import { DateInput, MaybeDateInput } from "./types"
+ import { diffRound, type DiffRoundingMethod } from "./diffRound"
+ 
+@@ -31,9 +31,9 @@ export function diffWeeks(
+   dateB?: MaybeDateInput,
+   roundingMethod?: DiffRoundingMethod
+ ): number {
+-  return diffRound(
+-    // @ts-ignore
+-    diffMilliseconds(dateA, dateB) / 604800000, // day * 7
+-    roundingMethod
+-  )
++  const left = date(dateA)
++  const right = date(dateB)
++  // Count local days: a DST change makes one day 23 or 25 hours long.
++  const offset = (right.getTimezoneOffset() - left.getTimezoneOffset()) * 60_000
++  return diffRound((+left - +right + offset) / 604800000, roundingMethod) // day * 7
+ }

@@ -17,5 +17,21 @@
   {"repo": "pydantic/pydantic-settings", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
   {"repo": "python-poetry/tomlkit", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
   {"repo": "Kludex/starlette", "licence": "BSD-3-Clause", "lockfile": "uv.lock", "checks": ["test"]},
-  {"repo": "fastapi/typer", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]}
+  {"repo": "fastapi/typer", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "antfu/utils", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "vercel/ms", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "blakeembrey/change-case", "licence": "MIT", "lockfile": "package-lock.json", "checks": ["test", "types"]},
+  {"repo": "pillarjs/path-to-regexp", "licence": "MIT", "lockfile": "package-lock.json", "checks": ["test", "types"]},
+  {"repo": "unjs/c12", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/unimport", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/mlly", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/pkg-types", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "unjs/confbox", "licence": "MIT", "lockfile": "pnpm-lock.yaml", "checks": ["test", "types"]},
+  {"repo": "pallets/itsdangerous", "licence": "BSD-3-Clause", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "pallets/jinja", "licence": "BSD-3-Clause", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "pallets/flask", "licence": "BSD-3-Clause", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "hynek/structlog", "licence": "Apache-2.0", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "python-jsonschema/jsonschema", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "python-jsonschema/referencing", "licence": "MIT", "lockfile": "uv.lock", "checks": ["test"]},
+  {"repo": "lepture/mistune", "licence": "BSD-3-Clause", "lockfile": "uv.lock", "checks": ["test"]}
 ]

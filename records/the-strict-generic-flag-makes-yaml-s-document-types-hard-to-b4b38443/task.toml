@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/the-strict-generic-flag-makes-yaml-s-document-types-hard-to-b4b38443"
+description = "The Strict generic flag makes yaml's document types hard to use"
+keywords = [ "typescript", "test", "yaml", "typescript" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "the-strict-generic-flag-makes-yaml-s-document-types-hard-to-b4b38443"
+status = "rejected"
+repo = "https://github.com/eemeli/yaml"
+commit = "7d51eae6250bf0143ba6c9fb386c44de79f75e10"
+licence = "ISC"
+check = "npx vitest run tests/clone.ts tests/doc/YAML-1.2.spec.ts tests/node-to-js.ts"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

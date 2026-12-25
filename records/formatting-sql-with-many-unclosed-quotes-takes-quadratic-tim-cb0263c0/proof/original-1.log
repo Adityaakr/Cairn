@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.0.3, pluggy-1.6.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.14.2
+collected 11 items
+
+tests/test_dos_prevention.py .......                                     [ 63%]
+tests/test_utils.py ....                                                 [100%]
+
+- generated xml file: /out/report -
+============================== 11 passed in 0.68s ==============================

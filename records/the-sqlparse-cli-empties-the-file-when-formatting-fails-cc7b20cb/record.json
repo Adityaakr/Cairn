@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "the-sqlparse-cli-empties-the-file-when-formatting-fails-cc7b20cb",
+  "title": "The sqlparse CLI empties the file when formatting fails",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/andialbrecht/sqlparse",
+    "commit": "3512a9d86912720ae67181ad2e9fd9cc28a73408"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group dev",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/test_cli.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/test_cli.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_cli.py:232:\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsqlparse/cli.py:241: in main\n    result = _process_file(filename, args)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlparse/cli.py:219: in _process_file\n    s = sqlparse.format(data, **formatter_opts)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlparse/__init__.py:60: in format\n    return \"\".join(stack.run(sql, encoding))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlparse/engine/filter_stack.py:41: in run\n    stmt = grouping.group(stmt)\n           ^^^^^^^^^^^^^^^^^^^^\nsqlparse/engine/grouping.py:478: in group\n    func(stmt)\nsqlparse/engine/grouping.py:81: in group_brackets\n    _group_matching(tlist, sql.SquareBrackets)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\ntlist = <Statement 'select...' at 0x1070DA4D0>\ncls = <class 'sqlparse.sql.SquareBrackets'>, depth = 0\n\n    def _group_matching(tlist, cls, depth=0):\n        \"\"\"Groups Tokens that have beginning and end.\"\"\"\n        if MAX_GROUPING_DEPTH is not None and depth > MAX_GROUPING_DEPTH:\n            raise SQLParseError(\n                f\"Maximum grouping depth exceeded ({MAX_GROUPING_DEPTH}).\"\n            )\n\n        # Limit the number of tokens to prevent DoS attacks\n        if MAX_GROUPING_TOKENS is not None \\\n           and len(tlist.tokens) > MAX_GROUPING_TOKENS:\n>           raise SQLParseError(\n                f\"Maximum number of tokens exceeded ({MAX_GROUPING_TOKENS}).\"\n            )\nE           sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).\n\nsqlparse/engine/grouping.py:41: SQLParseError\n=========================== short test summary info ============================\nFAILED tests/test_cli.py::test_cli_inplace_keeps_file_on_format_error - sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).\nFAILED tests/test_cli.py::test_cli_outfile_keeps_file_on_format_error - sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).\n========================= 2 failed, 23 passed in 0.53s =========================",
+  "change": {
+    "files": 2,
+    "additions": 27,
+    "deletions": 23,
+    "paths": [
+      "CHANGELOG",
+      "sqlparse/cli.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:26:32.683Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2095,
+        "tests": {
+          "total": 25,
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1512,
+        "tests": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3223,
+        "tests": {
+          "total": 23,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1824,
+        "tests": {
+          "total": 25,
+          "passed": 23,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1355,
+        "tests": {
+          "total": 25,
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/andialbrecht/sqlparse/commit/20caed831605ec341ed670302f6b0f17685f156d",
+    "harness": null
+  },
+  "tags": [
+    "sqlparse",
+    "cli",
+    "data-loss"
+  ],
+  "created_at": "2026-12-25T00:17:22.235Z",
+  "window_until": null
+}

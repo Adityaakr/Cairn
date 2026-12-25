@@ -1,0 +1,132 @@
+{
+  "format": "cairn.record/1",
+  "id": "the-strict-generic-flag-makes-yaml-s-document-types-hard-to-b4b38443",
+  "title": "The Strict generic flag makes yaml's document types hard to use",
+  "status": "rejected",
+  "rejection": {
+    "code": "old_passes",
+    "message": "The final check already passes on the old code, so it does not show the problem.",
+    "details": []
+  },
+  "repo": {
+    "url": "https://github.com/eemeli/yaml",
+    "commit": "7d51eae6250bf0143ba6c9fb386c44de79f75e10"
+  },
+  "licence": "ISC",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "npm",
+    "workdir": ".",
+    "lockfile": "package-lock.json",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run tests/clone.ts tests/doc/YAML-1.2.spec.ts tests/node-to-js.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/clone.ts",
+      "tests/doc/YAML-1.2.spec.ts",
+      "tests/doc/anchors.ts",
+      "tests/doc/comments.ts",
+      "tests/doc/createNode.ts",
+      "tests/doc/foldFlowLines.ts",
+      "tests/doc/parse.ts",
+      "tests/doc/stringify.ts",
+      "tests/doc/types.ts",
+      "tests/node-to-js.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": null,
+  "change": {
+    "files": 18,
+    "additions": 75,
+    "deletions": 76,
+    "paths": [
+      "bin.js",
+      "src/compose/compose-doc.ts",
+      "src/compose/composer.ts",
+      "src/doc/Document.ts",
+      "src/doc/NodeCreator.ts",
+      "src/doc/anchors.ts",
+      "src/nodes/Alias.ts",
+      "src/nodes/Pair.ts",
+      "src/nodes/Scalar.ts",
+      "src/nodes/YAMLMap.ts",
+      "src/nodes/YAMLSeq.ts",
+      "src/nodes/YAMLSet.ts",
+      "src/nodes/addPairToJSMap.ts",
+      "src/nodes/types.ts",
+      "src/public-api.ts",
+      "src/schema/yaml-1.1/merge.ts",
+      "src/schema/yaml-1.1/omap.ts",
+      "src/stringify/stringifyDocument.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:27:16.127Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2350,
+        "tests": {
+          "total": 130,
+          "passed": 130,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 3481,
+        "tests": {
+          "total": 130,
+          "passed": 130,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/eemeli/yaml/commit/a8b17dadbb1ea0e352c059918d997ae776e09f61",
+    "harness": null
+  },
+  "tags": [
+    "yaml",
+    "typescript"
+  ],
+  "created_at": "2026-12-25T00:17:23.029Z",
+  "window_until": null
+}

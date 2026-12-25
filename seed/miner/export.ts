@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { captureSchema, type CaptureInput } from "@cairn/format";
+import { installOverride } from "../lib/project.ts";
 
 interface Title { title: string; problem: string; licence: string; tags: string[] }
 interface Result {
@@ -12,9 +13,14 @@ interface Result {
   outcome: string; kind?: "types"; command?: string[]; install?: string[]; runtime?: string;
 }
 
-const EMAIL = /[\w.%+-]+@(?!pytest\.|example\.)[\w-]+(\.[\w-]+)*\.[a-z]{2,}/;
+const EMAIL = /[A-Za-z0-9][\w.%+-]*@(?!example\.)[\w-]+(\.[\w-]+)*\.[a-z]{2,}/;
 const [results, clones, out] = process.argv.slice(2) as [string, string, string];
 if (!results || !clones || !out) throw new Error("usage: export.ts <out.jsonl> <clones> <captures>");
+function manifest(r: Result): string {
+  if (r.runtime!.startsWith("python")) return "";
+  return execFileSync("git", ["-C", join(clones, r.repo.replace("/", "_")), "show", `${r.parent}:package.json`], { encoding: "utf8" });
+}
+
 const titles: Record<string, Title> = JSON.parse(readFileSync(new URL("./titles.json", import.meta.url), "utf8"));
 
 for (const line of readFileSync(results, "utf8").split("\n").filter(Boolean)) {
@@ -34,6 +40,7 @@ for (const line of readFileSync(results, "utf8").split("\n").filter(Boolean)) {
     environment: {
       language: python ? "python" : "typescript",
       // Test dependencies only. The dev group would bring in linters the check never runs.
+      install: installOverride(manifest(r)),
       ...(python ? { runtime: { name: "python" as const, version: "3.12" }, install: r.install!.join(" ").replace(" --python 3.12", "") } : {}),
     },
     check: { command: command.join(" "), kind: r.kind ?? "test" },

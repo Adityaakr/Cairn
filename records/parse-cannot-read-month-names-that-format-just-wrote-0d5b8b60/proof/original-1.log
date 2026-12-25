@@ -1,0 +1,11 @@
+
+ RUN  v4.1.12 /app
+
+ ✓ src/__tests__/parse.spec.ts (40 tests) 152ms
+
+ Test Files  1 passed (1)
+      Tests  40 passed (40)
+   Start at  00:29:35
+   Duration  736ms (transform 387ms, setup 0ms, import 425ms, tests 152ms, environment 0ms)
+
+JSON report written to /out/report

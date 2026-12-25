@@ -1,0 +1,139 @@
+{
+  "format": "cairn.record/1",
+  "id": "spreading-a-p-array-pattern-changes-the-original-pattern-1a4fc188",
+  "title": "Spreading a P.array pattern changes the original pattern",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/gvergnaud/ts-pattern",
+    "commit": "f11be73acb18e1d653d4f252e7d75981d873a2e6"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "npm",
+    "workdir": ".",
+    "lockfile": "package-lock.json",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx jest tests/variadic-pattern-reuse.test.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/variadic-pattern-reuse.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "FAIL tests/variadic-pattern-reuse.test.ts (5.021 s)\n  reusing array patterns after spreading\n    ✕ keeps an existing nested tuple pattern unchanged (4 ms)\n    ✕ allows the same array pattern in fixed and variadic positions (1 ms)\n\n  ● reusing array patterns after spreading › keeps an existing nested tuple pattern unchanged\n\n    expect(received).toBe(expected) // Object.is equality\n\n    Expected: true\n    Received: false\n\n       8 |     const spread = ['start', ...numbers] as const;\n       9 |     expect(isMatching(spread)(['start', 1, 2])).toBe(true);\n    > 10 |     expect(isMatching(nested)([[1, 2]])).toBe(true);\n         |                                          ^\n      11 |     expect(isMatching(nested)([1, 2])).toBe(false);\n      12 |   });\n      13 |\n\n      at Object.<anonymous> (tests/variadic-pattern-reuse.test.ts:10:42)\n\n  ● reusing array patterns after spreading › allows the same array pattern in fixed and variadic positions\n\n    Pattern error: Using `...P.array(...)` several times in a single pattern is not allowed.\n\n      67 |       if (variadicPatterns.length) {\n      68 |         if (variadicPatterns.length > 1) {\n    > 69 |           throw new Error(\n         |                 ^\n      70 |             `Pattern error: Using \\`...P.array(...)\\` several times in a single pattern is not allowed.`\n      71 |           );\n      72 |         }\n\n      at matchPattern (src/internals/helpers.ts:69:17)\n      at src/is-matching.ts:59:19\n      at Object.<anonymous> (tests/variadic-pattern-reuse.test.ts:17:31)\n\nTest Suites: 1 failed, 1 total\nTests:       2 failed, 2 total\nSnapshots:   0 total\nRan all test suites matching tests/variadic-pattern-reuse.test.ts.\nTest results written to: ../out/report",
+  "change": {
+    "files": 1,
+    "additions": 1,
+    "deletions": 1,
+    "paths": [
+      "src/patterns.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:32:22.212Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 4677,
+        "tests": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 7439,
+        "tests": {
+          "total": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1012,
+        "tests": null,
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 4596,
+        "tests": {
+          "total": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2042,
+        "tests": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/gvergnaud/ts-pattern/commit/d631722107075639db1f3cff3a528b7a3132abfb",
+    "harness": null
+  },
+  "tags": [
+    "ts-pattern",
+    "mutation"
+  ],
+  "created_at": "2026-12-25T00:17:22.723Z",
+  "window_until": null
+}

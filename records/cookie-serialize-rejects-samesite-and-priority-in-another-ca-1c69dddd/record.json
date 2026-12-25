@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "cookie-serialize-rejects-samesite-and-priority-in-another-ca-1c69dddd",
+  "title": "cookie.serialize() rejects sameSite and priority in another case",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/jshttp/cookie",
+    "commit": "bc66a7e66b99ad66de81b730492d0aba49f60eb6"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "npm",
+    "workdir": ".",
+    "lockfile": "package-lock.json",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run src/serialize.spec.ts",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "src/serialize.spec.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "RUN  v2.1.2 /app\n\n ❯ src/serialize.spec.ts  (38 tests | 2 failed) 11ms\n   × cookie.serialize(name, value, options) > with \"priority\" option > should set priority case insensitive\n     → option priority is invalid: High\n   × cookie.serialize(name, value, options) > with \"sameSite\" option > should set sameSite case insensitive\n     → option sameSite is invalid: Lax\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/serialize.spec.ts > cookie.serialize(name, value, options) > with \"priority\" option > should set priority case insensitive\nTypeError: option priority is invalid: High\n ❯ Module.serialize src/index.ts:322:15\n    320|         break;\n    321|       default:\n    322|         throw new TypeError(`option priority is invalid: ${options.pri…\n       |               ^\n    323|     }\n    324|   }\n ❯ src/serialize.spec.ts:288:21\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  src/serialize.spec.ts > cookie.serialize(name, value, options) > with \"sameSite\" option > should set sameSite case insensitive\nTypeError: option sameSite is invalid: Lax\n ❯ Module.serialize src/index.ts:339:15\n    337|         break;\n    338|       default:\n    339|         throw new TypeError(`option sameSite is invalid: ${options.sam…\n       |               ^\n    340|     }\n    341|   }\n ❯ src/serialize.spec.ts:333:21\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n Test Files  1 failed (1)\n      Tests  2 failed | 36 passed (38)",
+  "change": {
+    "files": 1,
+    "additions": 10,
+    "deletions": 2,
+    "paths": [
+      "src/index.ts"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:32:18.079Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1802,
+        "tests": {
+          "total": 38,
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1819,
+        "tests": {
+          "total": 38,
+          "passed": 36,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 1225,
+        "tests": {
+          "total": 36,
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1719,
+        "tests": {
+          "total": 38,
+          "passed": 36,
+          "failed": 2,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 923,
+        "tests": {
+          "total": 38,
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": [
+      "Some packages could not run their install scripts without a network."
+    ]
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/jshttp/cookie/commit/3bed080da3f957b8af9730779ff9dd037dc3710c",
+    "harness": null
+  },
+  "tags": [
+    "cookie",
+    "http-headers"
+  ],
+  "created_at": "2026-12-25T00:17:22.744Z",
+  "window_until": null
+}

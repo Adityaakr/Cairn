@@ -1,0 +1,42 @@
+PASS tests/record.test.ts (5.126 s)
+  P.record
+    ✓ should match any object when called with P.unknown (2 ms)
+    ✓ should match empty objects (1 ms)
+    ✓ should match Record<string, number> patterns
+    ✓ should not match objects with incorrect key types (1 ms)
+    ✓ should not match objects with incorrect value types (1 ms)
+    ✓ should work with complex value patterns
+    ✓ should support basic selection patterns (1 ms)
+    ✓ should not match null
+    ✓ should not match arrays (1 ms)
+    ✓ should not match primitives
+    ✓ should not match objects with incorrect value types (4 ms)
+    ✓ should work with P.record().optional() (1 ms)
+    ✓ should work with numeric keys
+    ✓ should throw error when given only one argument
+    ✓ should work with chaining methods
+    ✓ should handle complex nested patterns (1 ms)
+    ✓ should support symbol keys
+    ✓ should be chainable
+    numeric keys
+      ✓ should match numeric keys
+      ✓ should match with number literals (3 ms)
+      ✓ should match with unions of number literals
+      ✓ P.string should also match numeric keys
+    select
+      ✓ should select all keys as an array when select is used in the key position
+      ✓ should select all values as an array when select is used in the value position
+      ✓ should select arrays when select() is nested inside the record value pattern
+    type inference
+      ✓ shouldn't accept key patterns that aren't PropertyKey (1 ms)
+      ✓ should infer the correct type
+      ✓ shouldn't allow incorrect value types
+      ✓ shouldn't allow incorrect key types
+      ✓ should exclude the correct types for exhaustive checking
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        5.438 s
+Ran all test suites matching tests/record.test.ts.
+Test results written to: ../out/report

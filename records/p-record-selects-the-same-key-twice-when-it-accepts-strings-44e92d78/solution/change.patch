@@ -1,0 +1,26 @@
+diff --git a/src/patterns.ts b/src/patterns.ts
+index 19209746b288985c0a709176ec3121703e4725e0..ad04fe2c4e91d64b5c5489f7199518bd35bddd5c 100644
+--- a/src/patterns.ts
++++ b/src/patterns.ts
+@@ -479,16 +479,14 @@ export function record(
+                 ? Number(k)
+                 : null;
+ 
+-            const coercedKeyMatch =
+-              coercedKey !== null
+-                ? matchPattern(patternKey, coercedKey, selector)
+-                : false;
+-
+-            const keyMatch = matchPattern(patternKey, k, selector);
++            const keyMatch =
++              matchPattern(patternKey, k, selector) ||
++              (coercedKey !== null &&
++                matchPattern(patternKey, coercedKey, selector));
+ 
+             const valueMatch = matchPattern(patternValue, v, selector);
+ 
+-            return (keyMatch || coercedKeyMatch) && valueMatch;
++            return keyMatch && valueMatch;
+           });
+ 
+           return { matched, selections };

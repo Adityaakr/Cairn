@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/formatting-sql-with-many-unclosed-quotes-takes-quadratic-tim-cb0263c0"
+description = "Formatting SQL with many unclosed quotes takes quadratic time"
+keywords = [ "python", "test", "sqlparse", "redos", "performance" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "formatting-sql-with-many-unclosed-quotes-takes-quadratic-tim-cb0263c0"
+status = "verified"
+repo = "https://github.com/andialbrecht/sqlparse"
+commit = "91149dffdf691945dc5e20d9c9623390d9b96ffb"
+licence = "BSD-3-Clause"
+check = "python -m pytest tests/test_dos_prevention.py tests/test_utils.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+
