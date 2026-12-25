@@ -1,3 +1,4 @@
+import { foldPassing } from "@/lib/output";
 import Link from "next/link";
 import { Cairn } from "@/components/cairn";
 import { Command } from "@/components/copy";
@@ -67,7 +68,7 @@ export default async function Home() {
             <Replay
               id={star.id}
               command={star.check}
-              failure={star.failure!}
+              failure={foldPassing(star.failure!)}
               failEnd={`Exit code ${failed.exitCode}`}
               passEnd={`Exit code ${passed.exitCode}`}
               passNote={[tests ? `${plural(tests.passed, "test")} passed` : "The check passed", passed.durationMs !== null ? ` in ${duration(passed.durationMs)}` : ""].join("")}

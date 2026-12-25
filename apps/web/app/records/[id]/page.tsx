@@ -5,6 +5,7 @@ import { Command } from "@/components/copy";
 import { Diff } from "@/components/diff";
 import { AnswerForm, KeepFresh } from "@/components/forms";
 import { Output } from "@/components/output";
+import { foldPassing } from "@/lib/output";
 import { Mark, StatusMark } from "@/components/ui";
 import { getRecord, registry } from "@/lib/data";
 import { ago, date, daysLeft, duration, effort, language, origin, plural } from "@/lib/format";
@@ -70,7 +71,7 @@ function ProofPanel({ proof, logs, open }: { proof: Proof; logs: Record<string, 
         </div>
       </div>
       <p className="small">
-        {old.length && fresh.length ? `The same final tests ran on both sides, ${times === 2 ? "twice each" : plural(times, "time")}, from a fresh copy with no network` : "Run from a fresh copy with no network"}
+        {old.length && fresh.length ? `The same final tests ran on both sides, ${times === 1 ? "once each" : times === 2 ? "twice each" : plural(times, "time")}, from a fresh copy with no network` : "Run from a fresh copy with no network"}
         {proof.runtime && `, on ${proof.runtime}`}
         {proof.ranAt && `, ${date(proof.ranAt)}`}.
         {first.length > 0 && ` The old code also ran with its own old tests (exit ${first[0]!.exitCode}), to see which tests existed before.`}
@@ -280,7 +281,7 @@ export default async function RecordPage({ params }: Props) {
               {r.failure ? (
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region needs the keyboard
                 <div className="out" tabIndex={0} role="region" aria-label="Failing output">
-                  <Output text={r.failure} />
+                  <Output text={foldPassing(r.failure)} />
                 </div>
               ) : (
                 <p className="small" style={{ padding: "1rem 1.15rem" }}>
