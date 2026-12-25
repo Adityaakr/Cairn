@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+  - "plugins/*"
+  - "apps/*"
+  - "seed"
+
+onlyBuiltDependencies:
+  - esbuild
