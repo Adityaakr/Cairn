@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 export default async function QuestionPage({ params }: { params: Promise<{ question: string }> }) {
   const q = await getQuestion((await params).question);
   if (!q) notFound();
-  if ((q.status === "open" || q.status === "already_open") && q.recordId) redirect(`/records/${encodeURIComponent(q.recordId)}`);
+  // Open, solved, or the same as one that was there already: each has a record to go to.
+  if (q.recordId) redirect(`/records/${encodeURIComponent(q.recordId)}`);
   const waiting = q.status === "queued" || q.status === "checking";
   return (
     <div className="wrap" style={{ paddingBottom: "var(--band)" }}>

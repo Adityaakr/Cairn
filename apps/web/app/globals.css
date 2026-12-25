@@ -48,7 +48,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
 ::selection { background: var(--pass-mark); }
-[id] { scroll-margin-top: 5.5rem; }
+[id], section { scroll-margin-top: 5.5rem; }
+.replay-tabs { display: contents; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; z-index: 50; top: 0.75rem; left: 0.75rem; padding: 0.7rem 1rem; background: var(--ink); color: #fff; transform: translateY(-300%); }
 .skip:focus { transform: none; }
@@ -414,6 +415,7 @@ summary { cursor: pointer; font-weight: 550; }
   .replay-view { height: 22rem; }
   .term { padding: 1rem; font-size: 0.78125rem; }
   .stone a, .stone > div { padding-inline: 1.75rem; min-height: 5rem; }
+  .stone { width: max(var(--w), 76%); }
   .stone b { font-size: 0.9375rem; }
   .search { flex-direction: column; }
   .filters .small { margin-left: 0; }

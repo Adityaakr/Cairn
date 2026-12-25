@@ -101,13 +101,15 @@ export function Replay({ id, command, failure, failEnd, passEnd, passNote, chang
 
   return (
     <div className="replay" ref={box}>
-      <div className="replay-steps" role="tablist" aria-label="One record, played back">
+      <div className="replay-steps">
+        <div className="replay-tabs" role="tablist" aria-label="One record, played back">
         {steps.map((s, i) => (
           <button key={s.name} type="button" role="tab" id={`step-${i}`} aria-selected={step === i} aria-controls="replay-view" style={{ "--tone": s.tone } as React.CSSProperties} onClick={() => show(i as Step)}>
             <strong>{s.name}</strong>
             <span>{s.note}</span>
           </button>
         ))}
+        </div>
         <div className="replay-foot">
           <button type="button" onClick={play}>
             Play it again
