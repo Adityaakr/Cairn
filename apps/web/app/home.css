@@ -465,6 +465,7 @@
 .art {
   position: relative;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   flex: 1;
   place-items: center;
   min-height: 0;
@@ -878,7 +879,7 @@
 
 .rule-stage {
   position: relative;
-  padding: 60px 24px;
+  padding: 60px 9px 92px;
 }
 
 .rule-grid {
@@ -2139,12 +2140,12 @@
     border-left: 0;
   }
   .paper > img:first-child {
-    max-width: 480px;
+    max-width: 626px;
   }
   .paper .glass {
-    left: 42%;
-    width: 30%;
-    top: 16%;
+    top: 6%;
+    left: 40%;
+    width: 40%;
   }
   .tabs {
     grid-template-columns: 314fr 376fr;
@@ -2426,7 +2427,24 @@
     border-left: 1px solid var(--line);
   }
   .rule-stage {
-    padding: 40px 16px;
+    padding: 0 12px 32px;
+  }
+  .rule-stage .ask-frame {
+    height: 96px;
+    padding: 30px 12px 10px;
+    font-size: 13px;
+  }
+  .rule-stage :is(.ask-plus, .ask-send) {
+    width: 30px;
+    height: 30px;
+  }
+  .rule-stage .ask-chip {
+    height: 30px;
+    font-size: 11px;
+  }
+  .rule-stage .ask-foot svg {
+    width: 14px;
+    height: 14px;
   }
   .four {
     grid-template-columns: 1fr;
@@ -2631,8 +2649,7 @@
     padding: 34px 12px 12px;
     background: url("/art/prompt.svg") center / 100% 100% no-repeat;
   }
-  .try-foot ul {
-    display: grid;
-    justify-items: start;
+  .try-foot {
+    display: none;
   }
 }

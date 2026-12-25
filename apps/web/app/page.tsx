@@ -65,7 +65,7 @@ const TILES = [
 ];
 
 const ROWS: Row[] = [
-  { what: "Rerun by an engine before it is published", cells: [true, false, false] },
+  { what: "Rerun before it is published", cells: [true, false, false] },
   { what: "Comes with the failing test", cells: [true, false, "Partial"] },
   { what: "Runs as a ready-made task", cells: [true, false, false] },
   { what: "An agent can search it before trying", cells: [true, true, "Partial"] },

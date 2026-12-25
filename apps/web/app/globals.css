@@ -634,6 +634,9 @@ main {
   .nav {
     padding: 0 20px;
   }
+  .cap {
+    padding: 0 4px;
+  }
 }
 
 @keyframes drop {
