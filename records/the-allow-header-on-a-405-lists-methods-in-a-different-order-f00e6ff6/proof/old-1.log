@@ -43,4 +43,4 @@ E         + GET, HEAD, DELETE, POST
 
 tests/test_routing.py:1274: AssertionError
 - generated xml file: /out/report -
-======================== 2 failed, 103 passed in 2.37s =========================
+======================== 2 failed, 103 passed in 0.49s =========================

@@ -1,0 +1,83 @@
+{
+  "format": "cairn.record/1",
+  "id": "typescript-7-1-2-turns-the-type-check-of-unjs-mlly-red-d59f4854",
+  "title": "typescript 7.1.2 turns the type check of unjs/mlly red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/mlly",
+    "commit": "beece9be0a98bd170bfef6a4dca4cc84eb84cf74"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx tsc --noEmit",
+    "kind": "types",
+    "timeout_sec": 600,
+    "held_files": [],
+    "removed_files": []
+  },
+  "failure": "tsconfig.json(5,25): error TS5108: Option 'moduleResolution=node10' has been removed. Please remove it from your configuration.",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:56:28.587Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 1428,
+        "tests": null,
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 2,
+        "timed_out": false,
+        "duration_ms": 828,
+        "tests": null,
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/typescript/v/7.1.2",
+    "harness": null
+  },
+  "tags": [
+    "typescript",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:52:56.128Z",
+  "window_until": null
+}

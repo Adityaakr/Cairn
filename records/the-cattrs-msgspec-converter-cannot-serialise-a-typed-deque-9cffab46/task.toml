@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/the-cattrs-msgspec-converter-cannot-serialise-a-typed-deque-9cffab46"
+description = "The cattrs msgspec converter cannot serialise a typed deque"
+keywords = [ "python", "test", "cattrs", "msgspec", "serialization" ]
+
+[[task.authors]]
+name = "cairn-miner"
+
+[metadata.cairn]
+id = "the-cattrs-msgspec-converter-cannot-serialise-a-typed-deque-9cffab46"
+status = "verified"
+repo = "https://github.com/python-attrs/cattrs"
+commit = "8a23a3163061936caafbe9c8f564b5a49b664a71"
+licence = "MIT"
+check = "python -m pytest tests/preconf/test_msgspec_cpython.py"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

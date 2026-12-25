@@ -1,23 +1,23 @@
 
  RUN  v5.1.2 /app
 
- ❯ test/utils-assert.test.ts (16 tests | 7 failed) 143ms
+ ❯ test/utils-assert.test.ts (16 tests | 7 failed) 169ms
    ✓ assert - true 1ms
    ✓ assert - false 0ms
    ✓ assert - false stack trace 1ms
-   × assert - works without Error.captureStackTrace or Error.stackTraceLimit 1ms
+   × assert - works without Error.captureStackTrace or Error.stackTraceLimit 2ms
    × assert - works when Error.stackTraceLimit is non-writable 0ms
    ✓ assert - respects Error.stackTraceLimit = 0 0ms
    × assert - skips Error.captureStackTrace for non-positive or non-numeric stackTraceLimit 1ms
    × assert - preserves assertion error when Error.stackTraceLimit getter throws 0ms
    ✓ assert - does not trigger Error.prepareStackTrace before trimming 0ms
    ✓ assert - does not probe the stack when stackTraceLimit is invalid 0ms
-   ✓ assert - probes on Bun below 1.4 when the process global is absent 22ms
-   × assert - works in an isolated process with frozen Error with default stackTraceLim… 23ms
-   × assert - works in an isolated process with frozen Error with undefined stackTraceL… 25ms
-   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 22ms
-   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 22ms
-   × assert - works in an isolated process with Error.captureStackTrace getter that thr… 23ms
+   ✓ assert - probes on Bun below 1.4 when the process global is absent 27ms
+   × assert - works in an isolated process with frozen Error with default stackTraceLim… 25ms
+   × assert - works in an isolated process with frozen Error with undefined stackTraceL… 29ms
+   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 26ms
+   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 29ms
+   × assert - works in an isolated process with Error.captureStackTrace getter that thr… 25ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -127,7 +127,7 @@ Received: "getter throws"
 
  Test Files  1 failed (1)
       Tests  7 failed | 9 passed (16)
-   Start at  00:36:00
-   Duration  466ms (import 43%, tests 35%, transform 21%)
+   Start at  00:57:44
+   Duration  602ms (import 42%, tests 33%, transform 25%)
 
 JSON report written to /out/report

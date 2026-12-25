@@ -1,0 +1,146 @@
+{
+  "format": "cairn.record/1",
+  "id": "the-cattrs-msgspec-converter-cannot-serialise-a-typed-deque-9cffab46",
+  "title": "The cattrs msgspec converter cannot serialise a typed deque",
+  "status": "verified",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/python-attrs/cattrs",
+    "commit": "8a23a3163061936caafbe9c8f564b5a49b664a71"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "runtime": {
+      "name": "python",
+      "version": "3.12"
+    },
+    "package_manager": "uv",
+    "workdir": ".",
+    "lockfile": "uv.lock",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group test",
+    "setup": []
+  },
+  "check": {
+    "command": "python -m pytest tests/preconf/test_msgspec_cpython.py",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "tests/preconf/test_msgspec_cpython.py"
+    ],
+    "removed_files": []
+  },
+  "failure": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc/cattrs/preconf/msgspec.py:55: in dumps\n    self.unstructure(obj, unstructure_as=unstructure_as), **kwargs\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        kwargs     = {}\n        obj        = test_deque_field_roundtrip.<locals>.Queue(pending=deque([1, 2]))\n        self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>\n        unstructure_as = None\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>\nobj = test_deque_field_roundtrip.<locals>.Queue(pending=deque([1, 2]))\nunstructure_as = None\n\n    def unstructure(self, obj: Any, unstructure_as: Any = None) -> Any:\n>       return self._unstructure_func.dispatch(\n            obj.__class__ if unstructure_as is None else unstructure_as\n        )(obj)\nE       TypeError: Encoding objects of type collections.deque is unsupported\n\nobj        = test_deque_field_roundtrip.<locals>.Queue(pending=deque([1, 2]))\nself       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>\nunstructure_as = None\n\nsrc/cattrs/converters.py:360: TypeError\n=============================== warnings summary ===============================\n.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434\n  /app/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: typing_checkers\n\n    self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n\n.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434\n  /app/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: typing_pyrefly_preset\n\n    self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-deque1] - TypeError: Encoding objects of type collections.deque is unsupported\nFAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-Deque1] - TypeError: Encoding objects of type collections.deque is unsupported\nFAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-deque1] - TypeError: Encoding objects of type collections.deque is unsupported\nFAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-Deque1] - TypeError: Encoding objects of type collections.deque is unsupported\nFAILED tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[define] - TypeError: Encoding objects of type collections.deque is unsupported\nFAILED tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[dataclass] - TypeError: Encoding objects of type collections.deque is unsupported\n=================== 6 failed, 15 passed, 2 warnings in 1.14s ===================",
+  "change": {
+    "files": 2,
+    "additions": 8,
+    "deletions": 6,
+    "paths": [
+      "HISTORY.md",
+      "src/cattrs/preconf/msgspec.py"
+    ]
+  },
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:56:14.146Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "python 3.12.15",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "new",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2161,
+        "tests": {
+          "total": 21,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2119,
+        "tests": {
+          "total": 21,
+          "passed": 15,
+          "failed": 6,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "original",
+        "attempt": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2258,
+        "tests": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/original-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2044,
+        "tests": {
+          "total": 21,
+          "passed": 15,
+          "failed": 6,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      },
+      {
+        "side": "new",
+        "attempt": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_ms": 2160,
+        "tests": {
+          "total": 21,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0
+        },
+        "log": "proof/new-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/python-attrs/cattrs/commit/354a1419f116c8e001bb01d4823eba71b3732855",
+    "harness": null
+  },
+  "tags": [
+    "cattrs",
+    "msgspec",
+    "serialization"
+  ],
+  "created_at": "2026-12-25T00:15:40.363Z",
+  "window_until": null
+}

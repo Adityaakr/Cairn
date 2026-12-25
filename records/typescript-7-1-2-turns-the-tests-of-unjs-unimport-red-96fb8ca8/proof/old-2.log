@@ -1,0 +1,122 @@
+
+ RUN  v5.0.0 /app
+
+ ✓ test/inject.test.ts (47 tests) 27ms
+stderr | test/scan-dirs.test.ts > scan-dirs > should resolve re-exports through a custom resolveId
+[unimport] failed to resolve "#shared/types/test" from "/tmp/unimport-resolve-id-rtYwb1/shared/types/index.ts", skip scanning
+
+ ✓ test/vue-template.test.ts (11 tests) 18ms
+ ❯ test/dts.test.ts (12 tests | 2 failed) 58ms
+   ✓ dts 27ms
+   ✓ should compat with `export =` 1ms
+   ✓ should dedupe duplicate type re-exports for class/enum declarations 3ms
+   ✓ should generate value and type declarations for complementary imports 0ms
+   × should re-export namespace exports so they can be used in type positions 10ms
+   × should produce no diagnostics when typechecked with skipLibCheck disabled 1ms
+   ✓ should group declarations by source when groupBySource is true 1ms
+   ✓ should group declarations by resolved path when resolvePath is provided 1ms
+   ✓ should handle empty imports with groupBySource 1ms
+   ✓ should preserve exact lexicographical ordering, tie-breaking, and special names in dts 1ms
+   ✓ should strip supported file extensions accurately 0ms
+   ✓ should handle very long shared alias prefixes without exhausting the call stack 9ms
+ ✓ test/scanner.test.ts (34 tests) 77ms
+ ✓ test/vue-directives.test.ts (15 tests) 30ms
+ ✓ test/detect-estree.test.ts (36 tests) 95ms
+stderr | test/scan-dirs.test.ts > scan-dirs > single-pass export scanner forms > decodes escaped quoted export names and star specifiers without trimming
+[unimport] "/tmp/unimport-fast-scan-ek2R6d/escaped-target.ts" is already scanned, skipping
+
+ ✓ test/native-inject.test.ts (12 tests) 97ms
+ ✓ test/detect-oxc.test.ts (33 tests) 175ms
+ ✓ test/to-imports.test.ts (10 tests) 12ms
+ ✓ test/to-export.test.ts (13 tests) 26ms
+ ✓ test/preset.test.ts (4 tests) 24ms
+ ✓ test/scan-dirs.test.ts (45 tests) 267ms
+ ✓ test/add-import.test.ts (9 tests) 78ms
+ ✓ test/existing-scanning.test.ts (27 tests) 9ms
+ ✓ test/auto-extract.test.ts (4 tests) 185ms
+ ✓ test/dedupe.test.ts (7 tests) 9ms
+ ❯ test/default-class.test.ts (5 tests | 1 failed) 52ms
+   ❯ export default class (5)
+     ✓ injects a default import instead of a named one 6ms
+     ✓ re-exports the class under its own name in the type declarations 1ms
+     × emits declarations a strict consumer can type-check 11ms
+     ✓ uses the filename-derived alias when the class name differs from the file name 5ms
+     ✓ handles arbitrary whitespace between export and default 1ms
+ ✓ test/star-type-import.test.ts (6 tests) 32ms
+ ✓ test/resolve-id.test.ts (6 tests) 53ms
+ ✓ test/unplugin.test.ts (4 tests) 75ms
+ ✓ test/virtual-imports.test.ts (6 tests) 24ms
+ ✓ test/resolve.test.ts (4 tests) 34ms
+ ✓ test/addon-extend-imports.test.ts (2 tests) 23ms
+ ✓ test/addon-inject-hooks.test.ts (2 tests) 16ms
+ ✓ test/context.test.ts (3 tests) 47ms
+ ✓ test/addon-match-imports.test.ts (2 tests) 38ms
+ ✓ test/disabled.test.ts (3 tests) 19ms
+ ✓ test/global.test.ts (1 test) 84ms
+ ✓ test/public-api.test.ts (1 test) 90ms
+ ✓ test/shebang-import.test.ts (1 test) 21ms
+stdout | test/cases.test.ts > cases default > ternary.js
+[unimport] 3 imports detected in "./cases/positive/ternary.js": Foo, Bar, ref
+
+stdout | test/cases.test.ts > cases default > ternary.js
+[unimport] 0 imports detected in "./cases/positive/ternary.js"
+
+ ✓ test/dts-disable-import.test.ts (1 test) 4ms
+stdout | test/cases.test.ts > cases acorn > ternary.js
+[unimport] 3 imports detected in "./cases/positive/ternary.js": Foo, Bar, ref
+
+stdout | test/cases.test.ts > cases acorn > ternary.js
+[unimport] 0 imports detected in "./cases/positive/ternary.js"
+
+ ✓ test/cases.test.ts (76 tests) 359ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/default-class.test.ts > export default class > emits declarations a strict consumer can type-check
+TypeError: Cannot read properties of undefined (reading 'ESNext')
+ ❯ test/default-class.test.ts:78:31
+     76|         skipLibCheck: true,
+     77|         noEmit: true,
+     78|         module: ts.ModuleKind.ESNext,
+       |                               ^
+     79|         moduleResolution: ts.ModuleResolutionKind.Bundler,
+     80|         target: ts.ScriptTarget.ESNext,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/dts.test.ts > should re-export namespace exports so they can be used in type positions
+TypeError: Cannot read properties of undefined (reading 'ESNext')
+ ❯ test/dts.test.ts:282:31
+    280|         skipLibCheck: true,
+    281|         noEmit: true,
+    282|         module: ts.ModuleKind.ESNext,
+       |                               ^
+    283|         moduleResolution: ts.ModuleResolutionKind.Bundler,
+    284|         target: ts.ScriptTarget.ESNext,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/dts.test.ts > should produce no diagnostics when typechecked with skipLibCheck disabled
+TypeError: Cannot read properties of undefined (reading 'ESNext')
+ ❯ test/dts.test.ts:316:29
+    314|     skipLibCheck: false,
+    315|     strict: true,
+    316|     target: ts.ScriptTarget.ESNext,
+       |                             ^
+    317|     module: ts.ModuleKind.ESNext,
+    318|     moduleResolution: ts.ModuleResolutionKind.Bundler,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 30 passed (32)
+      Tests  3 failed | 439 passed (442)
+   Start at  00:58:08
+   Duration  1.43s (transform 46%, tests 27%, import 26%, worker 1%)
+
+  Transform  transforming modules took 3.74s · 46% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             on CI this only helps when the cache directory is persisted between runs
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+JSON report written to /out/report

@@ -6,4 +6,4 @@ WORKDIR /app
 RUN git init -q . && git remote add origin 'https://github.com/Kludex/starlette' && git fetch -q --depth 1 origin 0fad45dd4cb5d13e34aee2b58d5f8fbd72e3c64d && git checkout -q FETCH_HEAD
 COPY . /opt/cairn/
 RUN if [ -s /opt/cairn/before.patch ]; then git apply --binary --whitespace=nowarn /opt/cairn/before.patch; fi
-RUN UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev
+RUN uv sync --frozen --no-default-groups --all-extras --group dev

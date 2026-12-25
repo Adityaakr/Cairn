@@ -40,7 +40,7 @@ tests/test_multipart.py:368: AssertionError
 FAILED tests/test_multipart.py::TestParseOptionsHeader::test_quoted_pairs_do_not_change_parameter_boundaries - AssertionError: {b'name': b'role', b'z"': b''} != {b'name': b'safe\\', b'filename': b'x;name=role;z'}
 - {b'name': b'role', b'z"': b''}
 + {b'filename': b'x;name=role;z', b'name': b'safe\\'}
-======================== 1 failed, 190 passed in 4.08s =========================
+======================== 1 failed, 190 passed in 1.53s =========================
 ```
 
 Change the code so the check passes. Do not remove, skip or weaken any test. The check runs with no network.

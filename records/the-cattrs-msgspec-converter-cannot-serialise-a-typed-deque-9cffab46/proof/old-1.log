@@ -1,0 +1,287 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.0.3, pluggy-1.6.0
+benchmark: 5.1.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=True warmup_iterations=5)
+rootdir: /app
+configfile: pyproject.toml
+plugins: xdist-3.8.0, benchmark-5.1.0, hypothesis-6.135.26
+collected 21 items
+
+tests/preconf/test_msgspec_cpython.py ............FF..FFFF.              [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_deque_roundtrip[values0-deque1] _____________________
+
+converter = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a990>
+deque_type = collections.deque[int], values = []
+
+    @mark.parametrize("deque_type", [deque, Deque, deque[int], Deque[int]])
+    @mark.parametrize("values", [[], [1, 2]])
+    def test_deque_roundtrip(converter: Conv, deque_type, values):
+        """Deques must be converted before reaching the msgspec encoder."""
+        value = deque(values)
+        expected = b"[]" if not values else b"[1,2]"
+>       assert converter.dumps(value, unstructure_as=deque_type) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+converter  = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a990>
+deque_type = collections.deque[int]
+expected   = b'[]'
+value      = deque([])
+values     = []
+
+tests/preconf/test_msgspec_cpython.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a990>
+obj = deque([]), unstructure_as = collections.deque[int], kwargs = {}
+
+    def dumps(self, obj: Any, unstructure_as: Any = None, **kwargs: Any) -> bytes:
+        """Unstructure and encode `obj` into JSON bytes."""
+>       return self.encoder.encode(
+            self.unstructure(obj, unstructure_as=unstructure_as), **kwargs
+        )
+E       TypeError: Encoding objects of type collections.deque is unsupported
+
+kwargs     = {}
+obj        = deque([])
+self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a990>
+unstructure_as = collections.deque[int]
+
+src/cattrs/preconf/msgspec.py:54: TypeError
+_____________________ test_deque_roundtrip[values0-Deque1] _____________________
+
+converter = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a8e0>
+deque_type = typing.Deque[int], values = []
+
+    @mark.parametrize("deque_type", [deque, Deque, deque[int], Deque[int]])
+    @mark.parametrize("values", [[], [1, 2]])
+    def test_deque_roundtrip(converter: Conv, deque_type, values):
+        """Deques must be converted before reaching the msgspec encoder."""
+        value = deque(values)
+        expected = b"[]" if not values else b"[1,2]"
+>       assert converter.dumps(value, unstructure_as=deque_type) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+converter  = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a8e0>
+deque_type = typing.Deque[int]
+expected   = b'[]'
+value      = deque([])
+values     = []
+
+tests/preconf/test_msgspec_cpython.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a8e0>
+obj = deque([]), unstructure_as = typing.Deque[int], kwargs = {}
+
+    def dumps(self, obj: Any, unstructure_as: Any = None, **kwargs: Any) -> bytes:
+        """Unstructure and encode `obj` into JSON bytes."""
+>       return self.encoder.encode(
+            self.unstructure(obj, unstructure_as=unstructure_as), **kwargs
+        )
+E       TypeError: Encoding objects of type collections.deque is unsupported
+
+kwargs     = {}
+obj        = deque([])
+self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d6a8e0>
+unstructure_as = typing.Deque[int]
+
+src/cattrs/preconf/msgspec.py:54: TypeError
+_____________________ test_deque_roundtrip[values1-deque1] _____________________
+
+converter = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69020>
+deque_type = collections.deque[int], values = [1, 2]
+
+    @mark.parametrize("deque_type", [deque, Deque, deque[int], Deque[int]])
+    @mark.parametrize("values", [[], [1, 2]])
+    def test_deque_roundtrip(converter: Conv, deque_type, values):
+        """Deques must be converted before reaching the msgspec encoder."""
+        value = deque(values)
+        expected = b"[]" if not values else b"[1,2]"
+>       assert converter.dumps(value, unstructure_as=deque_type) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+converter  = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69020>
+deque_type = collections.deque[int]
+expected   = b'[1,2]'
+value      = deque([1, 2])
+values     = [1, 2]
+
+tests/preconf/test_msgspec_cpython.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69020>
+obj = deque([1, 2]), unstructure_as = collections.deque[int], kwargs = {}
+
+    def dumps(self, obj: Any, unstructure_as: Any = None, **kwargs: Any) -> bytes:
+        """Unstructure and encode `obj` into JSON bytes."""
+>       return self.encoder.encode(
+            self.unstructure(obj, unstructure_as=unstructure_as), **kwargs
+        )
+E       TypeError: Encoding objects of type collections.deque is unsupported
+
+kwargs     = {}
+obj        = deque([1, 2])
+self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69020>
+unstructure_as = collections.deque[int]
+
+src/cattrs/preconf/msgspec.py:54: TypeError
+_____________________ test_deque_roundtrip[values1-Deque1] _____________________
+
+converter = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69230>
+deque_type = typing.Deque[int], values = [1, 2]
+
+    @mark.parametrize("deque_type", [deque, Deque, deque[int], Deque[int]])
+    @mark.parametrize("values", [[], [1, 2]])
+    def test_deque_roundtrip(converter: Conv, deque_type, values):
+        """Deques must be converted before reaching the msgspec encoder."""
+        value = deque(values)
+        expected = b"[]" if not values else b"[1,2]"
+>       assert converter.dumps(value, unstructure_as=deque_type) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+converter  = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69230>
+deque_type = typing.Deque[int]
+expected   = b'[1,2]'
+value      = deque([1, 2])
+values     = [1, 2]
+
+tests/preconf/test_msgspec_cpython.py:245: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69230>
+obj = deque([1, 2]), unstructure_as = typing.Deque[int], kwargs = {}
+
+    def dumps(self, obj: Any, unstructure_as: Any = None, **kwargs: Any) -> bytes:
+        """Unstructure and encode `obj` into JSON bytes."""
+>       return self.encoder.encode(
+            self.unstructure(obj, unstructure_as=unstructure_as), **kwargs
+        )
+E       TypeError: Encoding objects of type collections.deque is unsupported
+
+kwargs     = {}
+obj        = deque([1, 2])
+self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107d69230>
+unstructure_as = typing.Deque[int]
+
+src/cattrs/preconf/msgspec.py:54: TypeError
+______________________ test_deque_field_roundtrip[define] ______________________
+
+converter = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107cda410>
+class_decorator = <function define at 0x107204f40>
+
+    @mark.parametrize("class_decorator", [define, dataclass])
+    def test_deque_field_roundtrip(converter: Conv, class_decorator):
+        """A deque field prevents its enclosing class from being passed through."""
+    
+        @class_decorator
+        class Queue:
+            pending: deque[int]
+    
+        value = Queue(deque([1, 2]))
+        expected = b'{"pending":[1,2]}'
+>       assert converter.dumps(value) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+Queue      = <class 'tests.preconf.test_msgspec_cpython.test_deque_field_roundtrip.<locals>.Queue'>
+class_decorator = <function define at 0x107204f40>
+converter  = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107cda410>
+expected   = b'{"pending":[1,2]}'
+value      = Queue(pending=deque([1, 2]))
+
+tests/preconf/test_msgspec_cpython.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/cattrs/preconf/msgspec.py:55: in dumps
+    self.unstructure(obj, unstructure_as=unstructure_as), **kwargs
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        kwargs     = {}
+        obj        = Queue(pending=deque([1, 2]))
+        self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107cda410>
+        unstructure_as = None
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107cda410>
+obj = Queue(pending=deque([1, 2])), unstructure_as = None
+
+    def unstructure(self, obj: Any, unstructure_as: Any = None) -> Any:
+>       return self._unstructure_func.dispatch(
+            obj.__class__ if unstructure_as is None else unstructure_as
+        )(obj)
+E       TypeError: Encoding objects of type collections.deque is unsupported
+
+obj        = Queue(pending=deque([1, 2]))
+self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107cda410>
+unstructure_as = None
+
+src/cattrs/converters.py:360: TypeError
+____________________ test_deque_field_roundtrip[dataclass] _____________________
+
+converter = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>
+class_decorator = <function dataclass at 0x1067a9120>
+
+    @mark.parametrize("class_decorator", [define, dataclass])
+    def test_deque_field_roundtrip(converter: Conv, class_decorator):
+        """A deque field prevents its enclosing class from being passed through."""
+    
+        @class_decorator
+        class Queue:
+            pending: deque[int]
+    
+        value = Queue(deque([1, 2]))
+        expected = b'{"pending":[1,2]}'
+>       assert converter.dumps(value) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+Queue      = <class 'tests.preconf.test_msgspec_cpython.test_deque_field_roundtrip.<locals>.Queue'>
+class_decorator = <function dataclass at 0x1067a9120>
+converter  = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>
+expected   = b'{"pending":[1,2]}'
+value      = test_deque_field_roundtrip.<locals>.Queue(pending=deque([1, 2]))
+
+tests/preconf/test_msgspec_cpython.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/cattrs/preconf/msgspec.py:55: in dumps
+    self.unstructure(obj, unstructure_as=unstructure_as), **kwargs
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        kwargs     = {}
+        obj        = test_deque_field_roundtrip.<locals>.Queue(pending=deque([1, 2]))
+        self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>
+        unstructure_as = None
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>
+obj = test_deque_field_roundtrip.<locals>.Queue(pending=deque([1, 2]))
+unstructure_as = None
+
+    def unstructure(self, obj: Any, unstructure_as: Any = None) -> Any:
+>       return self._unstructure_func.dispatch(
+            obj.__class__ if unstructure_as is None else unstructure_as
+        )(obj)
+E       TypeError: Encoding objects of type collections.deque is unsupported
+
+obj        = test_deque_field_roundtrip.<locals>.Queue(pending=deque([1, 2]))
+self       = <cattrs.preconf.msgspec.MsgspecJsonConverter object at 0x107dc3800>
+unstructure_as = None
+
+src/cattrs/converters.py:360: TypeError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /app/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: typing_checkers
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /app/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: typing_pyrefly_preset
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /out/report -
+=========================== short test summary info ============================
+FAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-deque1] - TypeError: Encoding objects of type collections.deque is unsupported
+FAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-Deque1] - TypeError: Encoding objects of type collections.deque is unsupported
+FAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-deque1] - TypeError: Encoding objects of type collections.deque is unsupported
+FAILED tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-Deque1] - TypeError: Encoding objects of type collections.deque is unsupported
+FAILED tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[define] - TypeError: Encoding objects of type collections.deque is unsupported
+FAILED tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[dataclass] - TypeError: Encoding objects of type collections.deque is unsupported
+=================== 6 failed, 15 passed, 2 warnings in 1.14s ===================

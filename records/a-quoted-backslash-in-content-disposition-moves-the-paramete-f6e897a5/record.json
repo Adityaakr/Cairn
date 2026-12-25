@@ -18,7 +18,7 @@
     "package_manager": "uv",
     "workdir": ".",
     "lockfile": "uv.lock",
-    "install": "UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group dev",
     "setup": []
   },
   "check": {
@@ -30,7 +30,7 @@
     ],
     "removed_files": []
   },
-  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0\ncodspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: cov-7.1.0, timeout-2.4.0, codspeed-5.0.3\ncollected 191 items\n\ntests/test_multipart.py ................................F............... [ 25%]\n........................................................................ [ 62%]\n.......................................................................  [100%]\n\n=================================== FAILURES ===================================\n_ TestParseOptionsHeader.test_quoted_pairs_do_not_change_parameter_boundaries __\n\nself = <tests.test_multipart.TestParseOptionsHeader testMethod=test_quoted_pairs_do_not_change_parameter_boundaries>\n\n    def test_quoted_pairs_do_not_change_parameter_boundaries(self) -> None:\n        _, p = parse_options_header(b'form-data; name=\"safe\\\\\\\\\"; filename=\"x;name=role;z\"')\n>       self.assertEqual(p, {b\"name\": b\"safe\\\\\", b\"filename\": b\"x;name=role;z\"})\nE       AssertionError: {b'name': b'role', b'z\"': b''} != {b'name': b'safe\\\\', b'filename': b'x;name=role;z'}\nE       - {b'name': b'role', b'z\"': b''}\nE       + {b'filename': b'x;name=role;z', b'name': b'safe\\\\'}\n\ntests/test_multipart.py:368: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_multipart.py::TestParseOptionsHeader::test_quoted_pairs_do_not_change_parameter_boundaries - AssertionError: {b'name': b'role', b'z\"': b''} != {b'name': b'safe\\\\', b'filename': b'x;name=role;z'}\n- {b'name': b'role', b'z\"': b''}\n+ {b'filename': b'x;name=role;z', b'name': b'safe\\\\'}\n======================== 1 failed, 190 passed in 4.08s =========================",
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0\ncodspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: cov-7.1.0, timeout-2.4.0, codspeed-5.0.3\ncollected 191 items\n\ntests/test_multipart.py ................................F............... [ 25%]\n........................................................................ [ 62%]\n.......................................................................  [100%]\n\n=================================== FAILURES ===================================\n_ TestParseOptionsHeader.test_quoted_pairs_do_not_change_parameter_boundaries __\n\nself = <tests.test_multipart.TestParseOptionsHeader testMethod=test_quoted_pairs_do_not_change_parameter_boundaries>\n\n    def test_quoted_pairs_do_not_change_parameter_boundaries(self) -> None:\n        _, p = parse_options_header(b'form-data; name=\"safe\\\\\\\\\"; filename=\"x;name=role;z\"')\n>       self.assertEqual(p, {b\"name\": b\"safe\\\\\", b\"filename\": b\"x;name=role;z\"})\nE       AssertionError: {b'name': b'role', b'z\"': b''} != {b'name': b'safe\\\\', b'filename': b'x;name=role;z'}\nE       - {b'name': b'role', b'z\"': b''}\nE       + {b'filename': b'x;name=role;z', b'name': b'safe\\\\'}\n\ntests/test_multipart.py:368: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_multipart.py::TestParseOptionsHeader::test_quoted_pairs_do_not_change_parameter_boundaries - AssertionError: {b'name': b'role', b'z\"': b''} != {b'name': b'safe\\\\', b'filename': b'x;name=role;z'}\n- {b'name': b'role', b'z\"': b''}\n+ {b'filename': b'x;name=role;z', b'name': b'safe\\\\'}\n======================== 1 failed, 190 passed in 1.53s =========================",
   "change": {
     "files": 1,
     "additions": 19,
@@ -41,7 +41,7 @@
   },
   "difficulty": null,
   "proof": {
-    "ran_at": "2026-12-25T00:46:48.755Z",
+    "ran_at": "2026-12-25T00:56:34.978Z",
     "engine": "0.1.0",
     "platform": "darwin-arm64",
     "runtime": "python 3.12.15",
@@ -55,7 +55,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 6438,
+        "duration_ms": 2095,
         "tests": {
           "total": 191,
           "passed": 191,
@@ -69,7 +69,7 @@
         "attempt": 1,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 5176,
+        "duration_ms": 2070,
         "tests": {
           "total": 191,
           "passed": 190,
@@ -83,7 +83,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 4373,
+        "duration_ms": 2615,
         "tests": {
           "total": 190,
           "passed": 190,
@@ -97,7 +97,7 @@
         "attempt": 2,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 2621,
+        "duration_ms": 2031,
         "tests": {
           "total": 191,
           "passed": 190,
@@ -111,7 +111,7 @@
         "attempt": 2,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 1739,
+        "duration_ms": 1722,
         "tests": {
           "total": 191,
           "passed": 191,

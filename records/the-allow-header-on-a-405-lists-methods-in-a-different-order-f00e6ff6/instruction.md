@@ -55,7 +55,7 @@ E         - DELETE, GET, HEAD, POST
 E         + GET, HEAD, DELETE, POST
 
 tests/test_routing.py:1274: AssertionError
-======================== 2 failed, 103 passed in 2.37s =========================
+======================== 2 failed, 103 passed in 0.49s =========================
 ```
 
 Change the code so the check passes. Do not remove, skip or weaken any test. The check runs with no network.

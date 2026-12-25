@@ -63,6 +63,8 @@ Every mined fix below was written by its upstream author, not by Cairn. The code
 | magicast cannot read back a quoted key right after assigning an object | [unjs/magicast](https://github.com/unjs/magicast) | Ngo Quoc Viet | [source](https://github.com/unjs/magicast/commit/e5a2aa0f9144657ecc819c37b6b1c41a317e2557) | MIT |
 | Commas inside generics are read as extra export names | [unjs/mlly](https://github.com/unjs/mlly) | Florian Heuberger | [source](https://github.com/unjs/mlly/commit/abef19c940da8ff31d5cf2c96deefc1035bac1c3) | MIT |
 | Function arguments are reported as extra exports by findExports | [unjs/mlly](https://github.com/unjs/mlly) | Daniel Roe | [source](https://github.com/unjs/mlly/commit/f9efe9deb2b4359d1eb4dc4a84dec970e7f52c2f) | MIT |
+| typescript 7.1.2 turns the type check of unjs/mlly red | [unjs/mlly](https://github.com/unjs/mlly) | none yet | [source](https://www.npmjs.com/package/typescript/v/7.1.2) | MIT |
+| vitest 5.1.2 turns the tests of unjs/mlly red | [unjs/mlly](https://github.com/unjs/mlly) | none yet | [source](https://www.npmjs.com/package/vitest/v/5.1.2) | MIT |
 | diff() prints 0, null and false as if they were objects | [unjs/ohash](https://github.com/unjs/ohash) | Mochammad Fadhlan Al-Ghiffari | [source](https://github.com/unjs/ohash/commit/a5004f7175236d7d44864e77bc7ce20a93b77130) | MIT |
 | pathe's dirname() gives a different answer than Node for trailing slashes | [unjs/pathe](https://github.com/unjs/pathe) | pi0x | [source](https://github.com/unjs/pathe/commit/14928279dca5ff27287086256c361378fc12e429) | MIT |
 | resolve() strips the double slash from Windows network paths | [unjs/pathe](https://github.com/unjs/pathe) | pi0x | [source](https://github.com/unjs/pathe/commit/b52fcacc59717a1e4a8783d4bbfae7fa81b4db07) | MIT |
@@ -70,5 +72,8 @@ Every mined fix below was written by its upstream author, not by Cairn. The code
 | rou3 routes with . or .. segments never match the resolved path | [unjs/rou3](https://github.com/unjs/rou3) | pi0x | [source](https://github.com/unjs/rou3/commit/e88eced5184c28d472e0b7bc345ea0067a6dfa7a) | MIT |
 | withoutBase() can return a protocol-relative URL to another host | [unjs/ufo](https://github.com/unjs/ufo) | Pooya Parsa | [source](https://github.com/unjs/ufo/commit/5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f) | MIT |
 | withBase treats /admin-dashboard as if it were already under /admin | [unjs/ufo](https://github.com/unjs/ufo) | Florian Heuberger | [source](https://github.com/unjs/ufo/commit/eb29945470c8629309764f026a36e7f477a9a1ff) | MIT |
+| h3 2.1.2 turns the tests of unjs/unimport red | [unjs/unimport](https://github.com/unjs/unimport) | none yet | [source](https://www.npmjs.com/package/h3/v/2.1.2) | MIT |
+| typescript 7.1.2 turns the tests of unjs/unimport red | [unjs/unimport](https://github.com/unjs/unimport) | none yet | [source](https://www.npmjs.com/package/typescript/v/7.1.2) | MIT |
+| typescript 7.1.2 turns the type check of unjs/unimport red | [unjs/unimport](https://github.com/unjs/unimport) | none yet | [source](https://www.npmjs.com/package/typescript/v/7.1.2) | MIT |
 | typescript 7.1.2 turns the tests of vercel/ms red | [vercel/ms](https://github.com/vercel/ms) | none yet | [source](https://www.npmjs.com/package/typescript/v/7.1.2) | MIT |
 | typescript 7.1.2 turns the type check of vercel/ms red | [vercel/ms](https://github.com/vercel/ms) | none yet | [source](https://www.npmjs.com/package/typescript/v/7.1.2) | MIT |

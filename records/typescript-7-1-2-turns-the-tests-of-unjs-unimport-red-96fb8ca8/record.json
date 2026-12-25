@@ -1,0 +1,96 @@
+{
+  "format": "cairn.record/1",
+  "id": "typescript-7-1-2-turns-the-tests-of-unjs-unimport-red-96fb8ca8",
+  "title": "typescript 7.1.2 turns the tests of unjs/unimport red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/unimport",
+    "commit": "d3821ca6d9277c69ff5bb5282ed1aa52a6150e18"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/default-class.test.ts",
+      "test/dts.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  test/default-class.test.ts > export default class > emits declarations a strict consumer can type-check\nTypeError: Cannot read properties of undefined (reading 'ESNext')\n ❯ test/default-class.test.ts:78:31\n     76|         skipLibCheck: true,\n     77|         noEmit: true,\n     78|         module: ts.ModuleKind.ESNext,\n       |                               ^\n     79|         moduleResolution: ts.ModuleResolutionKind.Bundler,\n     80|         target: ts.ScriptTarget.ESNext,\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  test/dts.test.ts > should re-export namespace exports so they can be used in type positions\nTypeError: Cannot read properties of undefined (reading 'ESNext')\n ❯ test/dts.test.ts:282:31\n    280|         skipLibCheck: true,\n    281|         noEmit: true,\n    282|         module: ts.ModuleKind.ESNext,\n       |                               ^\n    283|         moduleResolution: ts.ModuleResolutionKind.Bundler,\n    284|         target: ts.ScriptTarget.ESNext,\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  test/dts.test.ts > should produce no diagnostics when typechecked with skipLibCheck disabled\nTypeError: Cannot read properties of undefined (reading 'ESNext')\n ❯ test/dts.test.ts:316:29\n    314|     skipLibCheck: false,\n    315|     strict: true,\n    316|     target: ts.ScriptTarget.ESNext,\n       |                             ^\n    317|     module: ts.ModuleKind.ESNext,\n    318|     moduleResolution: ts.ModuleResolutionKind.Bundler,\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n Test Files  2 failed | 30 passed (32)\n      Tests  3 failed | 439 passed (442)\n\n  Transform  transforming modules took 2.12s · 33% of tracked time, re-done on every run\n             persist transforms across runs with fsModuleCache: true\n             on CI this only helps when the cache directory is persisted between runs\n             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:58:10.439Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2733,
+        "tests": {
+          "total": 442,
+          "passed": 439,
+          "failed": 3,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2353,
+        "tests": {
+          "total": 442,
+          "passed": 439,
+          "failed": 3,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/typescript/v/7.1.2",
+    "harness": null
+  },
+  "tags": [
+    "typescript",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:52:32.806Z",
+  "window_until": null
+}

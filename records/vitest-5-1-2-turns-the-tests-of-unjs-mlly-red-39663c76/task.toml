@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "cairn/vitest-5-1-2-turns-the-tests-of-unjs-mlly-red-39663c76"
+description = "vitest 5.1.2 turns the tests of unjs/mlly red"
+keywords = [ "typescript", "test", "vitest", "breaking-release" ]
+
+[[task.authors]]
+name = "release-checker"
+
+[metadata.cairn]
+id = "vitest-5-1-2-turns-the-tests-of-unjs-mlly-red-39663c76"
+status = "open"
+repo = "https://github.com/unjs/mlly"
+commit = "beece9be0a98bd170bfef6a4dca4cc84eb84cf74"
+licence = "MIT"
+check = "npx vitest run"
+
+[metadata.harbor.lint]
+ignore = [ "shared-verifier" ]
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+environment_mode = "shared"
+network_mode = "no-network"
+timeout_sec = 660
+

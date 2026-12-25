@@ -1,23 +1,23 @@
 
  RUN  v5.1.2 /app
 
- ❯ test/utils-assert.test.ts (16 tests | 7 failed) 136ms
+ ❯ test/utils-assert.test.ts (16 tests | 7 failed) 305ms
    ✓ assert - true 1ms
    ✓ assert - false 0ms
-   ✓ assert - false stack trace 1ms
-   × assert - works without Error.captureStackTrace or Error.stackTraceLimit 1ms
-   × assert - works when Error.stackTraceLimit is non-writable 0ms
+   ✓ assert - false stack trace 2ms
+   × assert - works without Error.captureStackTrace or Error.stackTraceLimit 2ms
+   × assert - works when Error.stackTraceLimit is non-writable 1ms
    ✓ assert - respects Error.stackTraceLimit = 0 0ms
-   × assert - skips Error.captureStackTrace for non-positive or non-numeric stackTraceLimit 1ms
+   × assert - skips Error.captureStackTrace for non-positive or non-numeric stackTraceLimit 2ms
    × assert - preserves assertion error when Error.stackTraceLimit getter throws 0ms
-   ✓ assert - does not trigger Error.prepareStackTrace before trimming 0ms
-   ✓ assert - does not probe the stack when stackTraceLimit is invalid 0ms
-   ✓ assert - probes on Bun below 1.4 when the process global is absent 21ms
-   × assert - works in an isolated process with frozen Error with default stackTraceLim… 22ms
-   × assert - works in an isolated process with frozen Error with undefined stackTraceL… 22ms
-   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 20ms
-   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 21ms
-   × assert - works in an isolated process with Error.captureStackTrace getter that thr… 23ms
+   ✓ assert - does not trigger Error.prepareStackTrace before trimming 1ms
+   ✓ assert - does not probe the stack when stackTraceLimit is invalid 9ms
+   ✓ assert - probes on Bun below 1.4 when the process global is absent 56ms
+   × assert - works in an isolated process with frozen Error with default stackTraceLim… 42ms
+   × assert - works in an isolated process with frozen Error with undefined stackTraceL… 42ms
+   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 45ms
+   ✓ assert - works in an isolated process with restored stackTraceLimit descriptor aft… 55ms
+   × assert - works in an isolated process with Error.captureStackTrace getter that thr… 38ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -127,7 +127,7 @@ Received: "getter throws"
 
  Test Files  1 failed (1)
       Tests  7 failed | 9 passed (16)
-   Start at  00:36:12
-   Duration  452ms (import 43%, tests 36%, transform 21%)
+   Start at  00:57:58
+   Duration  721ms (tests 47%, import 32%, transform 21%)
 
 JSON report written to /out/report

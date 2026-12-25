@@ -17,7 +17,7 @@ assert client.get("/date/2024-Q1-05-06").json() == {"year": "2024-Q1", "month": 
 E       AssertionError: assert 200 == 404
 E        +  where 200 = <Response [200 OK]>.status_code
 E        +    where <Response [200 OK]> = get((('/date/' + ('-' * 1000)) + '/'))
-E        +      where get = <starlette.testclient.TestClient object at 0x10bbe7260>.get
+E        +      where get = <starlette.testclient.TestClient object at 0x10b242b40>.get
 
 tests/test_routing.py:263: AssertionError
 _______________ test_route_multiple_parameters_in_segment[trio] ________________
@@ -52,10 +52,10 @@ test_client_factory = functools.partial(<class 'starlette.testclient.TestClient'
 E       AssertionError: assert 200 == 404
 E        +  where 200 = <Response [200 OK]>.status_code
 E        +    where <Response [200 OK]> = get((('/date/' + ('-' * 1000)) + '/'))
-E        +      where get = <starlette.testclient.TestClient object at 0x10bbf88c0>.get
+E        +      where get = <starlette.testclient.TestClient object at 0x10b26d7f0>.get
 
 tests/test_routing.py:263: AssertionError
-======================== 2 failed, 107 passed in 7.80s =========================
+======================== 2 failed, 107 passed in 1.98s =========================
 ```
 
 Change the code so the check passes. Do not remove, skip or weaken any test. The check runs with no network.

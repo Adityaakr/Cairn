@@ -1,0 +1,59 @@
+diff --git a/HISTORY.md b/HISTORY.md
+index e2e023d12c93ed6bbf11c7264a7998e857d0c0cb..109426c33ae971b4b90e05e02fa66cb6907115d3 100644
+--- a/HISTORY.md
++++ b/HISTORY.md
+@@ -13,6 +13,8 @@ Our backwards-compatibility policy can be found [here](https://github.com/python
+ 
+ ## NEXT
+ 
++- Fix the msgspec converter passing typed deques directly to the encoder, which cannot serialize them. Deques are now unstructured into lists, including when nested in attrs classes or dataclasses.
++
+ - The msgspec converter now applies the same unstructuring hook to nested instances of recursive _attrs_ classes, so registered hooks and private attributes are no longer skipped below the top level.
+   ([#803](https://github.com/python-attrs/cattrs/pull/803))
+ - Dict unstructuring hook factories now inherit the converter's `omit_if_default` setting when `_cattrs_omit_if_default` is omitted. Explicit `True` or `False` values and per-attribute overrides retain their precedence.
+diff --git a/src/cattrs/preconf/msgspec.py b/src/cattrs/preconf/msgspec.py
+index 0623fda619746a7da46affe9f9410d492e5939a7..9f0a25b1f29e0c6ac64125e8af2392a1539b52d3 100644
+--- a/src/cattrs/preconf/msgspec.py
++++ b/src/cattrs/preconf/msgspec.py
+@@ -12,17 +12,17 @@ from threading import local
+ from typing import Any, TypeVar, Union, get_type_hints
+ 
+ from attrs import has as attrs_has
+-from attrs import resolve_types
+ from msgspec import Struct, convert, to_builtins
+ from msgspec.json import Encoder, decode
+ from typing_extensions import TypeForm
+ 
+ from .._compat import (
+-    fields,
++    adapted_fields,
+     frozendict,
+     get_args,
+     get_origin,
+     is_bare,
++    is_deque,
+     is_mapping,
+     is_sequence,
+     is_subclass,
+@@ -144,6 +144,9 @@ def configure_passthroughs(converter: Converter) -> None:
+ 
+ def seq_unstructure_factory(type, converter: Converter) -> UnstructureHook:
+     """The msgspec unstructure hook factory for sequences."""
++    if is_deque(type):
++        # msgspec cannot serialize deques directly.
++        return converter.gen_unstructure_iterable(type)
+     if is_bare(type):
+         type_arg = Any
+     else:
+@@ -195,10 +198,7 @@ def msgspec_attrs_unstructure_factory(
+     """
+     origin = get_origin(type)
+     base = origin or type
+-    attribs = fields(base)
+-    if attrs_has(type) and any(isinstance(a.type, str) for a in attribs):
+-        resolve_types(type)
+-        attribs = fields(base)
++    attribs = adapted_fields(base)
+ 
+     if msgspec_skips_private and any(attr.name.startswith("_") for attr in attribs):
+         # Private attributes we have to do ourselves.

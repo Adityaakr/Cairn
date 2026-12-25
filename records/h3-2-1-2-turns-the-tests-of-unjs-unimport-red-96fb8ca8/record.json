@@ -1,0 +1,95 @@
+{
+  "format": "cairn.record/1",
+  "id": "h3-2-1-2-turns-the-tests-of-unjs-unimport-red-96fb8ca8",
+  "title": "h3 2.1.2 turns the tests of unjs/unimport red",
+  "status": "open",
+  "rejection": null,
+  "repo": {
+    "url": "https://github.com/unjs/unimport",
+    "commit": "d3821ca6d9277c69ff5bb5282ed1aa52a6150e18"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript",
+    "runtime": {
+      "name": "node",
+      "version": "22"
+    },
+    "package_manager": "pnpm",
+    "workdir": ".",
+    "lockfile": "pnpm-lock.yaml",
+    "install": null,
+    "setup": []
+  },
+  "check": {
+    "command": "npx vitest run",
+    "kind": "test",
+    "timeout_sec": 600,
+    "held_files": [
+      "test/auto-extract.test.ts"
+    ],
+    "removed_files": []
+  },
+  "failure": "{\n      \"from\": \"h3\",\n-     \"name\": \"appendCorsHeaders\",\n+     \"name\": \"appendAcceptQuery\",\n    },\n    {\n      \"from\": \"h3\",\n-     \"name\": \"appendCorsPreflightHeaders\",\n+     \"name\": \"appendCorsHeaders\",\n    },\n    {\n      \"from\": \"h3\",\n-     \"name\": \"appendHeader\",\n+     \"name\": \"appendCorsPreflightHeaders\",\n    },\n    {\n      \"from\": \"h3\",\n-     \"name\": \"appendHeaders\",\n+     \"name\": \"appendHeader\",\n    },\n    {\n      \"from\": \"h3\",\n-     \"name\": \"appendResponseHeader\",\n+     \"name\": \"appendHeaders\",\n    },\n  ]\n\n ❯ test/auto-extract.test.ts:24:7\n     22|     expect(\n     23|       result1.slice(0, 5),\n     24|     ).toMatchInlineSnapshot(`\n       |       ^\n     25|       [\n     26|         {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n  Snapshots  1 failed\n Test Files  1 failed | 31 passed (32)\n      Tests  1 failed | 441 passed (442)\n\n  Transform  transforming modules took 2.15s · 30% of tracked time, re-done on every run\n             persist transforms across runs with fsModuleCache: true\n             on CI this only helps when the cache directory is persisted between runs\n             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns",
+  "change": null,
+  "difficulty": null,
+  "proof": {
+    "ran_at": "2026-12-25T00:57:44.172Z",
+    "engine": "0.1.0",
+    "platform": "darwin-arm64",
+    "runtime": "node 22.23.2",
+    "isolation": {
+      "network": "denied",
+      "method": "sandbox-exec"
+    },
+    "runs": [
+      {
+        "side": "old",
+        "attempt": 1,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 2241,
+        "tests": {
+          "total": 442,
+          "passed": 441,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-1.log"
+      },
+      {
+        "side": "old",
+        "attempt": 2,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_ms": 1884,
+        "tests": {
+          "total": 442,
+          "passed": 441,
+          "failed": 1,
+          "skipped": 0
+        },
+        "log": "proof/old-2.log"
+      }
+    ],
+    "warnings": []
+  },
+  "hardening": null,
+  "contributor": {
+    "handle": "release-checker",
+    "kind": "machine",
+    "url": null
+  },
+  "asked_by": null,
+  "source": {
+    "kind": "release_check",
+    "url": "https://www.npmjs.com/package/h3/v/2.1.2",
+    "harness": null
+  },
+  "tags": [
+    "h3",
+    "breaking-release"
+  ],
+  "created_at": "2026-12-25T00:52:17.762Z",
+  "window_until": null
+}

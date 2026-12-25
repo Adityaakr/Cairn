@@ -18,7 +18,7 @@
     "package_manager": "uv",
     "workdir": ".",
     "lockfile": "uv.lock",
-    "install": "UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev",
+    "install": "uv sync --frozen --no-default-groups --all-extras --group dev",
     "setup": []
   },
   "check": {
@@ -30,7 +30,7 @@
     ],
     "removed_files": []
   },
-  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0\ncodspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: codspeed-5.0.3, anyio-4.15.1\ncollected 105 items\n\ntests/test_routing.py .......................................F.......... [ 47%]\n.............................F.........................                  [100%]\n\n=================================== FAILURES ===================================\n________________ test_route_405_allow_header_is_sorted[asyncio] ________________\n\ntest_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='asyncio', backend_options={})\n\n    def test_route_405_allow_header_is_sorted(test_client_factory: TestClientFactory) -> None:\n        app = Starlette(routes=[Route(\"/\", homepage, methods=[\"POST\", \"GET\", \"DELETE\"])])\n        client = test_client_factory(app)\n        response = client.put(\"/\")\n        assert response.status_code == 405\n>       assert response.headers[\"allow\"] == \"DELETE, GET, HEAD, POST\"\nE       AssertionError: assert 'GET, HEAD, DELETE, POST' == 'DELETE, GET, HEAD, POST'\nE\nE         - DELETE, GET, HEAD, POST\nE         + GET, HEAD, DELETE, POST\n\ntests/test_routing.py:1274: AssertionError\n_________________ test_route_405_allow_header_is_sorted[trio] __________________\n\ntest_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='trio', backend_options={})\n\n    def test_route_405_allow_header_is_sorted(test_client_factory: TestClientFactory) -> None:\n        app = Starlette(routes=[Route(\"/\", homepage, methods=[\"POST\", \"GET\", \"DELETE\"])])\n        client = test_client_factory(app)\n        response = client.put(\"/\")\n        assert response.status_code == 405\n>       assert response.headers[\"allow\"] == \"DELETE, GET, HEAD, POST\"\nE       AssertionError: assert 'GET, HEAD, DELETE, POST' == 'DELETE, GET, HEAD, POST'\nE\nE         - DELETE, GET, HEAD, POST\nE         + GET, HEAD, DELETE, POST\n\ntests/test_routing.py:1274: AssertionError\n======================== 2 failed, 103 passed in 2.37s =========================",
+  "failure": "============================= test session starts ==============================\nplatform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0\ncodspeed: 5.0.3 (disabled, mode: walltime, callgraph: not supported, timer_resolution: 41.7ns)\nrootdir: /app\nconfigfile: pyproject.toml\nplugins: codspeed-5.0.3, anyio-4.15.1\ncollected 105 items\n\ntests/test_routing.py .......................................F.......... [ 47%]\n.............................F.........................                  [100%]\n\n=================================== FAILURES ===================================\n________________ test_route_405_allow_header_is_sorted[asyncio] ________________\n\ntest_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='asyncio', backend_options={})\n\n    def test_route_405_allow_header_is_sorted(test_client_factory: TestClientFactory) -> None:\n        app = Starlette(routes=[Route(\"/\", homepage, methods=[\"POST\", \"GET\", \"DELETE\"])])\n        client = test_client_factory(app)\n        response = client.put(\"/\")\n        assert response.status_code == 405\n>       assert response.headers[\"allow\"] == \"DELETE, GET, HEAD, POST\"\nE       AssertionError: assert 'GET, HEAD, DELETE, POST' == 'DELETE, GET, HEAD, POST'\nE\nE         - DELETE, GET, HEAD, POST\nE         + GET, HEAD, DELETE, POST\n\ntests/test_routing.py:1274: AssertionError\n_________________ test_route_405_allow_header_is_sorted[trio] __________________\n\ntest_client_factory = functools.partial(<class 'starlette.testclient.TestClient'>, backend='trio', backend_options={})\n\n    def test_route_405_allow_header_is_sorted(test_client_factory: TestClientFactory) -> None:\n        app = Starlette(routes=[Route(\"/\", homepage, methods=[\"POST\", \"GET\", \"DELETE\"])])\n        client = test_client_factory(app)\n        response = client.put(\"/\")\n        assert response.status_code == 405\n>       assert response.headers[\"allow\"] == \"DELETE, GET, HEAD, POST\"\nE       AssertionError: assert 'GET, HEAD, DELETE, POST' == 'DELETE, GET, HEAD, POST'\nE\nE         - DELETE, GET, HEAD, POST\nE         + GET, HEAD, DELETE, POST\n\ntests/test_routing.py:1274: AssertionError\n======================== 2 failed, 103 passed in 0.49s =========================",
   "change": {
     "files": 1,
     "additions": 1,
@@ -41,7 +41,7 @@
   },
   "difficulty": null,
   "proof": {
-    "ran_at": "2026-12-25T00:46:27.969Z",
+    "ran_at": "2026-12-25T00:56:13.217Z",
     "engine": "0.1.0",
     "platform": "darwin-arm64",
     "runtime": "python 3.12.15",
@@ -55,7 +55,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 1964,
+        "duration_ms": 1091,
         "tests": {
           "total": 105,
           "passed": 105,
@@ -69,7 +69,7 @@
         "attempt": 1,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 4383,
+        "duration_ms": 1358,
         "tests": {
           "total": 105,
           "passed": 103,
@@ -83,7 +83,7 @@
         "attempt": 1,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 4832,
+        "duration_ms": 1316,
         "tests": {
           "total": 103,
           "passed": 103,
@@ -97,7 +97,7 @@
         "attempt": 2,
         "exit_code": 1,
         "timed_out": false,
-        "duration_ms": 3878,
+        "duration_ms": 1146,
         "tests": {
           "total": 105,
           "passed": 103,
@@ -111,7 +111,7 @@
         "attempt": 2,
         "exit_code": 0,
         "timed_out": false,
-        "duration_ms": 2110,
+        "duration_ms": 1342,
         "tests": {
           "total": 105,
           "passed": 105,

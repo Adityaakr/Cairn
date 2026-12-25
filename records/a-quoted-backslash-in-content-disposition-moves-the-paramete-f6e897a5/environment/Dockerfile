@@ -6,4 +6,4 @@ WORKDIR /app
 RUN git init -q . && git remote add origin 'https://github.com/Kludex/python-multipart' && git fetch -q --depth 1 origin 3adaf2fdfc740130f1f478418f5749f59c2cd9fe && git checkout -q FETCH_HEAD
 COPY . /opt/cairn/
 RUN if [ -s /opt/cairn/before.patch ]; then git apply --binary --whitespace=nowarn /opt/cairn/before.patch; fi
-RUN UV_DYNAMIC_VERSIONING_BYPASS=0.0.0 uv sync --frozen --no-default-groups --all-extras --group dev
+RUN uv sync --frozen --no-default-groups --all-extras --group dev
