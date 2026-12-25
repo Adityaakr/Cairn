@@ -6,10 +6,13 @@ import type { CairnRecord, CaptureInput, Contributor, Rejection } from "@cairn/f
 import type { Answer } from "./record.ts";
 import { Store } from "./store.ts";
 
-/** A record the engine finished, and the folder it wrote. A rejected one may have no folder. */
+/** What the engine made of a submission. */
 export interface Built {
-  record: CairnRecord;
+  /** Null when it was turned down before there was anything to describe. */
+  record: CairnRecord | null;
+  /** The record's folder. Null when it was turned down. */
   dir: string | null;
+  rejection?: Rejection | null;
 }
 
 /**
@@ -24,7 +27,7 @@ export interface Engine {
    * `before` and `after` are diffs on the commit.
    */
   ask(input: { capture: CaptureInput; before: string | null; after: string | null; out: string }): Promise<Built>;
-  /** Run an open record's check with a proposed change. */
+  /** Run an open record's check with a proposed change. If it passes, the same record comes back verified. */
   answer(input: { openDir: string; patch: string; solver: Contributor; difficulty: Answer["difficulty"]; out: string }): Promise<Built>;
 }
 
@@ -90,10 +93,10 @@ export class Desk {
       this.#questions.set(question.id, { ...question, status: "checking" });
       try {
         return await inTemp(async (out) => {
-          const { record, dir } = await this.#engine.ask({ capture, before, after, out });
-          if (record.status === "rejected") return set({ status: "rejected", rejection: record.rejection });
+          const { record, dir, rejection } = verdict(await this.#engine.ask({ capture, before, after, out }));
+          if (rejection) return set({ status: "rejected", rejection });
           const wanted = after === null ? "open" : "verified";
-          if (record.status !== wanted || !dir) throw new Error(`the engine did not return ${wanted === "open" ? "an open" : "a verified"} record`);
+          if (record?.status !== wanted || !dir) throw new Error(`the engine did not return ${wanted === "open" ? "an open" : "a verified"} record`);
           const known = this.#store.get(record.id);
           if (known) return set({ status: wanted === "open" ? "already_open" : "already_shared", record_id: known.record.id });
           this.#store.install(dir, record.id);
@@ -117,7 +120,6 @@ export class Desk {
       error: null,
       proof: null,
       change: null,
-      result_id: null,
       submitted_at: new Date().toISOString(),
       finished_at: null,
     };
@@ -142,26 +144,27 @@ export class Desk {
       this.#store.saveAnswer(done);
       return done;
     };
-    if (this.#store.get(answer.record_id)?.record.status !== "open") return finish({ status: "superseded" });
+    const current = this.#store.get(answer.record_id)?.record;
+    if (current?.status !== "open") {
+      // Stopped between installing this answer's record and saving its verdict.
+      const own = answer.status === "verifying" && current?.status === "verified" && current.contributor.handle === answer.handle;
+      return own ? finish({ status: "verified", proof: current.proof, change: current.change }) : finish({ status: "superseded" });
+    }
     this.#store.saveAnswer({ ...answer, status: "verifying" });
     try {
       return await inTemp(async (out) => {
-        const { record, dir } = await this.#engine.answer({
+        const { record, dir, rejection } = verdict(await this.#engine.answer({
           openDir: this.#store.path(answer.record_id),
           patch: this.#store.answerPatch(answer),
           solver: { handle: answer.handle, kind: "person", url: null },
           difficulty: answer.difficulty,
           out,
-        });
-        const facts = { proof: record.proof, change: record.change };
-        if (record.status === "rejected") return finish({ ...facts, status: "rejected", rejection: record.rejection });
-        if (record.status !== "verified" || !dir) throw new Error("the engine did not return a verdict");
-        // Install, then save the answer, then drop the question. A crash between
-        // any two of these leaves a state that the next start reads correctly.
+        }));
+        const facts = { proof: record?.proof ?? null, change: record?.change ?? null };
+        if (rejection) return finish({ ...facts, status: "rejected", rejection });
+        if (record?.status !== "verified" || record.id !== answer.record_id || !dir) throw new Error("the engine did not return a verdict on this record");
         this.#store.install(dir, record.id);
-        const done = finish({ ...facts, status: "verified", result_id: record.id });
-        if (record.id !== answer.record_id) this.#store.removeSolved(answer.record_id);
-        return done;
+        return finish({ ...facts, status: "verified" });
       });
     } catch (err) {
       return finish({ status: "error", error: message(err) });
@@ -178,4 +181,5 @@ async function inTemp<T>(use: (dir: string) => Promise<T>): Promise<T> {
   }
 }
 
+const verdict = (built: Built) => ({ ...built, rejection: built.rejection ?? built.record?.rejection ?? null });
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));

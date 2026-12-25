@@ -24,8 +24,6 @@ export interface Answer {
   error: string | null;
   proof: Proof | null;
   change: Change | null;
-  /** The solved record this answer became. Only with status verified. */
-  result_id: string | null;
   submitted_at: string;
   finished_at: string | null;
 }

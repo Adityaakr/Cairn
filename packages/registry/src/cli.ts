@@ -16,6 +16,7 @@ export  Writes record folders and a Harbor registry.json, ready to hand to a buy
 
 Environment
   CAIRN_RECORDS      records folder, if --records is not given
+  CAIRN_HIDDEN       folder of hidden tests, outside the public repo
   CAIRN_BUYER_KEYS   comma-separated keys that open the fresh feed over HTTP
   CAIRN_WEB_ORIGINS  comma-separated browser origins allowed to ask and answer
 `;
@@ -48,13 +49,17 @@ if (values.help) {
   process.exitCode = 2;
 }
 
+function openStore(): Store {
+  return new Store(records, { hiddenDir: process.env.CAIRN_HIDDEN ?? null });
+}
+
 async function serveCommand() {
   const port = Number(values.port ?? process.env.PORT ?? 8787);
   const host = values.host;
   const { engine, reason } = await loadEngine();
   const local = ["127.0.0.1", "localhost", "::1"].includes(host);
   const { app } = createApp({
-    store: new Store(records),
+    store: openStore(),
     engine,
     buyerKeys: list(process.env.CAIRN_BUYER_KEYS),
     webOrigins: process.env.CAIRN_WEB_ORIGINS ? list(process.env.CAIRN_WEB_ORIGINS) : ["http://localhost:3000", "http://127.0.0.1:3000"],
@@ -76,7 +81,7 @@ function exportCommand() {
     process.exitCode = 2;
     return;
   }
-  const store = new Store(records);
+  const store = openStore();
   const chosen = split(store.all())[values.window as "free" | "fresh"];
   const out = resolve(values.out);
   const dataset = harborDataset(store, chosen, `cairn-${values.window}`, values.window === "free" ? "Cairn records past their 90-day window, open to everyone." : "Cairn records from the last 90 days.");

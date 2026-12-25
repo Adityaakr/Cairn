@@ -30,15 +30,16 @@ A failure of the machine is recorded as `error` and never counts against the sol
 - `capture.before` and `capture.after` must be null or name `before.patch` and `after.patch`. Send exactly the files the capture names.
 - An empty `after.patch` means the fix was to go back to the commit.
 - `source.kind` is `session` with a fix and `ask` without one. Mined and machine-filed records come in through Git.
-- Asking, sharing and answering return 503 when the registry has no engine.
+- Asking, sharing and answering return 503 when the registry has no engine. `pnpm install` builds it, and `GET /health` says whether it loaded.
+- The registry never adds a hidden test itself, because that calls a paid model.
 
 ## Files
 
     records/<id>/                       one Harbor task, written by the engine
-    answers/<open record id>/<n>.json   one answer and its verdict
-    answers/<open record id>/<n>.patch  the change it proposed
+    answers/<record id>/<n>.json        one answer and its verdict
+    answers/<record id>/<n>.patch       the change it proposed
 
-Solving a question replaces its folder with the solved record, which has its own id. The old id still works in the API. Without the API, find the answer with status `verified` in `answers/<old id>/` and follow its `result_id`.
+Solving a question replaces its folder with the verified record, under the same id.
 
 Profiles and the scoreboard come from these files alone. The API writes them and never commits them, so `git add records answers` when you want to publish.
 
@@ -51,10 +52,11 @@ To hand a batch to a buyer as folders:
 | Variable | Use |
 |---|---|
 | `CAIRN_RECORDS` | Records folder. Defaults to `records/` in this repo |
+| `CAIRN_HIDDEN` | Folder of hidden tests, `<id>/` for each record, from the engine's `--hidden`. Buyers get them with the task, and everyone does once the window ends |
 | `CAIRN_BUYER_KEYS` | Comma-separated keys for the fresh feed. With none set, it stays closed |
 | `CAIRN_WEB_ORIGINS` | Browser origins that may ask and answer. Defaults to `http://localhost:3000` |
 
 ## Limits to know about
 
 - Handles are not checked. Anyone who can reach the API can use any name, so keep it on your own machine until sign-in exists.
-- The window is enforced by this API only. Anything committed to a public repo can be read there, so a hidden test must stay out of `records/` until its window ends.
+- The window is enforced by this API only. Anything committed to a public repo can be read there, so a hidden test must stay out of `records/` until its window ends. Keep it in `CAIRN_HIDDEN`, outside the repo.

@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateRecordDir } from "@cairn/format";
 import { expect, test, vi } from "vitest";
@@ -38,7 +38,7 @@ test("the folders these tests use pass the real validator", async () => {
 });
 
 test("ask, answer wrongly, answer rightly, and the record closes", async () => {
-  const { dir, get, post } = setup();
+  const { get, post } = setup();
   const asked = await post("/ask", question);
   expect(asked).toMatchObject({ status: 202, body: { status: "queued", record_id: null } });
   await vi.waitFor(async () => expect((await get(`/questions/${asked.body.id}`)).body.status).toBe("open"));
@@ -51,22 +51,17 @@ test("ask, answer wrongly, answer rightly, and the record closes", async () => {
 
   const right = await post(`/records/${id}/answers?wait=1`, { handle: "ada", model: "model-b", patch: PATCH });
   expect(right.body.status).toBe("verified");
-  const solved = right.body.result_id;
-  expect(solved).not.toBe(id);
-  expect(existsSync(join(dir, id))).toBe(false);
 
-  // The question's old address leads to the solved record, with every answer.
-  for (const address of [id, solved]) {
-    expect((await get(`/records/${address}`)).body).toMatchObject({
-      id: solved,
-      status: "verified",
-      contributor: { handle: "ada" },
-      asked_by: { handle: "grace" },
-      in_window: true,
-      change_patch: PATCH,
-      answers: [{ status: "rejected" }, { status: "verified" }],
-    });
-  }
+  // The record keeps its address, with every answer it was sent.
+  expect((await get(`/records/${id}`)).body).toMatchObject({
+    id,
+    status: "verified",
+    contributor: { handle: "ada" },
+    asked_by: { handle: "grace" },
+    in_window: true,
+    change_patch: PATCH,
+    answers: [{ status: "rejected" }, { status: "verified" }],
+  });
   expect((await post(`/records/${id}/answers`, { handle: "eve", patch: PATCH })).status).toBe(409);
   expect((await get("/records")).body.total).toBe(1);
 
@@ -77,11 +72,8 @@ test("ask, answer wrongly, answer rightly, and the record closes", async () => {
   ]);
   expect(board.models.map((m: any) => m.name)).toEqual(["model-b", "model-a"]);
   expect(board.contributors).toEqual([]);
-  expect((await get("/profiles/ADA")).body).toMatchObject({ handle: "ada", solves: [{ id: solved }], contributions: [], credit: { verified_records: 1, measured: 0, earnings_usd: null } });
-  expect((await get("/profiles/grace")).body).toMatchObject({ asks: [{ id: solved }], credit: { verified_records: 0 } });
-
-  const fresh = new Store(dir);
-  expect(fresh.get(id)?.record.id).toBe(solved);
+  expect((await get("/profiles/ADA")).body).toMatchObject({ handle: "ada", solves: [{ id }], contributions: [], credit: { verified_records: 1, measured: 0, earnings_usd: null } });
+  expect((await get("/profiles/grace")).body).toMatchObject({ asks: [{ id }], credit: { verified_records: 0 } });
 });
 
 test("two right answers at once: the first closes it, the second is superseded", async () => {
@@ -110,6 +102,29 @@ test("answers waiting at shutdown are checked after a restart", async () => {
   const revived = setup({}, stuck.dir);
   await revived.desk!.idle();
   expect((await revived.get(`/records/${id}`)).body.status).toBe("verified");
+});
+
+test("a stop between installing the record and saving the verdict keeps the solver's credit", async () => {
+  const { dir, store, post, ask } = setup();
+  const id = await ask();
+  const { body } = await post(`/records/${id}/answers?wait=1`, { handle: "ada", patch: PATCH });
+  store.saveAnswer({ ...body, status: "verifying", proof: null, change: null, finished_at: null });
+  const revived = setup({}, dir);
+  await revived.desk!.idle();
+  expect((await revived.get(`/records/${id}/answers`)).body.answers).toMatchObject([{ status: "verified", change: { files: 1 } }]);
+});
+
+test("a hidden test kept outside the records goes to buyers and to nobody else", async () => {
+  const dir = tempDir();
+  const hiddenDir = join(dir, "..", "hidden");
+  writeRecord(dir, { id: "fresh" });
+  mkdirSync(join(hiddenDir, "fresh/tests"), { recursive: true });
+  writeFileSync(join(hiddenDir, "fresh/tests/hidden.js"), "the hidden part");
+  const { get } = setup({ store: new Store(dir, { hiddenDir }), buyerKeys: ["buyer-one"] }, dir);
+  const seen = JSON.stringify([(await get("/records/fresh")).body, (await get("/records/fresh/task")).body, (await get("/feed/export?window=free")).body]);
+  expect(seen).not.toContain("the hidden part");
+  const [paid] = (await get("/feed/export", { authorization: "Bearer buyer-one" })).body;
+  expect(paid.tasks[0].files["tests/hidden.js"]).toBe("the hidden part");
 });
 
 test("a question whose check already passes is turned down, with the reason", async () => {

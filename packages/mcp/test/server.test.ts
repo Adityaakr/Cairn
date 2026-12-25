@@ -73,13 +73,13 @@ test("find nothing, ask, get solved, find the fix", async () => {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ handle: "ada", patch: PATCH }),
   });
-  const solved = ((await res.json()) as any).result_id;
+  expect(((await res.json()) as any).status).toBe("verified");
 
   const found = await use("cairn_find", { query: "AssertionError: expected 1 to be 2 at /srv/app/date.test.ts:9:3" });
-  expect(found.text).toContain(solved);
+  expect(found.text).toContain(id);
   expect(found.text).toContain("verified, the change passed");
 
-  // The id the asker was given still works, and now holds the fix.
+  // The id the asker was given now holds the fix.
   const record = await use("cairn_get_record", { id });
   expect(record.text).toContain("+export const a = 2;");
   expect(record.text).toContain("Solved by: ada");

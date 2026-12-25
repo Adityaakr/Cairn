@@ -27,9 +27,10 @@ export const PATCH = `diff --git a/src/a.ts b/src/a.ts
 `;
 export const WRONG = PATCH.replace("a = 2", "a = 3");
 
-export function tempDir(): string {
+/** Concurrent tests pass their own `onTestFinished`, because the global one cannot tell them apart. */
+export function tempDir(cleanUp: (fn: () => void) => void = onTestFinished): string {
   const dir = mkdtempSync(join(tmpdir(), "cairn-registry-test-"));
-  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+  cleanUp(() => rmSync(dir, { recursive: true, force: true }));
   return join(dir, "records");
 }
 
@@ -118,11 +119,10 @@ export const scripted: Engine = {
   },
   async answer({ openDir, patch, solver, out }): Promise<Built> {
     const open = JSON.parse(await import("node:fs/promises").then((fs) => fs.readFile(join(openDir, "record.json"), "utf8")));
-    const base = { title: open.title, repo: open.repo, check: open.check, contributor: solver, asked_by: open.contributor, source: { kind: "ask" }, created_at: daysAgo(0) };
+    const base = { title: open.title, repo: open.repo, check: open.check, contributor: solver, asked_by: open.contributor, source: { kind: "ask" }, created_at: daysAgo(0), id: open.id };
     if (!patch.includes("a = 2")) {
-      return { record: makeRecord({ ...base, id: open.id, status: "rejected", rejection: { code: "new_fails", message: "The check still fails." } }), dir: null };
+      return { record: makeRecord({ ...base, status: "rejected", rejection: { code: "new_fails", message: "The check still fails." } }), dir: null };
     }
-    const over = { ...base, id: recordId({ title: open.title, repo: open.repo.url, commit: open.repo.commit, command: open.check.command, change: patch }) };
-    return { record: makeRecord(over), dir: writeRecord(out, over, {}, patch) };
+    return { record: makeRecord(base), dir: writeRecord(out, base, {}, patch) };
   },
 };
