@@ -1,7 +1,7 @@
 {
   "name": "@cairn/registry",
   "version": "0.1.0",
-  "description": "Record store, search index and local HTTP API for Cairn.",
+  "description": "Cairn turns solved bugs into tests and fixes that any agent can reuse. This is the registry: record store, search index and local HTTP API.",
   "license": "MIT",
   "private": true,
   "type": "module",

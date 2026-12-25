@@ -1,7 +1,8 @@
 {
   "name": "@cairn/format",
   "version": "0.1.0",
-  "description": "The Cairn record format: schema, validator and Harbor task files.",
+  "description": "Cairn turns solved bugs into tests and fixes that any agent can reuse. This is the record format: schema, validator and Harbor task files.",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": {

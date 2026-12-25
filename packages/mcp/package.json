@@ -1,7 +1,7 @@
 {
   "name": "@cairn/mcp",
   "version": "0.1.0",
-  "description": "MCP server that lets an agent search Cairn before it tries a fix.",
+  "description": "Cairn turns solved bugs into tests and fixes that any agent can reuse. This is the MCP server, which lets an agent search Cairn before it tries a fix.",
   "license": "MIT",
   "private": true,
   "type": "module",

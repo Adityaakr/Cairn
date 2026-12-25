@@ -1,7 +1,7 @@
 {
   "name": "@cairn/cli",
   "version": "0.1.0",
-  "description": "Turn the fix your agent just found into a public record anyone can run.",
+  "description": "Cairn turns solved bugs into tests and fixes that any agent can reuse. This is the command line: share a fix, ask with a failing test, find a record.",
   "license": "MIT",
   "type": "module",
   "bin": {

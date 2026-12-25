@@ -1,7 +1,8 @@
 {
   "name": "@cairn/engine",
   "version": "0.1.0",
-  "description": "Rebuilds a solved session, proves the fix with no network, and writes the record.",
+  "description": "Cairn turns solved bugs into tests and fixes that any agent can reuse. This is the engine: it rebuilds a solved session, proves the fix with no network, and writes the record.",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "cairn-engine": "./bin/engine.js"
