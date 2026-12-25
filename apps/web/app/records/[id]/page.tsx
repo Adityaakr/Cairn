@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Command } from "@/components/copy";
 import { Diff } from "@/components/diff";
 import { AnswerForm, KeepFresh } from "@/components/forms";
@@ -216,8 +216,11 @@ function Side({ r }: { r: RecordDetail }) {
 }
 
 export default async function RecordPage({ params }: Props) {
-  const r = await getRecord((await params).id);
+  const { id } = await params;
+  const r = await getRecord(id);
   if (!r) notFound();
+  // A solved question gets a new id. Links to the old one still work.
+  if (r.id !== id) permanentRedirect(`/records/${r.id}`);
   const { live, canVerify } = await registry();
   const waiting = r.answers.some((a) => a.status === "queued" || a.status === "verifying");
   const who = r.status === "open" ? (r.askedBy ?? r.contributor) : r.contributor;
@@ -310,7 +313,7 @@ export default async function RecordPage({ params }: Props) {
                 </p>
                 <Command label="Get the code">{`git clone ${r.repoUrl} && cd ${r.repoName.split("/").at(-1)}\ngit checkout ${r.commit}`}</Command>
                 {live && canVerify ? (
-                  <AnswerForm record={r.id} />
+                  <AnswerForm key={r.answers.filter((a) => a.finishedAt).length} record={r.id} />
                 ) : (
                   <p className="said" style={{ background: "var(--sunk)" }}>
                     {live ? "The registry has no engine attached right now, so it cannot check an answer." : "This page was built from the records folder, with no registry running, so it cannot take an answer."}

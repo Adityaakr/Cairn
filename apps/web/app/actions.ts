@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { send } from "@/lib/data";
 
@@ -37,5 +38,7 @@ export async function submitAnswer(_: FormState, form: FormData): Promise<FormSt
     note: orNull(v.note),
   });
   if (!res.ok) return { error: res.error, values: v };
+  // Draws the record again with this answer in its list, which then keeps itself fresh.
+  revalidatePath("/records/[id]", "page");
   return { sent: "Your change is in the queue. Cairn runs the check on both sides, then posts the verdict here." };
 }
