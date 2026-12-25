@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { registryUrl } from './context.js';
 import type { Store } from './core/store.js';
 import { CairnError } from './ui.js';
 
@@ -51,6 +52,17 @@ function onPath(file: string): boolean {
 
 const PLUGIN = 'cairn@cairn';
 
+/**
+ * The npm package puts the MCP server inside the plugin as dist/mcp.mjs. This starts it
+ * from the installed copy, against the registry and handle `cairn init` was given.
+ */
+function mcpConfig(store: Store): string {
+  const handle = store.config().handle;
+  const env: Record<string, string> = { CAIRN_API: registryUrl(store), CAIRN_HARNESS: 'claude-code' };
+  if (handle) env.CAIRN_HANDLE = handle;
+  return `${JSON.stringify({ mcpServers: { cairn: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/dist/mcp.mjs'], env } } }, null, 2)}\n`;
+}
+
 const claudeCode: HarnessSetup = {
   id: 'claude-code',
   name: 'Claude Code',
@@ -72,6 +84,7 @@ const claudeCode: HarnessSetup = {
     rmSync(market, { recursive: true, force: true });
     mkdirSync(join(market, '.claude-plugin'), { recursive: true, mode: 0o700 });
     cpSync(pluginSource('claude-code'), join(market, 'cairn'), { recursive: true });
+    if (existsSync(join(market, 'cairn/dist/mcp.mjs'))) writeFileSync(join(market, 'cairn/.mcp.json'), mcpConfig(store));
     writeFileSync(
       join(market, '.claude-plugin/marketplace.json'),
       `${JSON.stringify({ name: 'cairn', owner: { name: 'Cairn' }, plugins: [{ name: 'cairn', source: './cairn', description: 'Turns a fix your agent found into a public record.' }] }, null, 2)}\n`,

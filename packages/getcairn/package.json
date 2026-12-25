@@ -1,0 +1,43 @@
+{
+  "name": "getcairn",
+  "version": "0.1.0",
+  "description": "Cairn turns solved bugs into tests and fixes that any agent can reuse. One package: the cairn command, the Claude Code and opencode plugins, and the MCP server.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "getcairn": "dist/cairn.js",
+    "cairn": "dist/cairn.js",
+    "cairn-mcp": "dist/cairn-mcp.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Adityaakr/Cairn.git",
+    "directory": "packages/getcairn"
+  },
+  "homepage": "https://github.com/Adityaakr/Cairn#readme",
+  "bugs": "https://github.com/Adityaakr/Cairn/issues",
+  "keywords": [
+    "cairn",
+    "agents",
+    "mcp",
+    "claude-code",
+    "testing",
+    "debugging"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
