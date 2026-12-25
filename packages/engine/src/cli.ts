@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { contributorSchema, validateRecordDir } from "@cairn/format";
+import { contributorSchema, harnessSchema, validateRecordDir } from "@cairn/format";
 import { rebuild, verify, verifyAnswer, type VerifyOptions, type VerifyResult } from "./engine.js";
 import { EngineError, Rejected } from "./errors.js";
 import { publish } from "./publish.js";
@@ -16,6 +16,7 @@ const HELP = `cairn-engine: rebuild a solved session, prove it, and write the re
       --hidden <dir>                  Where to keep the hidden test, outside the public records
   engine answer <record> <patch>      Try a change on an open record
       --handle <name>                 Who solved it
+      --harness <name>                What they solved it in, such as claude-code or openhands
       --publish <records>             Write the answered record if it holds
   engine rebuild <dir> --to <folder>  Build one side with its packages installed, to look into it
       --side old|new                  Which side (default: old)
@@ -37,6 +38,7 @@ export async function main(argv: string[]): Promise<number> {
       harden: { type: "boolean" },
       hidden: { type: "string" },
       handle: { type: "string" },
+      harness: { type: "string" },
       to: { type: "string" },
       side: { type: "string", default: "old" },
       json: { type: "boolean" },
@@ -90,7 +92,10 @@ export async function main(argv: string[]): Promise<number> {
     if (!values.handle) throw new EngineError("engine answer needs --handle <name>.");
     const contributor = contributorSchema.safeParse({ handle: values.handle });
     if (!contributor.success) throw new EngineError(`--handle ${contributor.error.issues[0]!.message}`);
-    result = await verifyAnswer(need(0, "an open record"), { patch: await readFile(need(1, "a patch file"), "utf8"), contributor: contributor.data }, options);
+    const harness = harnessSchema.optional().safeParse(values.harness);
+    if (!harness.success) throw new EngineError(`--harness ${harness.error.issues[0]!.message}`);
+    const patch = await readFile(need(1, "a patch file"), "utf8");
+    result = await verifyAnswer(need(0, "an open record"), { patch, contributor: contributor.data, harness: harness.data ?? null }, options);
   }
 
   const writable = result.record && result.files.size > 0 && (result.status !== "rejected" || values["allow-rejected"]);

@@ -24,6 +24,11 @@ const httpsUrl = z.url({ protocol: /^https$/ });
 const oneLine = (max: number) =>
   z.string().trim().min(1).max(max).refine((s) => !/[\r\n]/.test(s), "must be one line");
 
+/** The program that ran the agent, such as claude-code, opencode or openhands. */
+export const harnessSchema = oneLine(80);
+/** The model the agent used, by the name its maker gives it. */
+export const modelSchema = oneLine(80);
+
 /** A public HTTPS repo URL with no credentials. The engine also proves it is public, by cloning without any. */
 export const repoUrlSchema = httpsUrl.refine((value) => {
   // zod runs this even when the URL check above has already failed.
@@ -153,7 +158,8 @@ export const sourceSchema = z.strictObject({
   /** session: caught live. ask: an open record. mined: from public Git history. release_check: the release checker. */
   kind: z.enum(["session", "ask", "mined", "release_check"]),
   url: httpsUrl.nullable().default(null),
-  harness: oneLine(80).nullable().default(null),
+  /** What the fix was made in. On an answered record it is the solver's, as they named it. */
+  harness: harnessSchema.nullable().default(null),
 });
 
 export const hardeningSchema = z.strictObject({
@@ -232,7 +238,7 @@ export const captureStateSchema = z.union([
 ]);
 
 export const sessionSchema = z.strictObject({
-  harness: oneLine(80).nullable().default(null),
+  harness: harnessSchema.nullable().default(null),
   started_at: timestamp.nullable().default(null),
   ended_at: timestamp.nullable().default(null),
   tool_calls: z.number().int().nonnegative().nullable().default(null),

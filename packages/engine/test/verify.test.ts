@@ -98,7 +98,7 @@ describe("an open record", () => {
   });
   afterAll(() => repo.remove());
 
-  const answer = (patch: string) => verifyAnswer(open, { patch, contributor: { handle: "solver", kind: "agent", url: null } }, repo.options);
+  const answer = (patch: string) => verifyAnswer(open, { patch, contributor: { handle: "solver", kind: "agent", url: null }, harness: "openhands" }, repo.options);
   const onQuestion = (body: string) => repo.patch({ "src/sum.js": body }, WITH_TEST);
 
   it("has no solution, and refuses a question whose check passes", async () => {
@@ -117,7 +117,7 @@ describe("an open record", () => {
 
   it("becomes verified under the same id when an answer passes", async () => {
     const result = await answer(onQuestion(FIXED));
-    expect(result.record).toMatchObject({ status: "verified", contributor: { handle: "solver" }, asked_by: { handle: "fixture" } });
+    expect(result.record).toMatchObject({ status: "verified", contributor: { handle: "solver" }, asked_by: { handle: "fixture" }, source: { kind: "ask", harness: "openhands" } });
     const path = await publish(result, join(repo.root, "records"));
     expect(path).toBe(open);
     expect(JSON.parse(readFileSync(join(open, "record.json"), "utf8")).status).toBe("verified");

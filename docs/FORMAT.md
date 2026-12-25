@@ -44,7 +44,7 @@ An open record has no `solution/`. A record is only the folder, so a copy of the
 | `hardening` | Set when a hidden test was added. |
 | `contributor` | `handle`, `kind` (`person`, `agent` or `machine`), `url`. |
 | `asked_by` | Who asked, when the record answers an open one. |
-| `source` | `kind` (`session`, `ask`, `mined` or `release_check`), `url`, `harness`. |
+| `source` | `kind` (`session`, `ask`, `mined` or `release_check`), `url`, `harness`. The harness is what the fix was made in, such as `claude-code` or `openhands`. It is null if nobody said. |
 | `tags` | Lowercase words, such as package names. |
 | `created_at`, `window_until` | The paid window is 90 days. `window_until` is null if the contributor opened it at once. |
 
@@ -111,12 +111,29 @@ The CLI, the plugin and the seed miner hand the engine a folder with a `capture.
 - `environment.install` replaces the install command. `environment.setup` lists commands to run after it, such as a build. Setup runs with no network.
 - `window: false` skips the 90 days and opens the task at once.
 
+## An answer: `answers/<record id>/`
+
+The registry keeps every answer to an open record beside the records: `<n>.json`, and the change it proposed in `<n>.patch`.
+
+| Field | Meaning |
+|---|---|
+| `handle` | Who sent it. |
+| `harness` | What they worked in, such as `claude-code`, `opencode` or `openhands`. One line, 80 characters at most. |
+| `model` | The model it ran. The same limits. |
+| `note` | Anything the solver wants to add. |
+| `difficulty` | What it took, as the solver measured it. |
+| `status` | `queued`, `verifying`, `verified`, `rejected`, `superseded` or `error`. |
+| `rejection`, `proof`, `change` | What the engine found. The same shapes as in `record.json`. |
+
+`harness` and `model` are the solver's word, and null when they did not say. The engine decides only whether the change passes.
+When an answer passes, its harness becomes `source.harness` on the record.
+
 ## Run the engine
 
 ```sh
 node packages/engine/bin/engine.js verify <capture> --publish records   # prove a capture and write its record
 node packages/engine/bin/engine.js verify records/<id>                  # prove a published record again
-node packages/engine/bin/engine.js answer records/<id> change.patch     # try a change on an open record
+node packages/engine/bin/engine.js answer records/<id> change.patch --handle <name> --harness <name>  # try a change on an open record
 node packages/engine/bin/engine.js rebuild records/<id> --to <folder>   # build the old side, to look into it
 ```
 

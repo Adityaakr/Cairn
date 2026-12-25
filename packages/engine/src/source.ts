@@ -19,6 +19,8 @@ import type { GeneratedLock } from "./toolchain.js";
 export interface Answer {
   patch: string;
   contributor: Contributor;
+  /** What the solver worked in. Null when they did not say. */
+  harness?: string | null;
   difficulty?: Difficulty | null;
 }
 
@@ -155,6 +157,8 @@ export async function answerSource(dir: string, answer: Answer): Promise<Source>
     difficulty: answer.difficulty ?? null,
     contributor: answer.contributor,
     asked_by: record.contributor,
+    // The asker's harness did not make this fix, so it never carries over.
+    source: { ...question.source, harness: answer.harness ?? null },
     async load(repo) {
       const touched = patchPaths(answer.patch).filter((path) => held.has(path));
       if (touched.length > 0) throw new Rejected("question_changed", "The answer edits the test that asks the question.", touched);
