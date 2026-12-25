@@ -1,4 +1,4 @@
-const BAD = /\b(error|fail(ed|ure|ing)?|exception|traceback|assert\w*|cannot|not found|expected|received|panic)\b|✗|✖|×|^\s*E\s{2,}/i;
+const BAD = /\b(\w*error|fail(ed|ure|ing)?|exception|traceback|assert\w*|cannot|not found|expected|received|panic)\b|✗|✖|×|^\s*E\s{2,}/i;
 
 /** Terminal output, with the lines that say what broke picked out. */
 export function Output({ text }: { text: string }) {

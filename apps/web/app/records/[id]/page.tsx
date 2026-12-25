@@ -281,7 +281,9 @@ export default async function RecordPage({ params }: Props) {
               {r.failure ? (
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region needs the keyboard
                 <div className="out" tabIndex={0} role="region" aria-label="Failing output">
-                  <Output text={foldPassing(r.failure)} />
+                  <div>
+                    <Output text={foldPassing(r.failure)} />
+                  </div>
                 </div>
               ) : (
                 <p className="small" style={{ padding: "1rem 1.15rem" }}>
