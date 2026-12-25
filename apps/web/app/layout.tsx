@@ -1,57 +1,99 @@
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Fx } from "@/components/fx";
+import { DotStrip } from "@/components/halftone";
+import { Cross } from "@/components/icons";
 import { Nav } from "@/components/nav";
-import { Logo } from "@/components/ui";
-import { NAV, REPO } from "@/lib/site";
+import { Logo, Sep } from "@/components/ui";
+import { FOOTER, REPO } from "@/lib/site";
 import "./globals.css";
+import "./app.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.CAIRN_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Cairn: solved bugs shouldn’t die in a chat", template: "%s | Cairn" },
-  description: "Cairn turns the fix your agent just found into a public record anyone can run. Free to search.",
+  description: "Cairn turns solved bugs into tests and fixes that any agent can reuse.",
   openGraph: { siteName: "Cairn", type: "website" },
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#0a0d14", colorScheme: "dark" };
 
-/** Fine speckle for the stones, drawn by the browser so there is no image to load. */
-const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .08 0 0 0 0 .09 0 0 0 0 .1 0 0 0 -1.6 1.02"/></filter><rect width="100%" height="100%" filter="url(#g)" opacity=".5"/></svg>',
-)}")`;
+function Footer() {
+  return (
+    <footer className="sec foot">
+      <div className="in" style={{ paddingTop: 0 }}>
+        <div className="foot-row">
+          <div className="foot-brand">
+            <Link className="brand" href="/" aria-label="Cairn home">
+              <Logo />
+              <span>Cairn</span>
+            </Link>
+            <p>A question is a failing test. An answer makes it pass.</p>
+            <p>© 2026 Cairn</p>
+            <a className="social" href={REPO} aria-label="Cairn on GitHub">
+              <Image src="/logos/github.svg" alt="" width={24} height={24} unoptimized />
+            </a>
+          </div>
+          {FOOTER.map((c) => (
+            <div key={c.title}>
+              <h2>{c.title}</h2>
+              <ul>
+                {c.links.map((l) => (
+                  <li key={l.label}>
+                    {l.href.startsWith("http") ? (
+                      <a href={l.href} data-scramble>
+                        <Cross />
+                        <span>{l.label}</span>
+                      </a>
+                    ) : (
+                      <Link href={l.href} data-scramble>
+                        <Cross />
+                        <span>{l.label}</span>
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="wordmark" aria-hidden="true">
+          <svg viewBox="0 0 1272 292">
+            <defs>
+              <linearGradient id="word" x1="0" x2="1">
+                <stop stopColor="#eacc9c" />
+                <stop offset="1" stopColor="#8fd7e4" />
+              </linearGradient>
+            </defs>
+            <text x="636" y="284" textAnchor="middle" textLength="1258" lengthAdjust="spacing" fill="url(#word)" fontFamily="Alpha Lyrae" fontWeight="500" fontSize="392">
+              Cairn
+            </text>
+          </svg>
+        </div>
+        <Sep />
+        <div className="foot-dots">
+          <DotStrip angle={22} reach={0.4} />
+        </div>
+      </div>
+    </footer>
+  );
+}
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={{ "--grain": GRAIN } as React.CSSProperties}>
+    <html lang="en">
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <header className="top">
-          <div className="top-in">
-            <Link className="logo" href="/">
-              <Logo />
-              Cairn
-            </Link>
-            <Nav />
-          </div>
-        </header>
+        <div className="rail l" aria-hidden="true" />
+        <div className="rail r" aria-hidden="true" />
+        <Nav />
         <main id="main">{children}</main>
-        <footer className="foot">
-          <div className="wrap">
-            <p>Cairn: a public commons of verified fixes.</p>
-            <ul>
-              {NAV.map((n) => (
-                <li key={n.href}>
-                  <Link href={n.href}>{n.label}</Link>
-                </li>
-              ))}
-              <li>
-                <a href={REPO}>GitHub</a>
-              </li>
-            </ul>
-          </div>
-        </footer>
+        <Footer />
+        <Fx />
       </body>
     </html>
   );

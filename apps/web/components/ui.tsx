@@ -1,8 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ago, language } from "@/lib/format";
 import type { RecordSummary, Status } from "@/lib/types";
+import { Arrow, Cross } from "./icons";
 
-export function Mark({ tone, children, chip = false }: { tone: "pass" | "fail" | "wait"; children: React.ReactNode; chip?: boolean }) {
+type Tone = "pass" | "fail" | "wait";
+
+export function Mark({ tone, children, chip = false }: { tone: Tone; children: React.ReactNode; chip?: boolean }) {
   const path = { pass: "M3 8.6l3.2 3.2L13 5", fail: "M4 4l8 8M12 4l-8 8", wait: "M8 4.2v4.2M8 11.8v.1" }[tone];
   return (
     <span className={`mark ${tone}${chip ? " chip" : ""}`}>
@@ -14,7 +18,7 @@ export function Mark({ tone, children, chip = false }: { tone: "pass" | "fail" |
   );
 }
 
-const WORDS: Record<Status, { tone: "pass" | "fail" | "wait"; word: string }> = {
+const WORDS: Record<Status, { tone: Tone; word: string }> = {
   verified: { tone: "pass", word: "Verified" },
   rejected: { tone: "fail", word: "Turned down" },
   open: { tone: "wait", word: "Open" },
@@ -29,13 +33,77 @@ export function StatusMark({ status, chip }: { status: Status; chip?: boolean })
   );
 }
 
+/** Three stones, lit from yellow to blue. */
 export function Logo() {
   return (
-    <svg viewBox="0 0 22 22" aria-hidden="true">
-      <rect x="2" y="14.5" width="18" height="5.5" rx="2.7" fill="#14171a" />
-      <rect x="4.8" y="8.4" width="12.6" height="5.2" rx="2.6" fill="#14171a" />
-      <rect x="7.6" y="2.4" width="6.8" height="5.1" rx="2.5" fill="#0b6b41" />
+    <svg viewBox="0 0 21 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="stones" x1="0" x2="21" y1="12" y2="12" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#eacc9c" />
+          <stop offset="1" stopColor="#8fd7e4" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#stones)">
+        <path d="M7.3 4.8C7.3 2.7 8.9 1 11 1s3.6 1.4 3.6 3.3c0 1.8-1.5 2.9-3.7 2.9S7.3 6.4 7.3 4.8Z" />
+        <path d="M4.1 12.1c0-2.2 2.6-3.5 6.1-3.5 3.7 0 7 1 7 3.4 0 2.2-2.8 3.2-6.5 3.2s-6.6-1-6.6-3.1Z" />
+        <path d="M.6 20.1c0-2.6 3.7-3.6 9.4-3.6 6 0 10.4 1.1 10.4 3.6 0 2.2-4 2.9-10 2.9S.6 22.2.6 20.1Z" />
+      </g>
     </svg>
+  );
+}
+
+export const Pill = ({ children }: { children: React.ReactNode }) => <p className="pill">{children}</p>;
+
+type Look = "ring" | "plain" | "white" | "dim";
+
+/** The one button, in the four looks the design uses. Hover scrambles the label. */
+export function Button({ href, look = "plain", wide, children }: { href: string; look?: Look; wide?: boolean; children: string }) {
+  const cls = `btn${look === "plain" ? "" : ` ${look}`}${wide ? " wide" : ""}`;
+  const inner = (
+    <>
+      <span>{children}</span>
+      {look === "ring" && <Arrow />}
+    </>
+  );
+  return href.startsWith("http") ? (
+    <a className={cls} href={href} data-scramble>
+      {inner}
+    </a>
+  ) : (
+    <Link className={cls} href={href} data-scramble>
+      {inner}
+    </Link>
+  );
+}
+
+export function TextLink({ href, children }: { href: string; children: string }) {
+  const inner = (
+    <>
+      <Cross />
+      <span>{children}</span>
+    </>
+  );
+  return href.startsWith("http") ? (
+    <a className="go-link" href={href} data-scramble>
+      {inner}
+    </a>
+  ) : (
+    <Link className="go-link" href={href} data-scramble>
+      {inner}
+    </Link>
+  );
+}
+
+export const Sep = ({ slim }: { slim?: boolean }) => <div className={`sep${slim ? " slim" : ""}`} aria-hidden="true" />;
+
+/** Pill, heading and one sentence, the way every section opens. */
+export function Cap({ pill, title, children, id }: { pill: string; title: string; children?: React.ReactNode; id?: string }) {
+  return (
+    <div className="cap" data-r="big">
+      <Pill>{pill}</Pill>
+      <h2 id={id}>{title}</h2>
+      {children && <p>{children}</p>}
+    </div>
   );
 }
 
@@ -49,7 +117,7 @@ export function Churn({ change }: { change: NonNullable<RecordSummary["change"]>
 }
 
 export function RecordRow({ record: r, matched = [] }: { record: RecordSummary; matched?: string[] }) {
-  const who = r.status === "open" ? r.askedBy ?? r.contributor : r.contributor;
+  const who = r.status === "open" ? (r.askedBy ?? r.contributor) : r.contributor;
   return (
     <li className="row">
       <StatusMark status={r.status} />
@@ -64,7 +132,7 @@ export function RecordRow({ record: r, matched = [] }: { record: RecordSummary; 
             ))}
           </div>
         )}
-        {r.rejection && <p className="soft">{r.rejection.message}</p>}
+        {r.rejection && <p>{r.rejection.message}</p>}
         <div className="row-meta">
           <span className="mono">{r.repoName}</span>
           <span className="mono">{r.check}</span>
@@ -80,9 +148,10 @@ export function RecordRow({ record: r, matched = [] }: { record: RecordSummary; 
   );
 }
 
-export function Empty({ title, children }: { title: string; children: React.ReactNode }) {
+export function Empty({ title, art, children }: { title: string; art?: "depth" | "coverage"; children: React.ReactNode }) {
   return (
-    <div className="empty">
+    <div className="empty dots">
+      {art && <Image src={`/art/${art}.webp`} alt="" width={1200} height={916} />}
       <h3>{title}</h3>
       {children}
     </div>

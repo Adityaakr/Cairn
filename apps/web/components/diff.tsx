@@ -97,9 +97,17 @@ function Split({ file, tokens }: { file: DiffFile; tokens: Token[][][] }) {
 
 const anchor = (path: string) => `file-${path.replace(/[^A-Za-z0-9]+/g, "-")}`;
 
-/** One view, for places that only preview a change. */
-export async function DiffPreview({ patch, max = 3 }: { patch: string; max?: number }) {
-  const files = parseDiff(patch).slice(0, max);
+/** Keeps the lines within `near` of one that changed. */
+function trim(file: DiffFile, near: number): DiffFile {
+  const hunks = file.hunks.map((h) => ({ ...h, lines: h.lines.filter((_, i) => h.lines.slice(Math.max(0, i - near), i + near + 1).some((l) => l.type !== "context")) }));
+  return { ...file, hunks };
+}
+
+/** The first file of a change, for places that only preview it. */
+export async function DiffPreview({ patch, near = Number.POSITIVE_INFINITY }: { patch: string; near?: number }) {
+  const files = parseDiff(patch)
+    .slice(0, 1)
+    .map((f) => trim(f, near));
   const tokens = await Promise.all(files.map(highlightFile));
   return files.map((f, i) => (
     <section className="dfile" key={f.path}>
