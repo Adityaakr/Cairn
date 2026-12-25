@@ -111,6 +111,32 @@ The CLI, the plugin and the seed miner hand the engine a folder with a `capture.
 - `environment.install` replaces the install command. `environment.setup` lists commands to run after it, such as a build. Setup runs with no network.
 - `window: false` skips the 90 days and opens the task at once.
 
+## Run the engine
+
+```sh
+node packages/engine/bin/engine.js verify <capture> --publish records   # prove a capture and write its record
+node packages/engine/bin/engine.js verify records/<id>                  # prove a published record again
+node packages/engine/bin/engine.js answer records/<id> change.patch     # try a change on an open record
+node packages/engine/bin/engine.js rebuild records/<id> --to <folder>   # build the old side, to look into it
+```
+
+It exits 0 if the record holds, 1 if it is rejected and 2 if the engine itself failed. Add `--json` for a result a program can read.
+
+- Installs may use the network. They cannot read your home folder.
+- Checks get no network, except a server the check starts itself. They cannot read your home folder either.
+- Package install scripts run after the install, with no network. One that has to download something fails, and the engine says so.
+- A check can write inside the repo, its home folder and `$TMPDIR`. One that writes to `/tmp` by name is rejected as `new_fails`.
+- With no lockfile, the engine picks versions as of the commit date and saves the lock it made in the record.
+- The sandbox is `sandbox-exec` on macOS and `bubblewrap` on Linux. The Linux path has not been tested yet.
+
+### Hidden tests
+
+`--harden` is off by default and costs money, because it calls a model. It needs `CAIRN_HARDEN_API_KEY`.
+One model writes a test that the public record does not show. Another tries to pass the check without solving the problem. If it gets past both, the record is rejected as `cheatable`.
+
+The hidden test never goes into `records/`. `--hidden <dir>` says where to keep it. To use it in Harbor, copy that folder's `tests/` over the record's: `tests/test.sh` runs `tests/hidden.sh` when it is there.
+The record keeps only the hash of the test and the names of the two models.
+
 ## Use it from code
 
 ```ts
