@@ -1,0 +1,54 @@
+diff --git a/tests/test_parser.py b/tests/test_parser.py
+index 265a6a5..2a462f0 100644
+--- a/tests/test_parser.py
++++ b/tests/test_parser.py
+@@ -367,3 +367,32 @@ def test_parser_preserves_valid_numeric_literals(raw: str, expected: float) -> N
+ def test_parser_rejects_non_ascii_digits_in_numbers(value: str) -> None:
+     with pytest.raises(ParseError):
+         parse(f"x = {value}\n")
++
++
++@pytest.mark.parametrize(
++    "doc",
++    [
++        "a=1\x0b\n",
++        "a=1.5\x0c\n",
++        "a=0x1\x0b\n",
++        "a=0b1\x0b\n",
++        "a=0o7\x0c\n",
++        "a=+1\x0b\n",
++        "a=-1.5\x0c\n",
++        "a=1\x85\n",
++        "a=1\xa0\n",
++        "a=1\u2028",
++        "a=1\u2029",
++        "a=1\x0b\nb=2\n",
++        "a=[1\x0b]\n",
++        "a={b=1\x0c}\n",
++    ],
++)
++def test_parser_rejects_non_toml_whitespace_after_numbers(doc: str) -> None:
++    with pytest.raises(ParseError):
++        parse(doc)
++
++
++def test_parser_accepts_toml_whitespace_after_numbers() -> None:
++    assert parse("a=1 \t\r\n").unwrap() == {"a": 1}
++    assert parse("a=[ 1\t ]\n").unwrap() == {"a": [1]}
+diff --git a/tomlkit/parser.py b/tomlkit/parser.py
+index e44f62f..c4134e4 100644
+--- a/tomlkit/parser.py
++++ b/tomlkit/parser.py
+@@ -780,8 +780,10 @@ class Parser:
+         if "_" in clean:
+             return None
+ 
+-        # int() and float() accept any Unicode decimal digit, TOML only ASCII digits.
+-        if not clean.isascii():
++        # int() and float() accept any Unicode decimal digit and strip whitespace
++        # (including ASCII \x0b / \x0c); TOML allows only ASCII digits with no
++        # whitespace inside a numeric token.
++        if not clean.isascii() or clean.strip() != clean:
+             return None
+ 
+         # Special float values must be lowercase in the original token.

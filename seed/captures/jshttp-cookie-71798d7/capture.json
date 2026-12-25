@@ -1,0 +1,34 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Set-Cookie flags with a value, like Secure=true, are not recognised",
+  "problem": "A boolean attribute such as `Secure`, `HttpOnly` or `Partitioned` still counts when it carries a value. `parseSetCookie` only looks for these names when there is no equals sign, so `Secure=true` is dropped.",
+  "repo": {
+    "url": "https://github.com/jshttp/cookie",
+    "commit": "9e41cf10c88b45893141f2ee2dc98b23bdb57f24"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run src/parse-set-cookie.spec.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/jshttp/cookie/commit/71798d72650df42288f74e5ab49b65ec44df74fe"
+  },
+  "tags": [
+    "cookie",
+    "http-headers"
+  ],
+  "created_at": "2026-12-25T00:15:40.273Z",
+  "window": false
+}

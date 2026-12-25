@@ -1,0 +1,66 @@
+diff --git a/src/__tests__/parse.spec.ts b/src/__tests__/parse.spec.ts
+index a69e782..e32877b 100644
+--- a/src/__tests__/parse.spec.ts
++++ b/src/__tests__/parse.spec.ts
+@@ -106,6 +106,26 @@ describe("parse", () => {
+       `2020-01-13T${h}:00:00.000Z`
+     )
+   })
++  it("can parse the month name format() writes in ru and pl", () => {
++    const d = new Date(2026, 0, 9)
++    for (const locale of ["ru", "pl"]) {
++      const str = format(d, "D MMMM YYYY", locale)
++      expect(parse(str, "D MMMM YYYY", locale)).toEqual(d)
++    }
++  })
++  it("can parse the ko long date", () => {
++    const d = new Date(2026, 0, 9)
++    const str = format(d, { date: "long" }, "ko")
++    expect(parse(str, { date: "long" }, "ko")).toEqual(d)
++  })
++  it("parses an upper-case month name", () => {
++    expect(parse("JANUARY 6, 2024", "MMMM D, YYYY", "en")).toEqual(
++      new Date(2024, 0, 6)
++    )
++  })
++  it("throws on an unknown month name", () => {
++    expect(() => parse("9 Foo 2026", "D MMMM YYYY", "en")).toThrow()
++  })
+   it("can parse 4pm August 15, 99", () => {
+     expect(
+       parse("4pm on August 15, 99", "ha on MMMM D, YY").toISOString()
+diff --git a/src/parse.ts b/src/parse.ts
+index 9a373c4..3ab0f62 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -127,15 +127,21 @@ export function parse(
+       } else if (t === "Z" || t === "ZZ") {
+         offset = validOffset(part.value, t)
+       } else {
+-        const values = range(t as FormatToken, locale, genitive)
+-        const index = values.indexOf(part.value)
+-        if (index !== -1) {
+-          switch (t) {
+-            case "MMM":
+-            case "MMMM":
+-              parsed.set("MM", index + 1)
+-              break
+-          }
++        // format() can write either the standalone or the in-context month
++        // name (ru "январь" / "января"), so accept both.
++        const value = normalizeLiteral(part.value)
++        const find = (g: boolean) =>
++          range(t as FormatToken, locale, g).findIndex(
++            (name) => normalizeLiteral(name) === value
++          )
++        let index = find(genitive)
++        if (index === -1) index = find(!genitive)
++        switch (t) {
++          case "MMM":
++          case "MMMM":
++            if (index === -1) return invalid()
++            parsed.set("MM", index + 1)
++            break
+         }
+       }
+     }

@@ -1,0 +1,44 @@
+diff --git a/src/proxy/object.ts b/src/proxy/object.ts
+index 2fa21c2..a9d4de8 100644
+--- a/src/proxy/object.ts
++++ b/src/proxy/object.ts
+@@ -82,6 +82,11 @@ export function proxifyObject<T extends object>(
+     if (prop) {
+       const propType = (prop as any).type;
+       if (propType === "Property" || propType === "ObjectProperty") {
++        // A shorthand `{ foo }` shares one source span between key and
++        // value; replacing only the value would print it in place of the key.
++        if ((prop as any).shorthand) {
++          (prop as any).shorthand = false;
++        }
+         (prop as any).value = value;
+       }
+       else if (prop.type === "ObjectMethod") {
+diff --git a/test/object.test.ts b/test/object.test.ts
+index 3eec95c..803869c 100644
+--- a/test/object.test.ts
++++ b/test/object.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { parseModule } from "../src";
++import { generateCode, parseModule } from "../src";
+ import { deepMergeObject } from "../src/helpers/deep-merge";
+ import { generate } from "./_utils";
+ 
+@@ -402,6 +402,16 @@ export default {
+     expect("c" in proxy).toBe(false);
+   });
+ 
++  it("expands a shorthand property when its value is replaced", () => {
++    const mod = parseModule(`export default defineConfig({ modules, ssr: true })`);
++
++    mod.exports.default.$args[0].modules = ["@nuxt/ui"];
++
++    expect(generateCode(mod).code).toBe(
++      `export default defineConfig({ modules: ["@nuxt/ui"], ssr: true })`,
++    );
++  });
++
+   it("preserves inner comment when adding a property to an empty object", async () => {
+     const mod = parseModule(
+       `

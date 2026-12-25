@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "The cattrs msgspec converter cannot serialise a typed deque",
+  "problem": "A field typed as `deque[...]` is handed straight to msgspec, which fails with `Encoding objects of type collections.deque is unsupported`. The converter needs to unstructure it first.",
+  "repo": {
+    "url": "https://github.com/python-attrs/cattrs",
+    "commit": "8a23a3163061936caafbe9c8f564b5a49b664a71"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --no-default-groups --python 3.12 --all-extras --group test"
+  },
+  "check": {
+    "command": "python -m pytest tests/preconf/test_msgspec_cpython.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/python-attrs/cattrs/commit/354a1419f116c8e001bb01d4823eba71b3732855"
+  },
+  "tags": [
+    "cattrs",
+    "msgspec",
+    "serialization"
+  ],
+  "created_at": "2026-12-25T00:15:40.363Z",
+  "window": false
+}

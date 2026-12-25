@@ -1,0 +1,203 @@
+diff --git a/CHANGELOG b/CHANGELOG
+index ceaac4e..399cd62 100644
+--- a/CHANGELOG
++++ b/CHANGELOG
+@@ -11,6 +11,13 @@ Notable Changes
+   https://github.com/andialbrecht/sqlparse/security/advisories/GHSA-xmww-55xg-h3vc
+   The vulnerability was discovered by @iRevivalx, @Gares95, @manus-pi,
+   @president-xd, @arpitjain099 and @Tan-JunWei. Thanks for reporting!
++* IMPORTANT: Fixes a potential denial of service attack (DOS) in `format()`,
++  which consumed CPU quadratically on statements containing many quotes
++  that are never closed. This affected `format()` with default options and
++  the `sqlformat` command. See the security advisory for details:
++  https://github.com/andialbrecht/sqlparse/security/advisories/GHSA-3r5h-5jcg-gmgg
++  The vulnerability was discovered by @LinFeng-1219 and @president-xd.
++  Thanks for reporting!
+ 
+ Bug Fixes
+ 
+diff --git a/benchmarks/bench_split_newlines.py b/benchmarks/bench_split_newlines.py
+new file mode 100644
+index 0000000..c85721d
+--- /dev/null
++++ b/benchmarks/bench_split_newlines.py
+@@ -0,0 +1,41 @@
++"""Newline splitting benchmark (GHSA-3r5h-5jcg-gmgg, CWE-1333).
++
++Measures ``format(sql)`` with default options for SQL that stresses
++``split_unquoted_newlines()``, which the serializer runs on every
++formatted statement.  It used a regular expression that, for every quote
++that is never closed, scanned to the end of the text before giving up --
++so n unclosed quotes cost O(n^2).  The grouping caps don't help here:
++the payload has few tokens because the lexer keeps the escaped quotes
++together.
++
++Run with:  python benchmarks/bench_split_newlines.py
++"""
++
++import sys
++
++from _harness import Vector, main
++
++import sqlparse
++
++
++def unclosed_double_quotes(n):
++    """n times a double quote followed by a backslash."""
++    return '"\\' * n
++
++
++def unclosed_single_quotes(n):
++    """Same with single quotes, after a SELECT keyword."""
++    return 'SELECT ' + "\\'" * n
++
++
++VECTORS = [
++    Vector('unclosed double quotes', unclosed_double_quotes,
++           (5000, 10000, 20000, 40000), sqlparse.format),
++    Vector('unclosed single quotes', unclosed_single_quotes,
++           (5000, 10000, 20000, 40000), sqlparse.format),
++]
++
++if __name__ == '__main__':
++    sys.exit(main('newline splitting', VECTORS,
++                  note='GHSA-3r5h-5jcg-gmgg -- sqlparse.format()',
++                  argv=sys.argv[1:]))
+diff --git a/sqlparse/utils.py b/sqlparse/utils.py
+index 58c0245..a55fd72 100644
+--- a/sqlparse/utils.py
++++ b/sqlparse/utils.py
+@@ -10,45 +10,49 @@ import re
+ from collections import deque
+ from contextlib import contextmanager
+ 
+-# This regular expression replaces the home-cooked parser that was here before.
+-# It is much faster, but requires an extra post-processing step to get the
+-# desired results (that are compatible with what you would expect from the
+-# str.splitlines() method).
+-#
+-# It matches groups of characters: newlines, quoted strings, or unquoted text,
+-# and splits on that basis. The post-processing step puts those back together
+-# into the actual lines of SQL.
+-SPLIT_REGEX = re.compile(r"""
+-(
+- (?:                     # Start of non-capturing group
+-  (?:\r\n|\r|\n)      |  # Match any single newline, or
+-  [^\r\n'"]+          |  # Match any character series without quotes or
+-                         # newlines, or
+-  "(?:[^"\\]|\\.)*"   |  # Match double-quoted strings, or
+-  '(?:[^'\\]|\\.)*'      # Match single quoted strings
+- )
+-)
+-""", re.VERBOSE)
+-
+-LINE_MATCH = re.compile(r'(\r\n|\r|\n)')
++_UNQUOTED_TEXT = re.compile(r'[^\r\n\'"]+')
++# Content of a quoted string. A backslash escapes the next character,
++# except for a newline.
++_STRING_CONTENT = {
++    '"': re.compile(r'(?:[^"\\]|\\.)*'),
++    "'": re.compile(r"(?:[^'\\]|\\.)*"),
++}
+ 
+ 
+ def split_unquoted_newlines(stmt):
+     """Split a string on all unquoted newlines.
+ 
+     Unlike str.splitlines(), this will ignore CR/LF/CR+LF if the requisite
+-    character is inside of a string."""
++    character is inside of a string. A quote that is never closed is
++    treated as plain text."""
+     text = str(stmt)
+-    lines = SPLIT_REGEX.split(text)
+-    outputlines = ['']
+-    for line in lines:
+-        if not line:
+-            continue
+-        elif LINE_MATCH.match(line):
+-            outputlines.append('')
++    length = len(text)
++    lines = []
++    line_start = pos = 0
++    # Searching the end of a string that is never closed scans up to some
++    # position. Every later quote of the same kind before that position
++    # can't be closed either, so remember it instead of scanning again.
++    # Otherwise many unclosed quotes take quadratic time
++    # (GHSA-3r5h-5jcg-gmgg).
++    unclosed_before = {'"': 0, "'": 0}
++    while pos < length:
++        char = text[pos]
++        if char in '\r\n':
++            lines.append(text[line_start:pos])
++            pos += 2 if text.startswith('\r\n', pos) else 1
++            line_start = pos
++        elif char in unclosed_before:
++            if pos >= unclosed_before[char]:
++                end = _STRING_CONTENT[char].match(text, pos + 1).end()
++                if end < length and text[end] == char:
++                    pos = end + 1
++                    continue
++                unclosed_before[char] = end
++            pos += 1
+         else:
+-            outputlines[-1] += line
+-    return outputlines
++            pos = _UNQUOTED_TEXT.match(text, pos).end()
++    lines.append(text[line_start:])
++    return lines
+ 
+ 
+ def remove_quotes(val):
+diff --git a/tests/test_dos_prevention.py b/tests/test_dos_prevention.py
+index 1753c05..96619d9 100644
+--- a/tests/test_dos_prevention.py
++++ b/tests/test_dos_prevention.py
+@@ -117,3 +117,17 @@ class TestDoSPrevention:
+         assert "IN" in result
+         assert "1," in result  # First tuple should be there
+         assert "200" in result  # Last tuple should be there
++
++
++def test_unterminated_quotes_format_under_1s():
++    """format() must not be quadratic on many unterminated quotes.
++
++    split_unquoted_newlines() used a regex that scanned to the end of the
++    text for every unterminated quote, so this 40 KB payload took several
++    seconds (GHSA-3r5h-5jcg-gmgg).
++    """
++    for sql in ('"\\' * 20000, "'\\" * 20000):
++        t0 = time.perf_counter()
++        sqlparse.format(sql)
++        dt = time.perf_counter() - t0
++        assert dt < 1.0, f'format took {dt:.2f}s, expected sub-second'
+diff --git a/tests/test_utils.py b/tests/test_utils.py
+index d020f3f..d6ffac1 100644
+--- a/tests/test_utils.py
++++ b/tests/test_utils.py
+@@ -10,3 +10,26 @@ from sqlparse import utils
+     ['`foo`', 'foo']))
+ def test_remove_quotes(value, expected):
+     assert utils.remove_quotes(value) == expected
++
++
++@pytest.mark.parametrize('text, expected', [
++    ('', ['']),
++    ('select 1', ['select 1']),
++    ('a\nb\r\nc\rd', ['a', 'b', 'c', 'd']),
++    ('a\n', ['a', '']),
++    # newlines inside quoted strings are kept
++    ("select 'a\nb'\nfrom t", ["select 'a\nb'", 'from t']),
++    ('select "a\r\nb"\nfrom t', ['select "a\r\nb"', 'from t']),
++    # escaped quotes don't end a string
++    ("'a\\'\nb'\nc", ["'a\\'\nb'", 'c']),
++    ('"a\\"\nb"\nc', ['"a\\"\nb"', 'c']),
++    # the other quote character doesn't end a string
++    ("'a\"\nb'\nc", ["'a\"\nb'", 'c']),
++    # an unterminated quote is plain text
++    ("a'b\nc", ["a'b", 'c']),
++    ('a"b\nc', ['a"b', 'c']),
++    # a backslash before a newline doesn't escape it
++    ("'a\\\nb'\nc", ["'a\\", "b'", 'c']),
++])
++def test_split_unquoted_newlines(text, expected):
++    assert utils.split_unquoted_newlines(text) == expected

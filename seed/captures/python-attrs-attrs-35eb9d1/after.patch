@@ -1,0 +1,87 @@
+diff --git a/changelog.d/1678.change.md b/changelog.d/1678.change.md
+new file mode 100644
+index 0000000..8d25c38
+--- /dev/null
++++ b/changelog.d/1678.change.md
+@@ -0,0 +1 @@
++`attrs.asdict()` now descends into `weakref.proxy()` objects (like `astuple()` does).
+diff --git a/src/attr/_funcs.py b/src/attr/_funcs.py
+index 9dd9d1e..933e41d 100644
+--- a/src/attr/_funcs.py
++++ b/src/attr/_funcs.py
+@@ -74,6 +74,7 @@ def asdict(
+     ..  versionadded:: 20.3.0 *value_serializer*
+     ..  versionadded:: 21.3.0
+         If a dict has a collection for a key, it is serialized as a tuple.
++    ..  versionchanged:: 26.2.0
+     """
+     attrs = fields(inst.__class__)
+     rv = dict_factory()
+@@ -89,7 +90,7 @@ def asdict(
+             value_type = type(v)
+             if value_type in _ATOMIC_TYPES:
+                 rv[a.name] = v
+-            elif has(value_type):
++            elif has(v.__class__):
+                 rv[a.name] = asdict(
+                     v,
+                     recurse=True,
+@@ -165,7 +166,7 @@ def _asdict_anything(
+         rv = val
+         if value_serializer is not None:
+             rv = value_serializer(None, None, rv)
+-    elif getattr(val_type, "__attrs_attrs__", None) is not None:
++    elif getattr(val.__class__, "__attrs_attrs__", None) is not None:
+         # Attrs class.
+         rv = asdict(
+             val,
+diff --git a/tests/test_funcs.py b/tests/test_funcs.py
+index 9cc0c94..2120353 100644
+--- a/tests/test_funcs.py
++++ b/tests/test_funcs.py
+@@ -5,6 +5,7 @@ Tests for `attr._funcs`.
+ """
+ 
+ import re
++import weakref
+ 
+ from collections import OrderedDict
+ from typing import Generic, NamedTuple, TypeVar
+@@ -100,6 +101,20 @@ class TestAsDict:
+ 
+         assert {"x": {1: {2: {"x": 1, "y": 2}}}, "y": None} == asdict(outer)
+ 
++    def test_weakref_proxy(self, C):
++        """
++        asdict converts proxied attrs instances in fields, list items, and
++        dictionary values to dictionaries.
++        """
++        target = C(1, 2)
++        proxy = weakref.proxy(target)
++        outer = C(proxy, [proxy, {"item": proxy}])
++        expected = {"x": 1, "y": 2}
++
++        assert {"x": expected, "y": [expected, {"item": expected}]} == asdict(
++            outer
++        )
++
+     @given(nested_classes, st.sampled_from(MAPPING_TYPES))
+     def test_recurse_property(self, cls, dict_class):
+         """
+@@ -409,6 +424,16 @@ class TestAsTuple:
+         assert tuple_factory([1, {"a": tuple_factory([4, 5])}]) == res
+         assert isinstance(res, tuple_factory)
+ 
++    def test_weakref_proxy_in_collections(self, C):
++        """
++        astuple converts proxied attrs instances in lists and dictionaries
++        to tuples.
++        """
++        target = C(1, 2)
++        proxy = weakref.proxy(target)
++
++        assert ([(1, 2)], {"x": (1, 2)}) == astuple(C([proxy], {"x": proxy}))
++
+     @pytest.mark.parametrize("retain", [False, True])
+     @pytest.mark.parametrize("container", MAPPING_TYPES)
+     def test_dict_atomic_and_subclass(self, C, retain, container):

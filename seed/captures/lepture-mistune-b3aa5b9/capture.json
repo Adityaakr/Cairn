@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "Hard line breaks in tight lists leak a <linebreak> marker into ReST output",
+  "problem": "The ReST renderer turns hard breaks into line blocks for paragraphs but not for tight list items. The internal `<linebreak>` placeholder ends up in the rendered text.",
+  "repo": {
+    "url": "https://github.com/lepture/mistune",
+    "commit": "d449488ce6baf5bcc386186cc01c40bf2afdc82c"
+  },
+  "licence": "BSD-3-Clause",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --python 3.12 --group test"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_renderers.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/lepture/mistune/commit/b3aa5b95ca5fdee9b3d2f8f72a4c0d9b29f68af6"
+  },
+  "tags": [
+    "mistune",
+    "markdown",
+    "restructuredtext"
+  ],
+  "created_at": "2026-12-25T00:15:40.286Z",
+  "window": false
+}

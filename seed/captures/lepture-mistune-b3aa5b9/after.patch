@@ -1,0 +1,39 @@
+diff --git a/src/mistune/renderers/rst.py b/src/mistune/renderers/rst.py
+index 6c3953e..2d58b4e 100644
+--- a/src/mistune/renderers/rst.py
++++ b/src/mistune/renderers/rst.py
+@@ -113,7 +113,11 @@ class RSTRenderer(BaseRenderer):
+         return "--------------\n\n"
+ 
+     def block_text(self, token: Dict[str, Any], state: BlockState) -> str:
+-        return self.render_children(token, state) + "\n"
++        text = self.render_children(token, state)
++        lines = text.split("<linebreak>")
++        if len(lines) > 1:
++            text = "\n".join("| " + line for line in lines)
++        return text + "\n"
+ 
+     def block_code(self, token: Dict[str, Any], state: BlockState) -> str:
+         attrs = token.get("attrs", {})
+diff --git a/tests/test_renderers.py b/tests/test_renderers.py
+index 816648a..34e1441 100644
+--- a/tests/test_renderers.py
++++ b/tests/test_renderers.py
+@@ -19,6 +19,17 @@ load_renderer(RSTRenderer())
+ load_renderer(MarkdownRenderer())
+ 
+ 
++class TestRSTRendererLineBreaks(TestCase):
++    def test_tight_list_hard_breaks(self):
++        render = create_markdown(renderer=RSTRenderer())
++        for text, expected in (
++            ("- first  \n  second\n", "- | first\n  | second\n"),
++            ("1. first\\\n   second\n", "1. | first\n   | second\n"),
++        ):
++            with self.subTest(text=text):
++                self.assertEqual(render(text), expected)
++
++
+ class TestMarkdownRendererRoundTrip(TestCase):
+     """Reformatting valid Markdown must not change its meaning: rendering the
+     reformatted source to HTML must match rendering the original source."""

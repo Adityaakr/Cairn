@@ -1,0 +1,36 @@
+{
+  "format": "cairn.capture/1",
+  "title": "allow_dash is ignored when a Typer argument is annotated as Path",
+  "problem": "With `allow_dash=True`, passing `-` should skip the file checks. When the parameter is annotated as `Path`, the value has already become a `Path`, never equals the string `-`, and the command fails with a usage error.",
+  "repo": {
+    "url": "https://github.com/fastapi/typer",
+    "commit": "2517edde5a1292a712e2f16e600754c52c6f00d9"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "python",
+    "install": "uv sync --frozen --python 3.12 --group dev --group tests"
+  },
+  "check": {
+    "command": "python -m pytest tests/test_coercion.py",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/fastapi/typer/commit/b9b2fb210b0ab7e3b8b140ac1e62530e60fcebee"
+  },
+  "tags": [
+    "typer",
+    "click",
+    "cli"
+  ],
+  "created_at": "2026-12-25T00:15:40.242Z",
+  "window": false
+}

@@ -1,0 +1,35 @@
+{
+  "format": "cairn.capture/1",
+  "title": "confbox ignores indent: 0 when it writes a parsed config back",
+  "problem": "`0` and an empty string are valid ways to ask for compact output. The option is read with `||`, so both fall back to the indentation of the original file.",
+  "repo": {
+    "url": "https://github.com/unjs/confbox",
+    "commit": "dafb56a67d45d8e06c088f588bf03a43ebb5cf3c"
+  },
+  "licence": "MIT",
+  "environment": {
+    "language": "typescript"
+  },
+  "check": {
+    "command": "npx vitest run test/index.test.ts",
+    "kind": "test"
+  },
+  "after": {
+    "patch": "after.patch"
+  },
+  "contributor": {
+    "handle": "cairn-miner",
+    "kind": "machine"
+  },
+  "source": {
+    "kind": "mined",
+    "url": "https://github.com/unjs/confbox/commit/ac337f1d016b76d7f470d70278686a62bde8b561"
+  },
+  "tags": [
+    "confbox",
+    "json",
+    "formatting"
+  ],
+  "created_at": "2026-12-25T00:15:40.420Z",
+  "window": false
+}

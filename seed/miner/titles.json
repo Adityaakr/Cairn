@@ -1,0 +1,184 @@
+{
+  "kludex-starlette-d15d13d": {
+    "title": "A route with several parameters in one segment backtracks on long input",
+    "problem": "`compile_path` gives each parameter in a path segment the same open-ended regex. With a route like `/date/{year}-{month}-{day}/`, a long run of dashes makes the regex backtrack, and a path that should be a 404 can match.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "starlette",
+      "routing",
+      "redos"
+    ]
+  },
+  "kludex-python-multipart-cdf8971": {
+    "title": "A quoted backslash in Content-Disposition moves the parameter boundary",
+    "problem": "`parse_options_header` counts quotes and escaped quotes separately, so a header value that ends in an escaped backslash is read as still open. Text inside the quotes then becomes a separate parameter, and `filename` is lost.",
+    "licence": "Apache-2.0",
+    "tags": [
+      "python-multipart",
+      "http-headers"
+    ]
+  },
+  "andialbrecht-sqlparse-be3b7a6": {
+    "title": "Formatting SQL with many unclosed quotes takes quadratic time",
+    "problem": "`split_unquoted_newlines` uses a regex that scans to the end of the text for every quote that never closes. `format()` runs it on each statement, so a small input full of unclosed quotes takes seconds.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "sqlparse",
+      "redos",
+      "performance"
+    ]
+  },
+  "gvergnaud-ts-pattern-8de8755": {
+    "title": "P.select() treats an explicit undefined pattern as no pattern at all",
+    "problem": "`P.select(undefined)` and `P.select('name', undefined)` should match only `undefined`. The code checks `pattern === undefined` to see if a pattern was passed, so the explicit one is dropped and any value matches.",
+    "licence": "MIT",
+    "tags": [
+      "ts-pattern",
+      "pattern-matching"
+    ]
+  },
+  "fastapi-typer-b9b2fb2": {
+    "title": "allow_dash is ignored when a Typer argument is annotated as Path",
+    "problem": "With `allow_dash=True`, passing `-` should skip the file checks. When the parameter is annotated as `Path`, the value has already become a `Path`, never equals the string `-`, and the command fails with a usage error.",
+    "licence": "MIT",
+    "tags": [
+      "typer",
+      "click",
+      "cli"
+    ]
+  },
+  "formkit-tempo-849d63a": {
+    "title": "parse() cannot read month names that format() just wrote",
+    "problem": "Some locales use a different month name inside a full date, such as `января` in Russian. `format()` writes that form, `parse()` looks for the other one, and an unknown month name is ignored instead of being refused.",
+    "licence": "MIT",
+    "tags": [
+      "tempo",
+      "dates",
+      "i18n"
+    ]
+  },
+  "jshttp-cookie-71798d7": {
+    "title": "Set-Cookie flags with a value, like Secure=true, are not recognised",
+    "problem": "A boolean attribute such as `Secure`, `HttpOnly` or `Partitioned` still counts when it carries a value. `parseSetCookie` only looks for these names when there is no equals sign, so `Secure=true` is dropped.",
+    "licence": "MIT",
+    "tags": [
+      "cookie",
+      "http-headers"
+    ]
+  },
+  "lepture-mistune-b3aa5b9": {
+    "title": "Hard line breaks in tight lists leak a <linebreak> marker into ReST output",
+    "problem": "The ReST renderer turns hard breaks into line blocks for paragraphs but not for tight list items. The internal `<linebreak>` placeholder ends up in the rendered text.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "mistune",
+      "markdown",
+      "restructuredtext"
+    ]
+  },
+  "jquense-yup-c7d7f97": {
+    "title": "A ValidationError thrown inside yup lazy() escapes the promise",
+    "problem": "When a `lazy` builder throws a `ValidationError`, `validate()` throws it at once instead of returning a rejected promise. Callers that only handle rejections miss it.",
+    "licence": "MIT",
+    "tags": [
+      "yup",
+      "validation",
+      "async"
+    ]
+  },
+  "cacjs-cac-c31a68a": {
+    "title": "Inherited object properties show up as parsed command-line options",
+    "problem": "The argument parser builds its result on a plain object, so members that come from `Object.prototype` are read as if the user had passed them as options.",
+    "licence": "MIT",
+    "tags": [
+      "cac",
+      "cli",
+      "prototype-pollution"
+    ]
+  },
+  "pallets-click-7e2545f": {
+    "title": "Two Click options that normalise to the same name silently shadow each other",
+    "problem": "With `token_normalize_func`, two different option names can become the same string. One of them can then never be reached, and Click says nothing about it. It should raise a `TypeError` that names both.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "click",
+      "cli"
+    ]
+  },
+  "pallets-werkzeug-594452f": {
+    "title": "Small negative floats build broken URLs such as /0.000-1",
+    "problem": "The float converter rewrites exponent notation by hand and puts the minus sign after the padding zeros. `-0.00001` becomes `0.000-1` in the URL.",
+    "licence": "BSD-3-Clause",
+    "tags": [
+      "werkzeug",
+      "routing"
+    ]
+  },
+  "python-attrs-cattrs-354a141": {
+    "title": "The cattrs msgspec converter cannot serialise a typed deque",
+    "problem": "A field typed as `deque[...]` is handed straight to msgspec, which fails with `Encoding objects of type collections.deque is unsupported`. The converter needs to unstructure it first.",
+    "licence": "MIT",
+    "tags": [
+      "cattrs",
+      "msgspec",
+      "serialization"
+    ]
+  },
+  "python-poetry-tomlkit-759ca3f": {
+    "title": "tomlkit accepts vertical tabs and form feeds after a number",
+    "problem": "TOML allows only space and tab as whitespace. The parser hands the token to `int()` and `float()`, which strip other whitespace, so invalid documents parse without an error.",
+    "licence": "MIT",
+    "tags": [
+      "tomlkit",
+      "toml",
+      "parser"
+    ]
+  },
+  "python-attrs-attrs-35eb9d1": {
+    "title": "attrs.asdict() leaves weakref proxies of attrs instances unconverted",
+    "problem": "`asdict()` looks up attrs fields on `type(value)`. For a `weakref.proxy` that is the proxy type, so the nested instance is copied into the result as it is instead of becoming a dict.",
+    "licence": "MIT",
+    "tags": [
+      "attrs",
+      "weakref"
+    ]
+  },
+  "tinylibs-tinybench-6b79b61": {
+    "title": "A clock error while scheduling concurrent iterations is never reported",
+    "problem": "In concurrent mode, tinybench catches errors from the task but not from the clock call that decides whether to start another one. If the clock throws, the error is not recorded on the task.",
+    "licence": "MIT",
+    "tags": [
+      "tinybench",
+      "async"
+    ]
+  },
+  "unjs-confbox-ac337f1": {
+    "title": "confbox ignores indent: 0 when it writes a parsed config back",
+    "problem": "`0` and an empty string are valid ways to ask for compact output. The option is read with `||`, so both fall back to the indentation of the original file.",
+    "licence": "MIT",
+    "tags": [
+      "confbox",
+      "json",
+      "formatting"
+    ]
+  },
+  "unjs-defu-3942bfb": {
+    "title": "defu lets a __proto__ key in the defaults change the result's prototype",
+    "problem": "`Object.assign({}, defaults)` runs the `__proto__` setter, so defaults parsed from JSON can replace the prototype of the merged object.",
+    "licence": "MIT",
+    "tags": [
+      "defu",
+      "prototype-pollution"
+    ]
+  },
+  "unjs-magicast-54a3684": {
+    "title": "Replacing the value of a shorthand property prints the wrong code in magicast",
+    "problem": "In `{ foo }` the key and the value share one place in the source. Setting a new value keeps the property marked as shorthand, so the new value is printed where the key should be.",
+    "licence": "MIT",
+    "tags": [
+      "magicast",
+      "ast",
+      "codegen"
+    ]
+  }
+}
