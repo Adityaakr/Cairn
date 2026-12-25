@@ -57,6 +57,7 @@ function Table({ records, fresh }: { records: RecordSummary[]; fresh: boolean })
 
 export default async function Labs() {
   const { fresh, free } = await getFeed();
+  const mined = free.filter((r) => r.source?.kind === "mined").length;
   return (
     <>
       <div className="wrap head">
@@ -116,9 +117,19 @@ export default async function Labs() {
             <h2>Free for everyone</h2>
             {free.length ? (
               <>
+                {mined > 0 && (
+                  <p className="soft">
+                    {mined === free.length ? "So far these are" : `${mined} of these are`} rebuilt from public Git history, so there was no session to measure. Shared sessions bring the tool calls, cost and time.
+                  </p>
+                )}
                 <p className="soft">{plural(free.length, "task")} open now. Take the folders from the repo, or export them as a Harbor dataset:</p>
                 <Command label="Export the free records">{"node packages/registry/bin/cairn-registry.mjs export --out tasks --window free"}</Command>
                 <Table records={free} fresh={false} />
+                {free.length > SHOWN && (
+                  <p>
+                    <Link href="/search?status=verified">See every verified record</Link>
+                  </p>
+                )}
               </>
             ) : (
               <p className="soft">Nothing yet. The first tasks open when their window ends.</p>

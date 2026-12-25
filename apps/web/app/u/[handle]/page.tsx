@@ -56,7 +56,7 @@ export default async function ProfilePage({ params }: Props) {
         <h1 style={{ overflowWrap: "anywhere", maxWidth: "none" }}>{p.handle}</h1>
         <p className="lead">
           {credited ? `${plural(credited, "verified fix", "verified fixes")} in public.` : "No verified fix yet."}
-          {p.machine && " A machine contributor: it files breaking package changes, so nobody has to find them twice."}
+          {p.machine && " A machine contributor. Each record links to where its fix came from."}
         </p>
         {p.url && (
           <p>
