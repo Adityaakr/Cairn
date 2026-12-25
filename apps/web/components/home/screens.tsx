@@ -95,7 +95,7 @@ export function ProofScreen({ r }: { r: RecordDetail }) {
         <p>{r.title}</p>
         <StatusMark status={r.status} chip />
       </div>
-      <div className="s-diff">{r.patch && <DiffPreview patch={r.patch} near={3} />}</div>
+      <div className="s-diff">{r.patch && <DiffPreview patch={r.patch} near={2} />}</div>
       <ProofColumns r={r} />
     </Stage>
   );

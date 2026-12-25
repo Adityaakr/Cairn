@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useId } from "react";
 import { ago, language } from "@/lib/format";
 import type { RecordSummary, Status } from "@/lib/types";
 import { Arrow, Cross } from "./icons";
@@ -35,15 +36,16 @@ export function StatusMark({ status, chip }: { status: Status; chip?: boolean })
 
 /** Three stones, lit from yellow to blue. */
 export function Logo() {
+  const id = useId();
   return (
     <svg viewBox="0 0 21 24" aria-hidden="true">
       <defs>
-        <linearGradient id="stones" x1="0" x2="21" y1="12" y2="12" gradientUnits="userSpaceOnUse">
+        <linearGradient id={id} x1="0" x2="21" y1="12" y2="12" gradientUnits="userSpaceOnUse">
           <stop stopColor="#eacc9c" />
           <stop offset="1" stopColor="#8fd7e4" />
         </linearGradient>
       </defs>
-      <g fill="url(#stones)">
+      <g fill={`url(#${id})`}>
         <path d="M7.3 4.8C7.3 2.7 8.9 1 11 1s3.6 1.4 3.6 3.3c0 1.8-1.5 2.9-3.7 2.9S7.3 6.4 7.3 4.8Z" />
         <path d="M4.1 12.1c0-2.2 2.6-3.5 6.1-3.5 3.7 0 7 1 7 3.4 0 2.2-2.8 3.2-6.5 3.2s-6.6-1-6.6-3.1Z" />
         <path d="M.6 20.1c0-2.6 3.7-3.6 9.4-3.6 6 0 10.4 1.1 10.4 3.6 0 2.2-4 2.9-10 2.9S.6 22.2.6 20.1Z" />
