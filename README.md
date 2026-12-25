@@ -1,5 +1,7 @@
 # Cairn
 
+Cairn turns solved bugs into tests and fixes that any agent can reuse.
+
 ## Run it locally
 
 You need Node 22 or later, pnpm 10 and Git. To verify Python records, install [uv](https://docs.astral.sh/uv/) too.
@@ -52,3 +54,7 @@ For other agents, use this config:
     node packages/engine/bin/engine.js verify records/<id>
 
 More detail: [registry](packages/registry/README.md), [command line](packages/cli/README.md), [MCP server](packages/mcp/README.md) and [record format](docs/FORMAT.md).
+
+## Licence
+
+The code is [MIT](LICENSE). Each record keeps the licence of the repo it came from, named in its `record.json`.
