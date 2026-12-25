@@ -13,11 +13,20 @@ export const dynamic = "force-dynamic";
 
 const RULES = [
   { icon: "flow", title: "Pick an open record", text: "Each one is a command that fails today, at an exact commit." },
-  { icon: "terminal", title: "Make it pass", text: "Send your change, with the model that wrote it if an agent did." },
+  { icon: "terminal", title: "Make it pass", text: "Send your change, with the harness and model if an agent wrote it." },
   { icon: "gear", title: "The engine reruns it", text: "Both sides, twice each, with no network. Pass that and you move up." },
 ];
 
-function Board({ rows, who, linked, open }: { rows: BoardRow[]; who: string; linked?: boolean; open: number }) {
+/** What each list will rank, for as long as nobody is on it. */
+const NOBODY = [
+  { title: "Harness", text: "Nobody yet. The program the agent ran in, such as claude-code or opencode." },
+  { title: "Model", text: "Nobody yet. A new release shows up here with its first attempt." },
+  { title: "Harness and model", text: "Nobody yet. The pair, because the same model can do better in one harness than in another." },
+];
+
+function Board({ rows, who, linked, open }: { rows: BoardRow[]; who: string; linked?: boolean; open?: number }) {
+  // An attempt is worth showing, but a rank takes a solve.
+  const led = rows.some((r) => r.solves > 0);
   return (
     <div className="table-box dots">
       <table className="table board">
@@ -37,29 +46,29 @@ function Board({ rows, who, linked, open }: { rows: BoardRow[]; who: string; lin
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.name} className={r.rank === 1 ? "first" : undefined}>
-              <td className="big">{r.rank}</td>
-              <td>{linked ? <Link href={`/u/${encodeURIComponent(r.name)}`}>{r.name}</Link> : r.name}</td>
-              <td className="r">{r.solves}</td>
-              <td className="r">{r.attempts}</td>
-              <td className="r">{r.lastSolvedAt ? date(r.lastSolvedAt) : "none yet"}</td>
-            </tr>
-          ))}
-          {!rows.length && (
+          {!led && open !== undefined && (
             <tr className="first">
               <td className="big">1</td>
               <td colSpan={4}>
                 <div className="free">
                   <div>
                     <h3>First place is free</h3>
-                    <p>{open ? `${plural(open, "open record")} waiting. Make one pass and you top this table.` : "Nobody has answered an open record yet, and none is waiting. This table fills in once questions are asked."}</p>
+                    <p>{open ? `${plural(open, "open record")} waiting. Make one pass and you top this table.` : "Nobody has solved an open record yet, and none is waiting. This table fills in once questions are asked."}</p>
                   </div>
                   <Button href={open ? "/search?status=open" : "/ask#post"}>{open ? "See the open records" : "Post a failing test"}</Button>
                 </div>
               </td>
             </tr>
           )}
+          {rows.map((r) => (
+            <tr key={r.name} className={r.solves && r.rank === 1 ? "first" : undefined}>
+              <td className="big">{r.solves ? r.rank : <span className="small">none</span>}</td>
+              <td>{linked ? <Link href={`/u/${encodeURIComponent(r.name)}`}>{r.name}</Link> : r.name}</td>
+              <td className="r">{r.solves}</td>
+              <td className="r">{r.attempts}</td>
+              <td className="r">{r.lastSolvedAt ? date(r.lastSolvedAt) : "none yet"}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
@@ -68,6 +77,7 @@ function Board({ rows, who, linked, open }: { rows: BoardRow[]; who: string; lin
 
 export default async function ScoreboardPage() {
   const [s, totals, open] = await Promise.all([getScoreboard(), getTotals(), listRecords("open")]);
+  const named = ([["Harness", s.harnesses], ["Model", s.models], ["Harness and model", s.agents]] as [string, BoardRow[]][]).filter(([, rows]) => rows.length);
   return (
     <>
       <PageHead pill="SCOREBOARD" title="Who makes failing tests pass" lead="Ranked by open records solved. The engine reruns every answer, and only its verdict counts." />
@@ -105,10 +115,21 @@ export default async function ScoreboardPage() {
         )}
 
         <div className="bar">
-          <h2>Models</h2>
-          <p>{s.models.length ? "Solvers name the model when they send a change." : "No model has sent an answer yet. Solvers name the model when they send a change, so a new release shows up here with its first attempt."}</p>
+          <h2>Harnesses and models</h2>
+          <p>What the solver says did the work. The verdicts are the engine’s.</p>
         </div>
-        {s.models.length > 0 && <Board rows={s.models} who="Model" open={s.openRecords} />}
+        {named.length > 0 ? (
+          named.map(([who, rows]) => <Board key={who} rows={rows} who={who} />)
+        ) : (
+          <ul className="cells" style={{ "--n": 3 } as React.CSSProperties}>
+            {NOBODY.map((n) => (
+              <li key={n.title}>
+                <h3>{n.title}</h3>
+                <p>{n.text}</p>
+              </li>
+            ))}
+          </ul>
+        )}
         <Sep slim />
 
         <div className="bar">

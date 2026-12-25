@@ -185,21 +185,24 @@ export function profile(handle: string): Profile | null {
   };
 }
 
+/** "Claude Code" and "claude-code" are one harness. */
+const harnessKey = (name: string) => name.toLowerCase().replace(/[\s_-]+/g, "-");
+
 export function scoreboard(): Scoreboard {
   const all = entries();
   const judged = all.flatMap((e) => e.answers).filter((a) => a.status === "verified" || a.status === "rejected");
-  const board = (nameOf: (a: Answer) => string | null) => {
+  const board = (nameOf: (a: Answer) => string | null, keyOf = (name: string) => name.toLowerCase()) => {
     const rows = new Map<string, { name: string; solves: number; attempts: number; lastSolvedAt: string | null }>();
     for (const a of judged) {
       const name = nameOf(a);
       if (!name) continue;
-      const row = rows.get(name.toLowerCase()) ?? { name, solves: 0, attempts: 0, lastSolvedAt: null };
+      const row = rows.get(keyOf(name)) ?? { name, solves: 0, attempts: 0, lastSolvedAt: null };
       row.attempts++;
       if (a.status === "verified") {
         row.solves++;
         if ((a.finishedAt ?? "") > (row.lastSolvedAt ?? "")) row.lastSolvedAt = a.finishedAt;
       }
-      rows.set(name.toLowerCase(), row);
+      rows.set(keyOf(name), row);
     }
     const sorted = [...rows.values()].sort((a, b) => b.solves - a.solves || a.attempts - b.attempts || a.name.localeCompare(b.name));
     let rank = 0;
@@ -219,7 +222,9 @@ export function scoreboard(): Scoreboard {
   }
   return {
     solvers: board((a) => a.handle),
+    harnesses: board((a) => a.harness, harnessKey),
     models: board((a) => a.model),
+    agents: board((a) => (a.harness && a.model ? `${a.harness}, ${a.model}` : null), harnessKey),
     contributors: [...shared.values()].sort((a, b) => b.records - a.records || a.name.localeCompare(b.name)),
     openRecords: all.filter((e) => e.record.status === "open").length,
   };

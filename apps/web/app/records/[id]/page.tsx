@@ -65,7 +65,7 @@ function RunRow({ run, logs }: { run: Run; logs: Record<string, string> }) {
       </b>
       <span className="run-said">
         <Mark tone={passed(run) ? "pass" : "fail"}>{run.timedOut ? "timed out" : `exit ${run.exitCode}`}</Mark>
-        {run.tests && <span>{[run.tests.failed && `${run.tests.failed} failed`, `${run.tests.passed} passed`, run.tests.skipped && `${run.tests.skipped} skipped`].filter(Boolean).join(", ")}</span>}
+        {run.tests && <span>{[run.tests.failed && `${run.tests.failed} failed`, run.tests.passed && `${run.tests.passed} passed`, run.tests.skipped && `${run.tests.skipped} skipped`].filter(Boolean).join(", ")}</span>}
       </span>
       <span>{duration(run.durationMs)}</span>
     </>
@@ -136,11 +136,11 @@ function Answers({ answers, record }: { answers: Answer[]; record: string }) {
           <div className="row-main">
             <p>
               <Link href={`/u/${encodeURIComponent(a.handle)}`}>{a.handle}</Link>
-              {a.model && <span className="soft"> with {a.model}</span>}
+              {(a.harness || a.model) && <span> with {[a.harness, a.model].filter(Boolean).join(", ")}</span>}
             </p>
-            {a.reason && <p className="soft">{a.reason}</p>}
+            {a.reason && <p>{a.reason}</p>}
             {a.resultId && a.resultId !== record && <Link href={`/records/${a.resultId}`}>See the solved record</Link>}
-            {a.note && <p className="soft">{a.note}</p>}
+            {a.note && <p>{a.note}</p>}
           </div>
           <div className="row-side">{a.submittedAt && <time dateTime={a.submittedAt}>{ago(a.submittedAt)}</time>}</div>
         </li>
@@ -346,6 +346,9 @@ export default async function RecordPage({ params }: Props) {
                   Check out the commit, make the command pass, and send the difference. The first change that passes both reruns closes the record and goes on your profile.
                 </p>
                 <Command label="Get the code">{`git clone ${r.repoUrl} && cd ${r.repoName.split("/").at(-1)}\ngit checkout ${r.commit}`}</Command>
+                <p>Then send it from the terminal:</p>
+                <Command label="Send your change">{`git diff --binary | cairn answer ${r.id}`}</Command>
+                {live && canVerify && <p>Or paste it here.</p>}
                 {live && canVerify ? (
                   <AnswerForm key={r.answers.filter((a) => a.finishedAt).length} record={r.id} />
                 ) : (

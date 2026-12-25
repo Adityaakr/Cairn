@@ -78,6 +78,8 @@ export interface RecordSummary {
 export interface Answer {
   id: string;
   handle: string;
+  /** What the solver says it was made in, such as claude-code, and the model that wrote it. */
+  harness: string | null;
   model: string | null;
   note: string | null;
   status: "queued" | "verifying" | "verified" | "rejected" | "superseded" | "error";
@@ -131,7 +133,10 @@ export interface BoardRow {
 
 export interface Scoreboard {
   solvers: BoardRow[];
+  harnesses: BoardRow[];
   models: BoardRow[];
+  /** One harness running one model. */
+  agents: BoardRow[];
   contributors: { name: string; records: number; machine: boolean }[];
   openRecords: number;
 }

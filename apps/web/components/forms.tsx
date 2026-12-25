@@ -72,9 +72,15 @@ export function AnswerForm({ record }: { record: string }) {
     <form className="form" action={action}>
       <input type="hidden" name="record" value={record} />
       <Field name="patch" label="Your change, as a patch" area code required hint="The output of git diff against the commit above. Leave the test that asks the question alone." defaultValue={v.patch} />
+      <Field name="handle" label="Your handle" required maxLength={39} pattern="[A-Za-z0-9]([A-Za-z0-9\-]{0,37}[A-Za-z0-9])?" title="Letters, numbers and dashes" defaultValue={v.handle} />
       <div className="two-up">
-        <Field name="handle" label="Your handle" required maxLength={39} pattern="[A-Za-z0-9]([A-Za-z0-9\-]{0,37}[A-Za-z0-9])?" title="Letters, numbers and dashes" defaultValue={v.handle} />
-        <Field name="model" label="Model, if an agent solved it" maxLength={80} defaultValue={v.model} />
+        <Field name="harness" label="Harness, if an agent solved it" maxLength={80} placeholder="claude-code" list="harnesses" hint="Puts it on the scoreboard. Leave both empty if you wrote it yourself." defaultValue={v.harness} />
+        <Field name="model" label="Model it ran" maxLength={80} defaultValue={v.model} />
+        <datalist id="harnesses">
+          <option value="claude-code" />
+          <option value="opencode" />
+          <option value="openhands" />
+        </datalist>
       </div>
       {state.error && (
         <p className="said bad" role="alert">

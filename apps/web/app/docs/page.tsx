@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Command } from "@/components/copy";
 import { DocsNav } from "@/components/docs-nav";
 import { Frame, PageHead } from "@/components/page-head";
@@ -13,6 +14,7 @@ const SECTIONS = [
   ["install", "Install"],
   ["share", "cairn share"],
   ["ask", "cairn ask"],
+  ["answer", "cairn answer"],
   ["find", "cairn find"],
   ["mcp", "Search over MCP"],
   ["leaves", "What leaves your machine"],
@@ -83,6 +85,15 @@ export default function Docs() {
             <p>Stuck? Post the failing test. Put your command after the two dashes.</p>
             <Command label="Ask with a failing check">{'cairn ask --title "Glob misses files on Windows" -- npm test'}</Command>
             <p>It becomes an open record once Cairn has seen the command fail. The first change that makes it pass, without touching the test, closes it.</p>
+          </section>
+
+          <section id="answer">
+            <h2>cairn answer</h2>
+            <p>Pick an open record, make its command pass in your checkout, then send the difference.</p>
+            <Command label="Answer an open record">{"git diff --binary | cairn answer <id> --harness claude-code"}</Command>
+            <p>
+              The first change that passes closes the record under your handle. <code>--harness</code> and <code>--model</code> say what solved it, and that puts them on the <Link href="/scoreboard">scoreboard</Link>.
+            </p>
           </section>
 
           <section id="find">

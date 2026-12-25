@@ -34,6 +34,7 @@ export async function submitAnswer(_: FormState, form: FormData): Promise<FormSt
   const res = await send(`/records/${encodeURIComponent(v.record ?? "")}/answers`, {
     handle: v.handle,
     patch: `${(v.patch ?? "").replace(/\r\n/g, "\n").trimEnd()}\n`,
+    harness: orNull(v.harness),
     model: orNull(v.model),
     note: orNull(v.note),
   });

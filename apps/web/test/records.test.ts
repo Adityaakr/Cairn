@@ -81,7 +81,8 @@ describe("reading records from a folder", () => {
     write("fresh-1", base, task);
     write("free-1", { ...base, title: "Path separator breaks glob", failure: "Error: no files matched", window_until: null, created_at: "2026-12-19T10:00:00Z" }, task);
     write("asked-1", { ...base, title: "Import fails on upgrade", status: "open", change: null, proof: null, window_until: null, contributor: { handle: "bo" }, source: { kind: "ask", url: null, harness: null } }, {
-      "answers/1.json": JSON.stringify({ id: "1", handle: "cy", model: "some-model", status: "rejected", reason: "It still fails.", submitted_at: "2026-12-21T00:00:00Z" }),
+      "answers/1.json": JSON.stringify({ id: "1", handle: "cy", harness: "claude-code", model: "some-model", status: "rejected", reason: "It still fails.", submitted_at: "2026-12-21T00:00:00Z" }),
+      "answers/2.json": JSON.stringify({ id: "2", handle: "di", harness: "Claude Code", status: "rejected", reason: "It still fails.", submitted_at: "2026-12-22T00:00:00Z" }),
     });
     write("turned-down-1", { ...base, title: "Lint list shrank", status: "rejected", rejection: { code: "test_list_shrunk", message: "Three test files were cut.", details: ["a.test.ts"] } });
     mkdirSync(join(dir, "broken"));
@@ -126,7 +127,12 @@ describe("reading records from a folder", () => {
     expect(files.profile("nobody")).toBeNull();
     expect(files.profile("bo")).toMatchObject({ asks: [{ id: "asked-1" }], contributions: [] });
     const board = files.scoreboard();
-    expect(board.solvers).toEqual([{ rank: 1, name: "cy", solves: 0, attempts: 1, lastSolvedAt: null }]);
+    const once = { rank: 1, solves: 0, attempts: 1, lastSolvedAt: null };
+    expect(board.solvers).toEqual([{ ...once, name: "cy" }, { ...once, name: "di" }]);
+    // Two spellings of one harness share a row, and an answer with no model stays off the lists that need one.
+    expect(board.harnesses).toMatchObject([{ attempts: 2 }]);
+    expect(board.models).toEqual([{ ...once, name: "some-model" }]);
+    expect(board.agents).toMatchObject([{ name: "claude-code, some-model", attempts: 1 }]);
     expect(board.contributors).toEqual([{ name: "ada", records: 2, machine: false }]);
     expect(board.openRecords).toBe(1);
   });

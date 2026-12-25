@@ -164,6 +164,7 @@ export function answer(value: unknown): Answer | null {
   return {
     id,
     handle,
+    harness: str(o.harness),
     model: str(o.model),
     note: str(o.note),
     status: status as Answer["status"],
